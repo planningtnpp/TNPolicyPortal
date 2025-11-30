@@ -30,7 +30,7 @@
 .visual-sub { color: rgba(255,255,255,0.9); margin:0 0 16px 0; line-height:1.4 }
 .visual-decor { margin-top:18px; opacity:0.9 }
 
-.auth-form { background: #fff; padding: 28px; display:flex; flex-direction:column; gap:8px; }
+.auth-form { background: #fff; padding: 28px; display:flex; flex-direction:column; gap:8px; justify-content: center;}
 
 .auth-tabs { display:flex; gap:8px; margin-bottom:12px; }
 .auth-tabs button { flex:1; padding:8px 10px; border-radius:8px; border:1px solid #eef2f6; background:#f7f9fb; cursor:pointer; font-weight:600 }

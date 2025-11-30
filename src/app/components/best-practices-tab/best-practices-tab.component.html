@@ -1,0 +1,62 @@
+<div class="best-practices-container">
+  <div class="practices-header">
+    <div class="search-container">
+      <i class="pi pi-search"></i>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search practices by name, sector, or district..." 
+        [(ngModel)]="searchQuery"
+        (input)="searchPractices(searchQuery)"
+      >
+    </div>
+    <app-action-buttons
+      type="practice"
+      [isEditDisabled]="!isEditEnabled()"
+      [isDeleteDisabled]="!isDeleteEnabled()"
+      (uploadClicked)="openUploadForm()"
+      (editClicked)="onEditPractice()"
+      (deleteClicked)="onDeletePractice()"
+    ></app-action-buttons>
+  </div>
+
+  <div class="practices-grid">
+    <div *ngFor="let practice of filteredPractices" class="practice-card">
+      <div class="practice-card-checkbox">
+        <p-checkbox 
+          [binary]="true"
+          [ngModel]="isPracticeSelected(practice)"
+          (ngModelChange)="togglePracticeSelection(practice, $event)"
+          class="card-checkbox"
+        ></p-checkbox>
+      </div>
+      <div class="practice-card-image">
+        <img [src]="getPracticeImage(practice.bestpractice)" [alt]="practice.bestpractice" onerror="this.src='https://via.placeholder.com/400x300?text=Practice'">
+        <div class="practice-overlay">
+          <span class="practice-badge">{{ practice.sector }}</span>
+        </div>
+      </div>
+      <div class="practice-card-content">
+        <h3>{{ practice.bestpractice }}</h3>
+        <div class="practice-meta">
+          <span class="meta-item">
+            <i class="pi pi-map-marker"></i>
+            {{ practice.district }}
+          </span>
+          <span class="meta-item">
+            <i class="pi pi-folder"></i>
+            {{ practice.sector }}
+          </span>
+        </div>
+        <div class="practice-footer">
+          <button class="view-btn">View Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="filteredPractices.length === 0" class="no-data">
+    <p *ngIf="bestPractices.length === 0">📭 No best practices available</p>
+    <p *ngIf="bestPractices.length > 0">🔍 No practices match your search</p>
+  </div>
+</div>

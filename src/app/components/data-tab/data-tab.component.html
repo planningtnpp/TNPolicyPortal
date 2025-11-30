@@ -1,0 +1,86 @@
+<div class="best-practices-container">
+  <div class="practices-header">
+    <div class="search-container">
+      <i class="pi pi-search"></i>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search Data Catalogue by sector and content" 
+        [(ngModel)]="dataSearchQuery"
+        (input)="searchDataCatalog(dataSearchQuery)"
+      >
+    </div>
+    <app-action-buttons
+      type="data"
+      [isEditDisabled]="!isEditEnabledData()"
+      [isDeleteDisabled]="!isDeleteEnabledData()"
+      (uploadClicked)="openUploadForm()"
+      (editClicked)="onEditData()"
+      (deleteClicked)="onDeleteData()"
+    ></app-action-buttons>
+  </div>
+
+  <div class="data-results-info">
+    <p>Showing 1 to {{ filteredDataCatalog.length }} out of {{ dataCatalog.length }} results found</p>
+  </div>
+
+  <div class="data-catalog-list">
+    <div *ngFor="let item of filteredDataCatalog" class="data-item" [class.selected]="isDataSelected(item.id)">
+
+      <div class="data-item-header">
+        <div class="header-content">
+          <p-checkbox 
+            [binary]="true"
+            [ngModel]="isDataSelected(item.id)"
+            (ngModelChange)="toggleDataSelection(item.id, $event)"
+            class="card-checkbox"
+          ></p-checkbox>
+          <h3>{{ item.title }}</h3>
+        </div>
+      </div>
+
+      <div class="data-tags">
+        <span *ngFor="let tag of item.tags" class="tag">{{ tag }}</span>
+      </div>
+
+      <div class="data-description">
+        <p>{{ item.description }}</p>
+      </div>
+
+      <div class="data-metadata">
+        <div class="metadata-row">
+          <span class="metadata-label">Data Owner</span>
+          <span class="metadata-value">{{ item.owner }}</span>
+        </div>
+      </div>
+
+      <div class="data-item-footer">
+        <div class="data-info">
+          <span class="info-badge" *ngIf="item.dataType">
+            <i class="pi pi-database"></i> {{ item.dataType }}
+          </span>
+          <span class="info-badge" *ngIf="item.frequency">
+            <i class="pi pi-calendar"></i> {{ item.frequency }}
+          </span>
+          <span class="info-badge" *ngIf="item.granularity">
+            <i class="pi pi-map"></i> {{ item.granularity }}
+          </span>
+        </div>
+        <div class="data-actions">
+          <button class="btn-source">
+            <i class="pi pi-external-link"></i>
+            Go to Source
+          </button>
+          <button class="btn-explore">
+            <i class="pi pi-arrow-right"></i>
+            Explore More
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredDataCatalog.length === 0" class="no-data">
+      <p>📭 No data resources found matching your search</p>
+    </div>
+  </div>
+</div>

@@ -1,118 +1,193 @@
-<section class="admin-console">
-  <div class="container">
-    <h1 class="title">Admin Console</h1>
-    <p class="lead">Management tools and settings for administrators.</p>
-    <!-- Hero / KPIs -->
-    <div class="admin-hero">
-      <div class="hero-left">
-        <h2>Admin Console</h2>
-        <p>Manage best practices, sectors, districts and linked policies.</p>
+<section class="programmes-page">
+  <div class="programmes-wrapper">
+    <aside class="programmes-sidebar analytics-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="activeTab === 3">
+      <div class="sidebar-header">
+        <h3>Sectors</h3>
+      </div>
+      <div class="sectors-list">
+        <button 
+          *ngFor="let sector of adminAnalyticsSectors"
+          class="sector-item"
+          [class.active]="selectedAnalyticsSector === sector.name"
+          (click)="onAnalyticsSectorSelect(sector.name)"
+          [style.border-left]="'4px solid ' + sector.color"
+        >
+          <i class="pi" [ngClass]="sector.icon" [style.color]="sector.color"></i>
+          <div class="sector-info">
+            <span class="sector-name">{{ sector.name }}</span>
+            <span class="sector-count">{{ sector.count }} practices</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Default Filters Sidebar -->
+    <aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="activeTab !== 3">
+      <div class="sidebar-header">
+        <h3>Filters</h3>
+        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
       </div>
 
-      <div class="hero-kpis">
-        <div class="kpi">
-          <div class="kpi-value">{{ records.length }}</div>
-          <div class="kpi-label">Total Practices</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-value">{{ sectors.length }}</div>
-          <div class="kpi-label">Sectors</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-value">{{ districts.length }}</div>
-          <div class="kpi-label">Districts</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-value">{{ selectedCount }}</div>
-          <div class="kpi-label">Selected</div>
+      <!-- Level of Implementation Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('implementation')">
+          <span>Level of Implementation</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['implementation'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+        <div class="filter-content" *ngIf="expandedFilters['implementation']">
+          <div class="filter-search">
+            <input type="text" placeholder="Search..." class="search-input">
+          </div>
+          <div class="filter-options">
+            <label *ngFor="let option of implementationOptions" class="filter-option">
+              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
         </div>
       </div>
+
+      <!-- States / Districts Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('districts')">
+          <span>States / Districts</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['districts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+        <div class="filter-content" *ngIf="expandedFilters['districts']">
+          <div class="filter-search">
+            <input type="text" placeholder="Search..." class="search-input">
+          </div>
+          <div class="filter-options">
+            <label *ngFor="let option of districtOptions" class="filter-option">
+              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sectors / Sub Sectors Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('sectors')">
+          <span>Sectors / Sub Sectors</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+        <div class="filter-content" *ngIf="expandedFilters['sectors']">
+          <div class="filter-search">
+            <input type="text" placeholder="Search..." class="search-input">
+          </div>
+          <div class="filter-options">
+            <label *ngFor="let option of sectorOptions" class="filter-option">
+              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-cutting Themes Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('themes')">
+          <span>Cross-cutting Themes</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['themes'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+      </div>
+
+      <!-- Content Type Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('contentType')">
+          <span>Content Type</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['contentType'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+      </div>
+
+      <!-- Case Study Type Filter -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('caseStudy')">
+          <span>Case Study Type</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['caseStudy'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="programmes-main">
+      <div class="container">
+        <div class="page-header">
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+      <button 
+        *ngFor="let tab of ['Best Practices', 'Policies', 'Data', 'Analytics']; let i = index"
+        [class.active]="activeTab === i"
+        class="tab-button"
+        (click)="activeTab = i"
+      >
+        <span>{{ tab }}</span>
+      </button>
     </div>
 
-    <div class="admin-layout">
-      <aside class="admin-sidebar">
-        <div class="search-wrap">
-          <input class="search" placeholder="Search sectors or districts" (input)="$event.stopPropagation()" />
-        </div>
+    <!-- Tab Content -->
+    <div class="tab-content-wrapper">
+      <!-- Best Practices Tab -->
+      <div class="tab-pane" *ngIf="activeTab === 0" [@slideIn]>
+        <app-best-practices-tab
+          [filteredPractices]="filteredPractices"
+          [bestPractices]="bestPractices"
+          [practiceImages]="practiceImages"
+          [searchQuery]="searchQuery"
+          [selectedPractices]="selectedPractices"
+          (searchPracticesEvent)="searchPractices($event)"
+          (togglePracticeSelectionEvent)="togglePracticeSelection($event.practice, $event.event)"
+          (openUploadFormEvent)="openUploadForm($event)"
+          (onEditPracticeEvent)="onEditPractice()"
+          (onDeletePracticeEvent)="onDeletePractice()"
+        ></app-best-practices-tab>
+      </div>
 
-        <div class="filter-block">
-          <h4>Sector</h4>
-          <div class="filter-pills">
-            <button *ngFor="let s of sectors" class="pill" [class.active]="selectedSectors.has(s)" (click)="toggleSector(s)">
-              {{ s }}
-            </button>
-          </div>
-        </div>
+      <!-- Policies Tab -->
+      <div class="tab-pane" *ngIf="activeTab === 1" [@slideIn]>
+        <app-policies-tab
+          [policies]="policies"
+          [policyImages]="policyImages"
+          [selectedPolicies]="selectedPolicies"
+          [searchQuery]="searchQuery"
+          (togglePolicySelectionEvent)="togglePolicySelection($event.policy, $event.event)"
+          (openUploadFormEvent)="openUploadForm($event)"
+          (onEditPolicyEvent)="onEditPolicy()"
+          (onDeletePolicyEvent)="onDeletePolicy()"
+        ></app-policies-tab>
+      </div>
 
-        <div class="filter-block">
-          <h4>District</h4>
-          <div class="district-toggle" (click)="toggleDistrictsDropdown()" role="button" tabindex="0">
-            <span class="toggle-label">Select districts</span>
-            <span class="toggle-count">{{ selectedDistricts.size }} / {{ districts.length }}</span>
-            <span class="toggle-caret">▾</span>
-          </div>
+      <!-- Data & Statistics Tab -->
+      <div class="tab-pane" *ngIf="activeTab === 2" [@slideIn]>
+        <app-data-tab
+          [filteredDataCatalog]="filteredDataCatalog"
+          [dataCatalog]="dataCatalog"
+          [dataSearchQuery]="dataSearchQuery"
+          [selectedData]="selectedData"
+          (searchDataCatalogEvent)="searchDataCatalog($event)"
+          (toggleDataSelectionEvent)="toggleDataSelection($event.dataId, $event.event)"
+          (openUploadFormEvent)="openUploadForm($event)"
+          (onEditDataEvent)="onEditData()"
+          (onDeleteDataEvent)="onDeleteData()"
+        ></app-data-tab>
+      </div>
 
-          <div class="district-dropdown" *ngIf="districtsOpen" (click)="$event.stopPropagation()">
-            <div class="dropdown-actions" style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
-              <input type="checkbox" id="selectAllDistricts" (change)="selectAllDistricts($event.target.checked)" [checked]="selectedDistricts.size === districts.length" />
-              <label for="selectAllDistricts" style="margin:0; font-size:13px">Select all</label>
-            </div>
-            <div class="filter-list" style="max-height:36vh; overflow:auto; padding-right:6px">
-              <label *ngFor="let d of districts" class="filter-item">
-                <input type="checkbox" (change)="toggleDistrict(d)" [checked]="selectedDistricts.has(d)" />
-                {{ d }}
-              </label>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <div class="admin-actions">
-          <div>
-            <button class="btn" (click)="selectAllVisible(true)">Select all</button>
-            <button class="btn" (click)="selectAllVisible(false)">Clear selection</button>
-          </div>
-          <div>
-            <button class="btn primary" (click)="bulkExportSelected()">Export selected</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th style="width:48px"><input type="checkbox" (change)="$event.target.checked ? selectAllVisible(true) : selectAllVisible(false)" /></th>
-                <th>Best Practice</th>
-                <th>Sector</th>
-                <th>District</th>
-                <th>Policies</th>
-                <th>Files</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let r of filteredRecords">
-                <td><input type="checkbox" [(ngModel)]="r.selected" (change)="toggleSelectRecord(r)" /></td>
-                <td>{{ r.bestpractice }}</td>
-                <td>{{ r.sector }}</td>
-                <td>{{ r.district }}</td>
-                <td>{{ r.policies.join(', ') }}</td>
-                <td>
-                  <ng-container *ngIf="r.files?.length; else noFiles">
-                    <span class="file-pill" *ngFor="let f of r.files">{{ f }}</span>
-                  </ng-container>
-                  <ng-template #noFiles>-</ng-template>
-                </td>
-              </tr>
-              <tr *ngIf="filteredRecords.length === 0">
-                <td colspan="6" class="no-data">No records match the selected filters.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-    </div>
-
-    <div class="admin-note">This admin area shows a sample table and filters — replace with real data/service integration as needed.</div>
+      <!-- Analytics Tab -->
+      <div class="tab-pane" *ngIf="activeTab === 3" [@slideIn]>
+        <app-admin-analytics [selectedSectorFromParent]="selectedAnalyticsSector"></app-admin-analytics>
+      </div>
+      </div>
+      </div>
+    </main>
   </div>
+
+  <!-- Upload Form Modal -->
+  <!-- <app-common-form 
+    *ngIf="showUploadForm"
+    (formSubmitted)="onFormSubmitted($event)"
+    (formClosed)="closeUploadForm()"
+  ></app-common-form> -->
 </section>

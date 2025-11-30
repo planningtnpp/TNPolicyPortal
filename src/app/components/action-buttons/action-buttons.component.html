@@ -1,0 +1,30 @@
+<div class="action-buttons-group">
+  <button 
+    class="upload-btn" 
+    [title]="getUploadTitle()"
+    (click)="onUploadClick()"
+  >
+    <i class="pi pi-upload"></i>
+    <span>Upload</span>
+  </button>
+  
+  <button 
+    class="edit-btn" 
+    [title]="getEditTitle()"
+    [disabled]="isEditDisabled"
+    (click)="onEditClick()"
+  >
+    <i class="pi pi-pencil"></i>
+    <span>Edit</span>
+  </button>
+  
+  <button 
+    class="delete-btn" 
+    [title]="getDeleteTitle()"
+    [disabled]="isDeleteDisabled"
+    (click)="onDeleteClick()"
+  >
+    <i class="pi pi-trash"></i>
+    <span>Delete</span>
+  </button>
+</div>

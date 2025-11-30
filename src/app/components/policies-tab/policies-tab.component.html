@@ -1,0 +1,54 @@
+<div class="best-practices-container">
+  <div class="practices-header">
+    <div class="search-container">
+      <i class="pi pi-search"></i>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search policies..." 
+        [(ngModel)]="searchQuery"
+      >
+    </div>
+    <app-action-buttons
+      type="policy"
+      [isEditDisabled]="!isEditEnabledPolicies()"
+      [isDeleteDisabled]="!isDeleteEnabledPolicies()"
+      (uploadClicked)="openUploadForm()"
+      (editClicked)="onEditPolicy()"
+      (deleteClicked)="onDeletePolicy()"
+    ></app-action-buttons>
+  </div>
+
+  <div class="tab-content">
+    <p class="tab-description">Linked policies and regulatory frameworks</p>
+    
+    <div class="policies-grid">
+      <div *ngFor="let policy of policies" class="policy-card" [class.selected]="isPolicySelected(policy.policy)">
+        <div class="policy-card-checkbox">
+          <p-checkbox 
+            [binary]="true"
+            [ngModel]="isPolicySelected(policy.policy)"
+            (ngModelChange)="togglePolicySelection(policy.policy, $event)"
+            class="card-checkbox"
+          ></p-checkbox>
+        </div>
+        <div class="policy-card-image">
+          <img [src]="getPolicyImage(policy.policy)" [alt]="policy.policy" onerror="this.src='https://via.placeholder.com/400x300?text=Policy'">
+          <div class="policy-overlay">
+            <span class="policy-badge">{{ getPolicyType(policy.policy) }}</span>
+          </div>
+        </div>
+        <div class="policy-card-content">
+          <h3>{{ policy.policy }}</h3>
+          <div class="policy-meta">
+            <span class="meta-label">{{ policy.count }} practices</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="policies.length === 0" class="no-data">
+      <p>📭 No policies available</p>
+    </div>
+  </div>
+</div>
