@@ -1,10 +1,13 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { CrudFormComponent } from '../crud-form/crud-form.component';
 
 @Component({
   selector: 'app-action-buttons',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, DialogModule, CrudFormComponent],
   templateUrl: './action-buttons.component.html',
   styleUrl: './action-buttons.component.scss'
 })
@@ -16,9 +19,24 @@ export class ActionButtonsComponent {
   @Output() uploadClicked = new EventEmitter<void>();
   @Output() editClicked = new EventEmitter<void>();
   @Output() deleteClicked = new EventEmitter<void>();
+  @Output() uploadFormSubmitted = new EventEmitter<{ name: string }>();
+
+  showUploadForm: boolean = false;
+  uploadFormName: string = '';
 
   onUploadClick(): void {
-    this.uploadClicked.emit();
+    this.showUploadForm = true;
+    this.uploadFormName = '';
+  }
+
+  closeUploadForm(): void {
+    this.showUploadForm = false;
+    this.uploadFormName = '';
+  }
+
+  submitUploadForm(data: { name: string }): void {
+    this.uploadFormSubmitted.emit(data);
+    this.closeUploadForm();
   }
 
   onEditClick(): void {
@@ -45,3 +63,4 @@ export class ActionButtonsComponent {
     return `Delete ${this.type.charAt(0).toUpperCase() + this.type.slice(1)}`;
   }
 }
+

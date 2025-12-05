@@ -28,3 +28,42 @@
     <span>Delete</span>
   </button>
 </div>
+
+<!-- Upload Form Modal -->
+<p-dialog 
+  [(visible)]="showUploadForm" 
+  [modal]="true" 
+  [header]="'Upload ' + type.charAt(0).toUpperCase() + type.slice(1)"
+  [style]="{ width: '400px' }"
+  [showHeader]="true"
+  [closable]="true"
+  [draggable]="false"
+>
+  <app-crud-form
+    [(itemName)]="uploadFormName"
+    [itemType]="type"
+    (onSubmit)="submitUploadForm($event)"
+    (onCancel)="closeUploadForm()"
+  ></app-crud-form>
+
+  <ng-template pTemplate="footer">
+    <div class="form-buttons">
+      <button 
+        class="btn btn-cancel" 
+        (click)="closeUploadForm()"
+      >
+        <i class="pi pi-times"></i>
+        Cancel
+      </button>
+      <button 
+        class="btn btn-submit" 
+        (click)="submitUploadForm({ name: uploadFormName })"
+        [disabled]="!uploadFormName.trim()"
+      >
+        <i class="pi pi-check"></i>
+        Submit
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+

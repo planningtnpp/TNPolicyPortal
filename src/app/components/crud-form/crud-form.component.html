@@ -1,0 +1,17 @@
+<div class="crud-form-content">
+  <div class="form-group">
+    <label for="name-input" class="form-label">Name</label>
+    <p-input 
+      id="name-input"
+      type="text" 
+      pInputText
+      [ngModel]="itemName"
+      (ngModelChange)="onItemNameChange($event)"
+      placeholder="Enter name"
+      (keyup.enter)="submitForm()"
+      autofocus
+    ></p-input>
+  </div>
+</div>
+
+<ng-template pTemplate="footer" *ngIf="false"></ng-template>
