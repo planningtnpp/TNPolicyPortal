@@ -12,7 +12,7 @@ import { CrudFormComponent } from '../crud-form/crud-form.component';
   styleUrl: './action-buttons.component.scss'
 })
 export class ActionButtonsComponent {
-  @Input() type: 'practice' | 'policy' | 'data' = 'practice';
+  @Input() type: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Input() isEditDisabled: boolean = true;
   @Input() isDeleteDisabled: boolean = true;
   
@@ -26,15 +26,13 @@ export class ActionButtonsComponent {
 
   onUploadClick(): void {
     this.showUploadForm = true;
-    this.uploadFormName = '';
   }
 
   closeUploadForm(): void {
     this.showUploadForm = false;
-    this.uploadFormName = '';
   }
 
-  submitUploadForm(data: { name: string }): void {
+  submitUploadForm(data: any): void {
     this.uploadFormSubmitted.emit(data);
     this.closeUploadForm();
   }

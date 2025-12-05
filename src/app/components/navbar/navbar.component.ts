@@ -65,6 +65,12 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
+    if (label === 'Graphs') {
+      this.router.navigateByUrl('/graphs');
+      this.hoveredDropdown = null;
+      return;
+    }
+
     this.hoveredDropdown =
       this.hoveredDropdown === label ? null : label;
   }

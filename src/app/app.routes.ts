@@ -5,13 +5,16 @@ import { ExploreSectorComponent } from './components/explore-sector/explore-sect
 import { AnalyticsComponent } from './components/analytics/analytics.component';
 import { AdminConsoleComponent } from './components/admin-console/admin-console.component';
 import { SectorDetailComponent } from './components/sector-detail/sector-detail.component';
-import { ProgrammesComponent } from './components/programmes/programmes.component';
+import { GraphContainerComponent } from './components/graph-container/graph-container.component';
+import { ChartComponent } from './components/chart/chart.component';
 
 export const routes: Routes = [
 	{ path: '', component: SectionComponent },
 	{ path: 'best-practices', component: BestPracticesComponent },
 	{ path: 'explore', component: ExploreSectorComponent },
 	{ path: 'analytics', component: AnalyticsComponent },
+	{ path: 'graphs', component: GraphContainerComponent },
+	{ path: 'charts', component: ChartComponent },
 	{ path: 'dashboard/:sector', component: SectorDetailComponent },
-	{ path: 'admin', component: ProgrammesComponent }
+	{ path: 'admin', component: AdminConsoleComponent }
 ];

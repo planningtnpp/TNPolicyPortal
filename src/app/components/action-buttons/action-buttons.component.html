@@ -34,13 +34,13 @@
   [(visible)]="showUploadForm" 
   [modal]="true" 
   [header]="'Upload ' + type.charAt(0).toUpperCase() + type.slice(1)"
-  [style]="{ width: '400px' }"
+  [style]="{ width: '500px' }"
   [showHeader]="true"
   [closable]="true"
   [draggable]="false"
+  styleClass="upload-dialog"
 >
   <app-crud-form
-    [(itemName)]="uploadFormName"
     [itemType]="type"
     (onSubmit)="submitUploadForm($event)"
     (onCancel)="closeUploadForm()"
@@ -51,14 +51,15 @@
       <button 
         class="btn btn-cancel" 
         (click)="closeUploadForm()"
+        type="button"
       >
         <i class="pi pi-times"></i>
         Cancel
       </button>
       <button 
         class="btn btn-submit" 
-        (click)="submitUploadForm({ name: uploadFormName })"
-        [disabled]="!uploadFormName.trim()"
+        (click)="closeUploadForm()"
+        type="button"
       >
         <i class="pi pi-check"></i>
         Submit

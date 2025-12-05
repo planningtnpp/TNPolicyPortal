@@ -1,0 +1,104 @@
+<div class="chart-showcase">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2 class="sidebar-title">Chart Gallery</h2>
+      <p class="sidebar-subtitle">Select charts to display</p>
+    </div>
+
+    <div class="charts-list">
+      <div
+        *ngFor="let chart of chartOptions"
+        class="chart-option"
+        [class.active]="isChartSelected(chart.value)"
+        (click)="toggleChart(chart.value)"
+      >
+        <div class="checkbox">
+          <input
+            type="checkbox"
+            [checked]="isChartSelected(chart.value)"
+            [id]="'chart-' + chart.value"
+            (change)="toggleChart(chart.value)"
+          />
+          <label [for]="'chart-' + chart.value"></label>
+        </div>
+        <span class="chart-label">{{ chart.label }}</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <p class="selected-count">{{ selectedCharts.length }} selected</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="content-header">
+      <div class="header-info">
+        <h1 class="main-title">Chart Visualization Gallery</h1>
+        <p class="main-subtitle">Explore multiple chart types and compare data perspectives</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat">
+          <span class="stat-value">{{ selectedCharts.length }}</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ chartOptions.length }}</span>
+          <span class="stat-label">Available</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <!-- Bar Chart -->
+      <div *ngIf="isChartSelected('bar')" class="chart-wrapper">
+        <p-chart type="bar" [data]="chartData" [options]="barChartOptions"></p-chart>
+      </div>
+
+      <!-- Line Chart -->
+      <div *ngIf="isChartSelected('line')" class="chart-wrapper">
+        <p-chart type="line" [data]="chartData" [options]="lineChartOptions"></p-chart>
+      </div>
+
+      <!-- Pie Chart -->
+      <div *ngIf="isChartSelected('pie')" class="chart-wrapper">
+        <p-chart type="pie" [data]="chartData" [options]="pieChartOptions"></p-chart>
+      </div>
+
+      <!-- Doughnut Chart -->
+      <div *ngIf="isChartSelected('doughnut')" class="chart-wrapper">
+        <p-chart type="doughnut" [data]="chartData" [options]="doughnutChartOptions"></p-chart>
+      </div>
+
+      <!-- Scatter Chart -->
+      <div *ngIf="isChartSelected('scatter')" class="chart-wrapper">
+        <p-chart type="scatter" [data]="chartData" [options]="scatterChartOptions"></p-chart>
+      </div>
+
+      <!-- Radar Chart -->
+      <div *ngIf="isChartSelected('radar')" class="chart-wrapper">
+        <p-chart type="radar" [data]="chartData" [options]="radarChartOptions"></p-chart>
+      </div>
+
+      <!-- Polar Area Chart -->
+      <div *ngIf="isChartSelected('polarArea')" class="chart-wrapper">
+        <p-chart type="polarArea" [data]="chartData" [options]="polarAreaChartOptions"></p-chart>
+      </div>
+
+      <!-- Bubble Chart -->
+      <div *ngIf="isChartSelected('bubble')" class="chart-wrapper">
+        <p-chart type="bubble" [data]="chartData" [options]="bubbleChartOptions"></p-chart>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="selectedCharts.length === 0" class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No Charts Selected</h3>
+        <p>Select chart types from the sidebar to get started</p>
+      </div>
+    </div>
+  </div>
+</div>

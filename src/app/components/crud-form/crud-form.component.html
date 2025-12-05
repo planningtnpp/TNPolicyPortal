@@ -1,17 +1,124 @@
-<div class="crud-form-content">
-  <div class="form-group">
-    <label for="name-input" class="form-label">Name</label>
-    <p-input 
-      id="name-input"
-      type="text" 
-      pInputText
-      [ngModel]="itemName"
-      (ngModelChange)="onItemNameChange($event)"
-      placeholder="Enter name"
-      (keyup.enter)="submitForm()"
-      autofocus
-    ></p-input>
-  </div>
+<div class="crud-form-wrapper">
+  <form [formGroup]="crudForm" (ngSubmit)="submitForm()" class="crud-form">
+    
+    <!-- Name Input -->
+    <div class="form-group">
+      <div class="label-wrapper">
+        <label for="name-input" class="form-label">
+          <span class="label-icon" [ngSwitch]="itemType">
+            <span *ngSwitchCase="'Best Practice'">🎯</span>
+            <span *ngSwitchCase="'policy'">⚖️</span>
+            <span *ngSwitchCase="'data'">🗂️</span>
+            <span *ngSwitchDefault>📝</span>
+          </span>
+          Name
+          <span class="required-indicator">*</span>
+        </label>
+      </div>
+      <input
+        id="name-input"
+        type="text" 
+        pInputText
+        formControlName="name"
+        [attr.placeholder]="'Enter ' + itemType + ' name'"
+        autofocus
+        class="input-field"
+      />
+      <small class="error-message" *ngIf="crudForm.get('name')?.invalid && crudForm.get('name')?.touched">
+        ⚠️ Name is required and must be at least 3 characters
+      </small>
+    </div>
+
+    <!-- Level of Implementation Radio Buttons -->
+    <div class="form-group">
+      <div class="label-wrapper">
+        <label class="form-label">
+          <span class="label-icon">🌍</span>
+          Level of Implementation
+          <span class="required-indicator">*</span>
+        </label>
+      </div>
+      <div class="radio-group">
+        <div *ngFor="let level of implementationLevels" class="radio-option">
+          <p-radiobutton 
+            [value]="level.value"
+            formControlName="levelOfImplementation"
+          ></p-radiobutton>
+          <label class="radio-label">{{ level.label }}</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- State Select -->
+    <div class="form-group">
+      <div class="label-wrapper">
+        <label for="state-select" class="form-label">
+          <span class="label-icon">📍</span>
+          State
+          <span class="required-indicator">*</span>
+        </label>
+      </div>
+      <p-select
+        id="state-select"
+        [options]="stateOptions"
+        formControlName="state"
+        placeholder="Select a state"
+        optionLabel="label"
+        optionValue="value"
+        class="select-field"
+      ></p-select>
+      <small class="error-message" *ngIf="crudForm.get('state')?.invalid && crudForm.get('state')?.touched">
+        ⚠️ State is required
+      </small>
+    </div>
+
+    <!-- Sectors Select -->
+    <div class="form-group">
+      <div class="label-wrapper">
+        <label for="sectors-select" class="form-label">
+          <span class="label-icon">🏭</span>
+          Sectors
+          <span class="required-indicator">*</span>
+        </label>
+      </div>
+      <p-select
+        id="sectors-select"
+        [options]="sectorOptions"
+        formControlName="sectors"
+        placeholder="Select sectors"
+        optionLabel="label"
+        optionValue="value"
+        class="select-field"
+      ></p-select>
+      <small class="error-message" *ngIf="crudForm.get('sectors')?.invalid && crudForm.get('sectors')?.touched">
+        ⚠️ Sectors is required
+      </small>
+    </div>
+
+    <!-- Cross-Cutting Themes Select -->
+    <div class="form-group">
+      <div class="label-wrapper">
+        <label for="themes-select" class="form-label">
+          <span class="label-icon">✨</span>
+          Cross-Cutting Themes
+          <span class="required-indicator">*</span>
+        </label>
+      </div>
+      <p-select
+        id="themes-select"
+        [options]="themeOptions"
+        formControlName="crossCuttingThemes"
+        placeholder="Select themes"
+        optionLabel="label"
+        optionValue="value"
+        class="select-field"
+      ></p-select>
+      <small class="error-message" *ngIf="crudForm.get('crossCuttingThemes')?.invalid && crudForm.get('crossCuttingThemes')?.touched">
+        ⚠️ Cross-Cutting Themes is required
+      </small>
+    </div>
+
+  </form>
 </div>
 
 <ng-template pTemplate="footer" *ngIf="false"></ng-template>
