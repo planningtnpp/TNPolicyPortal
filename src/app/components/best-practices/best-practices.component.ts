@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SectorService } from '../../services/sector.service';
 
 @Component({
   selector: 'app-best-practices',
@@ -8,11 +9,12 @@ import { CommonModule } from '@angular/common';
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })
-export class BestPracticesComponent {
+export class BestPracticesComponent implements OnInit {
   showAllCases = false;
   totalBestPractices = 7612;
   selectedSector = '';
   filteredResults: any[] = [];
+  isLoadingSectors = false;
 
   stats = [
     { value: '7,612', label: 'Best Practices' },
@@ -22,7 +24,7 @@ export class BestPracticesComponent {
     { value: '10', label: 'Sectors' }
   ];
 
-  sectors = [
+  sectors: any[] = [
     {
       name: 'Agriculture & Allied Services',
       count: 945,
@@ -212,9 +214,29 @@ export class BestPracticesComponent {
     { name: 'West Bengal', abbreviation: 'WB', count: 334 }
   ];
 
-  constructor() {
+  constructor(private sectorService: SectorService) {
     this.filteredResults = this.allResults;
     this.loadDistricts('Tamil Nadu');
+  }
+
+  ngOnInit() {
+    this.loadBestPractices();
+  }
+
+  loadBestPractices() {
+    this.isLoadingSectors = true;
+    // Call with default pagination: page 1, 10 items per page
+    this.sectorService.searchBestPractices(undefined, undefined, 1, 10).subscribe({
+      next: (data) => {
+        this.sectors = data;
+        this.isLoadingSectors = false;
+      },
+      error: (error) => {
+        console.error('Error loading best practices:', error);
+        this.isLoadingSectors = false;
+        // Keep the fallback data if API fails
+      }
+    });
   }
 
   toggleViewMore() {

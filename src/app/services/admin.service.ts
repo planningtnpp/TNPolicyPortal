@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { SectorService } from './sector.service';
 
 export interface BestPractice {
   id?: string;
@@ -113,47 +114,49 @@ const MOCK_RECORDS: BestPractice[] = [
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  constructor(private http: HttpClient) {}
+  private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp';
+
+  constructor(private http: HttpClient, private sectorService: SectorService) {}
 
   listRecords(): Observable<BestPractice[]> {
-    return this.http.get<BestPractice[]>('/api/best-practices').pipe(
+    return this.sectorService.searchBestPractices(undefined, undefined, 1, 100).pipe(
       catchError(() => of(MOCK_RECORDS))
     );
   }
 
   // Post a new best practice record to backend API
   addRecord(record: any): Observable<any> {
-    return this.http.post('/api/best-practices', record).pipe(
+    return this.sectorService.addBestPractice(record).pipe(
       catchError(() => of(record))
     );
   }
 
   getRecord(id: string): Observable<BestPractice> {
-    return this.http.get<BestPractice>(`/api/best-practices/${id}`).pipe(
+    return this.sectorService.getBestPracticeById(id).pipe(
       catchError(() => of(MOCK_RECORDS.find(r => r.id === id) || MOCK_RECORDS[0]))
     );
   }
 
   updateRecord(id: string, record: BestPractice): Observable<BestPractice> {
-    return this.http.put<BestPractice>(`/api/best-practices/${id}`, record).pipe(
+    return this.sectorService.updateBestPractice(id, record).pipe(
       catchError(() => of(record))
     );
   }
 
   deleteRecord(id: string): Observable<any> {
-    return this.http.delete(`/api/best-practices/${id}`).pipe(
+    return this.sectorService.deleteBestPractice(id).pipe(
       catchError(() => of(null))
     );
   }
 
   uploadFile(formData: FormData): Observable<any> {
-    return this.http.post('/api/upload', formData).pipe(
+    return this.sectorService.uploadFile(formData).pipe(
       catchError(() => of(null))
     );
   }
 
   deleteFile(id: string): Observable<any> {
-    return this.http.delete(`/api/files/${id}`).pipe(
+    return this.sectorService.deleteFile(id).pipe(
       catchError(() => of(null))
     );
   }

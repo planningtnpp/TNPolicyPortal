@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
 
 export interface SectorData {
   bestPractices: number;
@@ -9,12 +10,20 @@ export interface SectorData {
   starterKits: number;
 }
 
+export interface SearchBestPracticesRequest {
+  name?: string;
+  district?: string;
+  page: number;
+  count: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class SectorService {
+  private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp';
 
-  constructor() { }
+  constructor(private http: HttpClient) { }
 
   /**
    * Fetch sector data by sector name and district
@@ -119,6 +128,85 @@ export class SectorService {
     ];
 
     return of(districts).pipe(delay(100));
+  }
+
+  /**
+   * Search best practices with pagination
+   * @param name - Sector/practice name (optional)
+   * @param district - District name (optional)
+   * @param page - Page number (required, starts from 1)
+   * @param count - Number of records per page (required)
+   * @returns Observable with array of best practice results
+   */
+  searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Observable<any[]> {
+    const request: SearchBestPracticesRequest = {
+      page,
+      count
+    };
+    
+    if (name) {
+      request.name = name;
+    }
+    if (district) {
+      request.district = district;
+    }
+    
+    return this.http.post<any[]>(`${this.apiUrl}/searchBestPractices`, request);
+  }
+
+  /**
+   * Add a new best practice
+   * @param record - Best practice record to add
+   * @returns Observable with response
+   */
+  addBestPractice(record: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/insertBestPractices`, record);
+  }
+
+  /**
+   * Get a single best practice by ID
+   * @param id - Best practice ID
+   * @returns Observable with best practice details
+   */
+  getBestPracticeById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/searchBestPractices/${id}`);
+  }
+
+  /**
+   * Update a best practice by ID
+   * @param id - Best practice ID
+   * @param record - Updated best practice record
+   * @returns Observable with response
+   */
+  updateBestPractice(id: string, record: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/updateBestPractices/${id}`, record);
+  }
+
+  /**
+   * Delete a best practice by ID
+   * @param id - Best practice ID
+   * @returns Observable with response
+   */
+  deleteBestPractice(id: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/deleteBestPractices/${id}`);
+  }
+
+  /**
+   * Upload a file
+   * @param formData - FormData containing the file
+   * @returns Observable with response
+   */
+  uploadFile(formData: FormData): Observable<any> {
+    return this.http.post(`${this.apiUrl}/uploadFile`, formData);
+  }
+
+  /**
+   * Delete a file by ID
+   * @param id - File ID
+   * @returns Observable with response
+   */
+  deleteFile(id: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/deleteFile/${id}`);
   }
 
   /**

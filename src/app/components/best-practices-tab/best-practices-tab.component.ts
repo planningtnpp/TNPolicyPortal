@@ -21,7 +21,7 @@ export class BestPracticesTabComponent {
   
   @Output() searchPracticesEvent = new EventEmitter<string>();
   @Output() togglePracticeSelectionEvent = new EventEmitter<{ practice: BestPractice; event: Event }>();
-  @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
+  @Output() openUploadFormEvent = new EventEmitter<'Best Practice' | 'policy' | 'data'>();
   @Output() onEditPracticeEvent = new EventEmitter<void>();
   @Output() onDeletePracticeEvent = new EventEmitter<void>();
 
@@ -53,7 +53,7 @@ export class BestPracticesTabComponent {
   }
 
   openUploadForm() {
-    this.openUploadFormEvent.emit('practice');
+    this.openUploadFormEvent.emit('Best Practice');
   }
 
   onEditPractice() {
