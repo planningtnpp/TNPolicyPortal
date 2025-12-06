@@ -1,19 +1,23 @@
-<!-- <p-dialog 
-  [(visible)]="visible" 
-  [header]="'Upload New Content'" 
-  [modal]="true" 
-  [style]="{ width: '90vw', maxWidth: '700px' }"
-  [resizable]="false"
-  (onHide)="closeDialog()"
->
-  <p-toast></p-toast>
-  
-  <div class="form-container">
-    <form (ngSubmit)="submitForm()" class="content-form">
+<p-toast></p-toast>
+
+<div class="form-container">
+  <form (ngSubmit)="submitForm()" class="content-form">
+      <div class="form-group">
+        <label class="form-label">Name <span class="required">*</span></label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="formData.name"
+          name="name"
+          placeholder="Enter name"
+          class="w-full"
+        />
+      </div>
+
       <div class="form-group">
         <label class="form-label">Level of Implementation <span class="required">*</span></label>
         <div class="radio-group">
-          <div *ngFor="let level of implementationLevels" class="radio-option">
+          <div *ngFor="let level of (implementationLevels || [])" class="radio-option">
             <input 
               type="radio" 
               [id]="'level-' + level.value" 
@@ -28,21 +32,8 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Country <span class="required">*</span></label>
-        <p-dropdown 
-          [options]="countries" 
-          [(ngModel)]="formData.country"
-          name="country"
-          placeholder="Select Country"
-          optionLabel="label"
-          optionValue="value"
-          [styleClass]="'w-full'"
-        ></p-dropdown>
-      </div>
-
-      <div class="form-group">
         <label class="form-label">State <span class="required">*</span></label>
-        <p-dropdown 
+        <p-select 
           [options]="states" 
           [(ngModel)]="formData.state"
           name="state"
@@ -50,12 +41,12 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-        ></p-dropdown>
+        ></p-select>
       </div>
 
       <div class="form-group">
         <label class="form-label">Districts <span class="required">*</span></label>
-        <p-dropdown 
+        <p-select 
           [options]="districts" 
           [(ngModel)]="formData.district"
           name="district"
@@ -63,49 +54,59 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-        ></p-dropdown>
+        ></p-select>
       </div>
       <div class="form-group">
         <label class="form-label">Sector/Sub Sector <span class="required">*</span></label>
-        <p-multiSelect 
+        <p-multiselect 
           [options]="sectors" 
-          [(ngModel)]="formData.sector"
-          name="sector"
+          [(ngModel)]="formData.sectors"
+          name="sectors"
           placeholder="Select Sectors"
           optionLabel="label"
           optionValue="value"
           display="chip"
           [styleClass]="'w-full'"
           [showToggleAll]="true"
-        ></p-multiSelect>
+        ></p-multiselect>
       </div>
 
       <div class="form-group">
         <label class="form-label">Cross-cutting Themes</label>
-        <p-multiSelect 
+        <p-multiselect 
           [options]="themes" 
-          [(ngModel)]="formData.themes"
-          name="themes"
-          placeholder="Select Themes"
+          [(ngModel)]="formData.crossCuttingThemes"
+          name="crossCuttingThemes"
+          placeholder="Select Cross-cutting Themes"
           optionLabel="label"
           optionValue="value"
           display="chip"
           [styleClass]="'w-full'"
           [showToggleAll]="true"
-        ></p-multiSelect>
+        ></p-multiselect>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Content Type <span class="required">*</span></label>
-        <p-dropdown 
-          [options]="contentTypes" 
-          [(ngModel)]="formData.contentType"
-          name="contentType"
-          placeholder="Select Content Type"
-          optionLabel="label"
-          optionValue="value"
-          [styleClass]="'w-full'"
-        ></p-dropdown>
+        <label class="form-label">Action</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="formData.action"
+          name="action"
+          placeholder="Enter action"
+          class="w-full"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <input
+            type="checkbox"
+            [(ngModel)]="formData.isPrivate"
+            name="isPrivate"
+          />
+          Private
+        </label>
       </div>
 
       <div class="form-group">
@@ -173,4 +174,3 @@
       </div>
     </form>
   </div>
-</p-dialog> -->

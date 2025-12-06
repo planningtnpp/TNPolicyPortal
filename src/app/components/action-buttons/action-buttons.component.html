@@ -38,33 +38,13 @@
   [showHeader]="true"
   [closable]="true"
   [draggable]="false"
+  [blockScroll]="true"
+  (onHide)="closeUploadForm()"
   styleClass="upload-dialog"
 >
-  <app-crud-form
-    [itemType]="type"
-    (onSubmit)="submitUploadForm($event)"
-    (onCancel)="closeUploadForm()"
-  ></app-crud-form>
-
-  <ng-template pTemplate="footer">
-    <div class="form-buttons">
-      <button 
-        class="btn btn-cancel" 
-        (click)="closeUploadForm()"
-        type="button"
-      >
-        <i class="pi pi-times"></i>
-        Cancel
-      </button>
-      <button 
-        class="btn btn-submit" 
-        (click)="closeUploadForm()"
-        type="button"
-      >
-        <i class="pi pi-check"></i>
-        Submit
-      </button>
-    </div>
-  </ng-template>
+  <app-common-form
+    (formSubmitted)="submitUploadForm($event)"
+    (formClosed)="closeUploadForm()"
+  ></app-common-form>
 </p-dialog>
 

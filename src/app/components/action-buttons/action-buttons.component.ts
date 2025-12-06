@@ -2,12 +2,12 @@ import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
-import { CrudFormComponent } from '../crud-form/crud-form.component';
+import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-action-buttons',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, CrudFormComponent],
+  imports: [CommonModule, FormsModule, DialogModule, CommonFormComponent],
   templateUrl: './action-buttons.component.html',
   styleUrl: './action-buttons.component.scss'
 })

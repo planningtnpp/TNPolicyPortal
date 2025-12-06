@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { AdminService, BestPractice } from '../../services/admin.service';
+import { AdminService } from '../../services/admin.service';
+import { BestPractice } from '../../services/sector.service';
 import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
 import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
 import { PoliciesTabComponent } from '../policies-tab/policies-tab.component';
@@ -21,17 +22,14 @@ import { DataTabComponent } from '../data-tab/data-tab.component';
 export class AdminConsoleComponent implements OnInit {
   records: BestPractice[] = [];
   
-  bestPractices: BestPractice[] = [];
-  filteredPractices: BestPractice[] = [];
   policies: Array<{ policy: string; count: number }> = [];
   dataStats: any = {};
   dataCatalog: Array<{ id: string; title: string; description: string; tags: string[]; owner: string; dataType: string; frequency: string; granularity: string; link: string }> = [];
   filteredDataCatalog: Array<any> = [];
   dataSearchQuery: string = '';
+  searchQuery: string = ''; // For policies tab
   activeTab: number = 0;
   sidebarCollapsed: boolean = false;
-  searchQuery: string = '';
-  selectedPractices: Set<string> = new Set();
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();
   showUploadForm: boolean = false;
@@ -86,47 +84,25 @@ export class AdminConsoleComponent implements OnInit {
   constructor(private adminService: AdminService) {}
 
   ngOnInit(): void {
-    try {
-      this.adminService.listRecords().subscribe({
-        next: (rs: BestPractice[]) => this.processData(rs || []),
-        error: () => this.processData([])
-      });
-    } catch (e) {
-      this.processData([]);
-    }
+    // Initialize with empty data - practices will be loaded via search in best-practices-tab
+    this.processData([]);
   }
 
-  // Practice images mapping - Tamil Nadu focused
-  practiceImages: { [key: string]: string } = {
-    'Water Conservation Initiative': 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?w=500&h=350&fit=crop&q=80',
-    'Renewable Energy Adoption': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=350&fit=crop&q=80',
-    'Health Awareness Program': 'https://images.unsplash.com/photo-1631217314831-dc64e773ce08?w=500&h=350&fit=crop&q=80',
-    'Skill Development Program': 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=350&fit=crop&q=80',
-    'Organic Farming Promotion': 'https://images.unsplash.com/photo-1625246333195-78d9c38ad576?w=500&h=350&fit=crop&q=80',
-    'Heritage Tourism Development': 'https://images.unsplash.com/photo-1548013146-72f785f38dca?w=500&h=350&fit=crop&q=80',
-    'Wastewater Treatment System': 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=500&h=350&fit=crop&q=80',
-    'Solar Power Integration': 'https://images.unsplash.com/photo-1509391366360-2e938d440dbb?w=500&h=350&fit=crop&q=80',
-    'Community Health Center Excellence': 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=500&h=350&fit=crop&q=80',
-    'Women Entrepreneurship Training': 'https://images.unsplash.com/photo-1494888286746-fc937a76e518?w=500&h=350&fit=crop&q=80',
-    'Sustainable Horticulture Models': 'https://images.unsplash.com/photo-1464208687429-7505649dae38?w=500&h=350&fit=crop&q=80',
-    'Cultural Heritage Conservation': 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=500&h=350&fit=crop&q=80',
-    // Sector-based fallbacks - Tamil Nadu context
-    'Water & WASH': 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?w=500&h=350&fit=crop&q=80',
-    'Energy': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=350&fit=crop&q=80',
-    'Health': 'https://images.unsplash.com/photo-1631217314831-dc64e773ce08?w=500&h=350&fit=crop&q=80',
-    'Skilling & Livelihoods': 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=350&fit=crop&q=80',
-    'Agriculture': 'https://images.unsplash.com/photo-1625246333195-78d9c38ad576?w=500&h=350&fit=crop&q=80',
-    'Tourism': 'https://images.unsplash.com/photo-1548013146-72f785f38dca?w=500&h=350&fit=crop&q=80'
-  };
+  processData(rs: any) {
+    this.records = rs;
 
-  getPracticeImage(practiceName: string): string {
-    // Try to get image by practice name first
-    if (this.practiceImages[practiceName]) {
-      return this.practiceImages[practiceName];
-    }
-    
-    // If not found, generate a placeholder with practice name
-    return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(practiceName.substring(0, 20));
+    // Process policies
+    const policyMap = new Map<string, number>();
+    rs?.forEach((r: any) => {
+      (r.policies || []).forEach((p: string) => {
+        policyMap.set(p, (policyMap.get(p) || 0) + 1);
+      });
+    });
+    this.policies = Array.from(policyMap.entries())
+      .map(([policy, count]: [string, number]) => ({ policy, count }))
+      .sort((a, b) => b.count - a.count);
+
+    this.filteredDataCatalog = this.dataCatalog;
   }
 
   // Policy images mapping
@@ -185,133 +161,6 @@ export class AdminConsoleComponent implements OnInit {
     return 'Policy';
   }
 
-  processData(rs: BestPractice[]) {
-    this.records = rs;
-    this.bestPractices = rs;
-    this.filteredPractices = rs;
-
-    // Process policies
-    const policyMap = new Map<string, number>();
-    rs.forEach((r: BestPractice) => {
-      (r.policies || []).forEach((p: string) => {
-        policyMap.set(p, (policyMap.get(p) || 0) + 1);
-      });
-    });
-    this.policies = Array.from(policyMap.entries())
-      .map(([policy, count]: [string, number]) => ({ policy, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Process data statistics
-    const sectors = new Set(rs.map((r: BestPractice) => r.sector));
-    const districts = new Set(rs.map((r: BestPractice) => r.district));
-    let totalFiles = 0;
-    rs.forEach((r: BestPractice) => {
-      totalFiles += (r.files || []).length;
-    });
-
-    this.dataStats = {
-      totalPractices: rs.length,
-      totalSectors: sectors.size,
-      totalDistricts: districts.size,
-      totalPolicies: this.policies.length,
-      totalFiles: totalFiles
-    };
-
-    // Initialize data catalog with sample data
-    this.dataCatalog = [
-      {
-        id: '1',
-        title: 'India Population Census Data',
-        description: 'Provides population statistics, demographics, social and economic characteristics, housing and household details.',
-        tags: ['Health & Nutrition', 'Disease Programme', 'Macro Indicators', 'Gender'],
-        owner: 'Office of Registrar General of India (ORGI), Ministry of Home Affairs',
-        dataType: 'Data set (Downloadable in excel format)',
-        frequency: 'Decennial',
-        granularity: 'National',
-        link: '#'
-      },
-      {
-        id: '2',
-        title: 'Civil Registration System (CRVS)',
-        description: 'Registration of births, deaths, and still births and publication of annual statistics. Information of Sex Ratio and medical',
-        tags: ['Health & Nutrition', 'Health & Family', 'Macro Indicators'],
-        owner: 'Ministry of Home Affairs',
-        dataType: 'Data set (Downloadable in excel format)',
-        frequency: 'Annual',
-        granularity: 'State',
-        link: '#'
-      },
-      {
-        id: '3',
-        title: 'National Sample Survey Office (NSSO) Data',
-        description: 'Large scale national survey providing data on employment, unemployment, consumer spending, agriculture and other sectors.',
-        tags: ['Employment', 'Agriculture', 'Consumer Data', 'Macro Indicators'],
-        owner: 'Ministry of Statistics and Programme Implementation',
-        dataType: 'Data set (Downloadable in multiple formats)',
-        frequency: 'Periodic',
-        granularity: 'National & State',
-        link: '#'
-      },
-      {
-        id: '4',
-        title: 'District Health Survey Data',
-        description: 'Comprehensive health data including disease prevalence, health infrastructure, and population health metrics by district.',
-        tags: ['Health & Nutrition', 'Disease Programme', 'District Level'],
-        owner: 'Ministry of Health and Family Welfare',
-        dataType: 'Data set (Downloadable in excel format)',
-        frequency: 'Annual',
-        granularity: 'District',
-        link: '#'
-      },
-      {
-        id: '5',
-        title: 'Agricultural Statistics',
-        description: 'Data on crop production, agricultural land use, farm size, and agricultural income across states and districts.',
-        tags: ['Agriculture', 'Land Use', 'Production Data', 'Economic'],
-        owner: 'Ministry of Agriculture & Farmers Welfare',
-        dataType: 'Data set (Downloadable in multiple formats)',
-        frequency: 'Annual',
-        granularity: 'State & District',
-        link: '#'
-      },
-      {
-        id: '6',
-        title: 'Skill Development Programme Data',
-        description: 'Training participation, certification rates, employment outcomes of skill development initiatives.',
-        tags: ['Skills', 'Employment', 'Training', 'Youth'],
-        owner: 'Ministry of Skill Development and Entrepreneurship',
-        dataType: 'Data set (Downloadable in excel format)',
-        frequency: 'Quarterly',
-        granularity: 'National & State',
-        link: '#'
-      },
-      {
-        id: '7',
-        title: 'Environmental Data Portal',
-        description: 'Data on air quality, water quality, forest coverage, biodiversity and environmental indicators.',
-        tags: ['Environment', 'Sustainability', 'Climate', 'Natural Resources'],
-        owner: 'Ministry of Environment, Forest and Climate Change',
-        dataType: 'Data set (Real-time and downloadable)',
-        frequency: 'Real-time/Daily',
-        granularity: 'National',
-        link: '#'
-      },
-      {
-        id: '8',
-        title: 'Urban Development Indicators',
-        description: 'Data on urban infrastructure, housing, sanitation, water supply and urban poverty metrics.',
-        tags: ['Urban Development', 'Infrastructure', 'Housing', 'WASH'],
-        owner: 'Ministry of Housing and Urban Affairs',
-        dataType: 'Data set (Downloadable in multiple formats)',
-        frequency: 'Annual',
-        granularity: 'City & State',
-        link: '#'
-      }
-    ];
-
-    this.filteredDataCatalog = this.dataCatalog;
-  }
-
   toggleFilter(filterKey: string) {
     this.expandedFilters[filterKey] = !this.expandedFilters[filterKey];
   }
@@ -328,46 +177,6 @@ export class AdminConsoleComponent implements OnInit {
 
   toggleSidebar() {
     this.sidebarCollapsed = !this.sidebarCollapsed;
-  }
-
-  searchPractices(query: string) {
-    this.searchQuery = query;
-    if (!query.trim()) {
-      this.filteredPractices = this.bestPractices;
-    } else {
-      const lowerQuery = query.toLowerCase();
-      this.filteredPractices = this.bestPractices.filter(practice =>
-        practice.bestpractice.toLowerCase().includes(lowerQuery) ||
-        practice.sector.toLowerCase().includes(lowerQuery) ||
-        practice.district.toLowerCase().includes(lowerQuery)
-      );
-    }
-  }
-
-  togglePracticeSelection(practice: BestPractice, event: Event) {
-    event.stopPropagation();
-    const practiceId = practice.bestpractice;
-    if (this.selectedPractices.has(practiceId)) {
-      this.selectedPractices.delete(practiceId);
-    } else {
-      this.selectedPractices.add(practiceId);
-    }
-  }
-
-  isPracticeSelected(practice: BestPractice): boolean {
-    return this.selectedPractices.has(practice.bestpractice);
-  }
-
-  getSelectedCount(): number {
-    return this.selectedPractices.size;
-  }
-
-  isEditEnabled(): boolean {
-    return this.selectedPractices.size === 1;
-  }
-
-  isDeleteEnabled(): boolean {
-    return this.selectedPractices.size > 0;
   }
 
   togglePolicySelection(policy: string, event: Event) {
@@ -461,21 +270,6 @@ export class AdminConsoleComponent implements OnInit {
       case 'data':
         console.log('Uploading data:', formData);
         break;
-    }
-  }
-
-  onEditPractice(): void {
-    if (this.selectedPractices.size === 1) {
-      const practiceName = Array.from(this.selectedPractices)[0];
-      console.log('Editing practice:', practiceName);
-      // Open edit form or modal
-    }
-  }
-
-  onDeletePractice(): void {
-    if (this.selectedPractices.size > 0) {
-      console.log('Deleting practices:', Array.from(this.selectedPractices));
-      // Show confirmation and delete
     }
   }
 

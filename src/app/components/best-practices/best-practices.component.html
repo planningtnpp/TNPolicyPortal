@@ -70,3 +70,10 @@
   </div>
 </section>
 
+<!-- Best Practices Tab Section - Shown when View More is clicked -->
+<section class="best-practices-tab-section" *ngIf="showAllCases">
+  <div class="featured-container">
+    <app-best-practices-tab [hideActionButtons]="true"></app-best-practices-tab>
+  </div>
+</section>
+

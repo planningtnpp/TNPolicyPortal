@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, firstValueFrom, Subject } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 
@@ -8,6 +8,23 @@ export interface SectorData {
   datasets: number;
   policies: number;
   starterKits: number;
+}
+
+export interface BestPractice {
+  documentId: string;
+  name: string;
+  levelOfImplementation: string;
+  state: string;
+  district: string;
+  sectors: string;
+  crossCuttingThemes: string;
+  imageUrl?: string;
+  fileUrl?: string;
+  private: boolean;
+  bestpractice?: string; // Legacy field mapping
+  sector?: string; // Legacy field mapping
+  policies?: string[];
+  files?: any[];
 }
 
 export interface SearchBestPracticesRequest {
@@ -22,6 +39,9 @@ export interface SearchBestPracticesRequest {
 })
 export class SectorService {
   private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp';
+  
+  // Subject to notify components when best practices data should be refreshed
+  bestPracticesRefresh$ = new Subject<void>();
 
   constructor(private http: HttpClient) { }
 
@@ -136,9 +156,9 @@ export class SectorService {
    * @param district - District name (optional)
    * @param page - Page number (required, starts from 1)
    * @param count - Number of records per page (required)
-   * @returns Observable with array of best practice results
+   * @returns Promise with array of best practice results
    */
-  searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Observable<any[]> {
+  async searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Promise<any[]> {
     const request: SearchBestPracticesRequest = {
       page,
       count
@@ -151,25 +171,23 @@ export class SectorService {
       request.district = district;
     }
     
-    return this.http.post<any[]>(`${this.apiUrl}/searchBestPractices`, request);
+    return await firstValueFrom(this.http.post<any[]>(`${this.apiUrl}/searchBestPractices`, request));
   }
 
   /**
    * Add a new best practice
    * @param record - Best practice record to add
-   * @returns Observable with response
+   * @returns Promise with response
    */
-  addBestPractice(record: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/insertBestPractices`, record);
+  async addBestPractice(record: any): Promise<any> {
+    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
   }
 
   /**
-   * Get a single best practice by ID
-   * @param id - Best practice ID
-   * @returns Observable with best practice details
+   * Trigger refresh of best practices data in all subscribed components
    */
-  getBestPracticeById(id: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/searchBestPractices/${id}`);
+  refreshBestPractices(): void {
+    this.bestPracticesRefresh$.next();
   }
 
   /**

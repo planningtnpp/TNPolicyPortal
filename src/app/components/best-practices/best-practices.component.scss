@@ -751,6 +751,18 @@
   font-weight: 600;
 }
 
+/* Best Practices Tab Section Styling */
+.best-practices-tab-section {
+  background: #f8f9fa;
+  padding: 2rem 1rem;
+  border-top: 2px solid #e0e0e0;
+  
+  .featured-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-grid {
     grid-template-columns: 1fr;

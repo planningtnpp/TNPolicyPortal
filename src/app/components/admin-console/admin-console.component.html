@@ -132,18 +132,7 @@
     <div class="tab-content-wrapper">
       <!-- Best Practices Tab -->
       <div class="tab-pane" *ngIf="activeTab === 0" [@slideIn]>
-        <app-best-practices-tab
-          [filteredPractices]="filteredPractices"
-          [bestPractices]="bestPractices"
-          [practiceImages]="practiceImages"
-          [searchQuery]="searchQuery"
-          [selectedPractices]="selectedPractices"
-          (searchPracticesEvent)="searchPractices($event)"
-          (togglePracticeSelectionEvent)="togglePracticeSelection($event.practice, $event.event)"
-          (openUploadFormEvent)="openUploadForm($event)"
-          (onEditPracticeEvent)="onEditPractice()"
-          (onDeletePracticeEvent)="onDeletePractice()"
-        ></app-best-practices-tab>
+        <app-best-practices-tab></app-best-practices-tab>
       </div>
 
       <!-- Policies Tab -->

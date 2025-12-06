@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SectorService } from '../../services/sector.service';
+import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
 
 @Component({
   selector: 'app-best-practices',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, BestPracticesTabComponent],
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })
@@ -224,19 +225,9 @@ export class BestPracticesComponent implements OnInit {
   }
 
   loadBestPractices() {
-    this.isLoadingSectors = true;
-    // Call with default pagination: page 1, 10 items per page
-    this.sectorService.searchBestPractices(undefined, undefined, 1, 10).subscribe({
-      next: (data) => {
-        this.sectors = data;
-        this.isLoadingSectors = false;
-      },
-      error: (error) => {
-        console.error('Error loading best practices:', error);
-        this.isLoadingSectors = false;
-        // Keep the fallback data if API fails
-      }
-    });
+    // This component doesn't use the AdminService yet - kept for demonstration purposes
+    // In a full implementation, this would call: this.adminService.listRecords()
+    this.isLoadingSectors = false;
   }
 
   toggleViewMore() {
