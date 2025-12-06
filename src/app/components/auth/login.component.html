@@ -20,19 +20,127 @@
       </div>
 
       <div class="auth-form">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button 
+            type="button"
+            [class.active]="isSignIn"
+            (click)="switchTab(true)"
+            class="tab-button"
+          >
+            Sign In
+          </button>
+          <button 
+            type="button"
+            [class.active]="!isSignIn"
+            (click)="switchTab(false)"
+            class="tab-button"
+          >
+            Create User
+          </button>
+        </div>
+
         <form (ngSubmit)="submit()">
-          <div class="form-row">
-            <label>Email</label>
-            <input [(ngModel)]="email" name="email" type="email" />
+          <!-- Error Message -->
+          <div class="error-banner" *ngIf="errorMessage">
+            <span class="error-icon">⚠️</span>
+            <span class="error-text">{{ errorMessage }}</span>
+            <button type="button" class="error-close" (click)="errorMessage = ''">✕</button>
           </div>
 
-          <div class="form-row">
-            <label>Password</label>
-            <input [(ngModel)]="password" name="password" type="password" />
+          <!-- Success Message -->
+          <!-- <div class="success-banner" *ngIf="success">
+            <span class="success-icon">✅</span>
+            <span class="success-text">{{ isSignIn ? 'Login successful!' : 'User created successfully!' }}</span>
+          </div> -->
+
+          <!-- Sign In Tab -->
+          <div *ngIf="isSignIn" class="form-content">
+            <div class="form-row">
+              <label>Email</label>
+              <input 
+                [(ngModel)]="userId" 
+                name="userId" 
+                type="email" 
+                [disabled]="isLoading"
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <div class="form-row">
+              <label>Password</label>
+              <input 
+                [(ngModel)]="passWord" 
+                name="passWord" 
+                type="password" 
+                [disabled]="isLoading"
+                placeholder="Enter your password"
+              />
+            </div>
+
+            <div class="form-row actions">
+              <button 
+                class="btn primary" 
+                type="submit"
+                [disabled]="isLoading"
+              >
+                <span *ngIf="!isLoading">Sign In</span>
+                <span *ngIf="isLoading" class="loading-text">
+                  <span class="spinner"></span>
+                  Signing in...
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div class="form-row actions">
-            <button class="btn primary" type="submit">Sign In</button>
+          <!-- Create User Tab -->
+          <div *ngIf="!isSignIn" class="form-content">
+            <div class="form-row">
+              <label>Email / User ID</label>
+              <input 
+                [(ngModel)]="userId" 
+                name="userId" 
+                type="email" 
+                [disabled]="isLoading"
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <div class="form-row">
+              <label>Password</label>
+              <input 
+                [(ngModel)]="passWord" 
+                name="passWord" 
+                type="password" 
+                [disabled]="isLoading"
+                placeholder="Enter a password"
+              />
+            </div>
+
+            <div class="form-row">
+              <label>Confirm Password</label>
+              <input 
+                [(ngModel)]="confirmPassword" 
+                name="confirmPassword" 
+                type="password" 
+                [disabled]="isLoading"
+                placeholder="Confirm your password"
+              />
+            </div>
+
+            <div class="form-row actions">
+              <button 
+                class="btn primary" 
+                type="submit"
+                [disabled]="isLoading"
+              >
+                <span *ngIf="!isLoading">Create User</span>
+                <span *ngIf="isLoading" class="loading-text">
+                  <span class="spinner"></span>
+                  Creating...
+                </span>
+              </button>
+            </div>
           </div>
         </form>
       </div>

@@ -60,6 +60,45 @@
   </div>
   <div class="navbar-right">
     <button class="icon-btn" title="Toggle theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
-    <button class="login-btn" (click)="openLogin($event)">Admin</button>
+    
+    <!-- When authenticated: show user button with dropdown menu -->
+    <div *ngIf="isAuthenticated" class="user-menu-container">
+      <button 
+        class="login-btn authenticated" 
+        title="User Menu"
+        (click)="toggleUserPanel($event)"
+      >
+        👤 {{ currentUser?.email || 'Admin' }}
+      </button>
+
+      <!-- User Dropdown Menu -->
+      <div class="user-dropdown" *ngIf="showUserMenu" [@.disabled]="true">
+        <div class="user-panel-content">
+          <div class="user-info">
+            <div class="user-avatar">👤</div>
+            <div class="user-details">
+              <p class="user-email">{{ currentUser?.email }}</p>
+              <p class="user-id" *ngIf="currentUser?.id">ID: {{ currentUser.id }}</p>
+            </div>
+          </div>
+          
+          <div class="user-actions">
+            <button class="btn btn-logout" (click)="logout()">
+              <span>🚪 Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- When not authenticated: show sign in button -->
+    <button 
+      *ngIf="!isAuthenticated"
+      class="login-btn" 
+      title="Please sign in first"
+      (click)="openLogin($event)"
+    >
+      🔒 Sign In
+    </button>
   </div>
 </nav>

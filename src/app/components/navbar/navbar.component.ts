@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavItem, DropdownCard, NAVBAR_ITEMS } from './navbar.model';
 import { Router } from '@angular/router';
@@ -14,6 +14,11 @@ import { AuthService } from '../../services/auth.service';
 export class NavbarComponent implements OnInit {
 
   isDark = false;
+  isAuthenticated = false;
+  currentUser: any = null;
+  showUserMenu = false;
+
+  @ViewChild('userPanel') userPanel: any;
 
   ngOnInit(): void {
     try {
@@ -22,6 +27,16 @@ export class NavbarComponent implements OnInit {
     } catch (e) {
       this.isDark = false;
     }
+
+    // Subscribe to authentication state
+    this.auth.isAuthenticated$.subscribe(isAuth => {
+      this.isAuthenticated = isAuth;
+    });
+
+    // Subscribe to current user
+    this.auth.currentUser$.subscribe(user => {
+      this.currentUser = user;
+    });
   }
 
   toggleTheme() {
@@ -54,6 +69,10 @@ export class NavbarComponent implements OnInit {
     }
 
     if (label === 'Console') {
+      if (!this.isAuthenticated) {
+        this.auth.open();
+        return;
+      }
       this.router.navigateByUrl('/admin');
       this.hoveredDropdown = null;
       return;
@@ -108,6 +127,22 @@ export class NavbarComponent implements OnInit {
     this.auth.open();
   }
 
+  toggleUserPanel(event: any) {
+    event.stopPropagation();
+    this.showUserMenu = !this.showUserMenu;
+  }
+
+  goToAdmin() {
+    this.showUserMenu = false;
+    this.router.navigateByUrl('/admin');
+  }
+
+  logout() {
+    this.auth.logout();
+    this.showUserMenu = false;
+    this.router.navigateByUrl('/');
+  }
+
   // 🔥 Close dropdown when user clicks outside BOTH navbar & dropdown
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent) {
@@ -115,9 +150,11 @@ export class NavbarComponent implements OnInit {
 
     const clickedInsideNavbar = target.closest('.navbar');
     const clickedInsideDropdown = target.closest('.dropdown-content');
+    const clickedInsideUserMenu = target.closest('.user-menu-container');
 
-    if (!clickedInsideNavbar && !clickedInsideDropdown) {
+    if (!clickedInsideNavbar && !clickedInsideDropdown && !clickedInsideUserMenu) {
       this.hoveredDropdown = null;
+      this.showUserMenu = false;
     }
   }
 }
