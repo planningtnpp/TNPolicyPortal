@@ -33,7 +33,7 @@
 
     <div class="practices-grid">
       <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice, $event)" [class.has-file]="practice.fileUrl">
-        <div class="practice-card-checkbox" (click)="$event.stopPropagation()">
+        <div class="practice-card-checkbox" >
           <p-checkbox 
             [(ngModel)]="selectedPractice"
             [value]="practice.documentId || practice.name"

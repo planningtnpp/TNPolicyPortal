@@ -1,0 +1,125 @@
+<!-- Filter Sidebar -->
+<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed">
+  <div class="sidebar-header">
+    <h3>Filters</h3>
+    <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+  </div>
+
+  <!-- Level of Implementation Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('implementation')">
+      <span>Level of Implementation</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['implementation'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['implementation']">
+      <div class="filter-search">
+        <input #implInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="implementationSearch" (input)="onSearchChange('implementation', implementationSearch)" (focus)="registerSearchInput('implementation', implInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredImplementationOptions" class="filter-option">
+          <input type="radio" name="implementation" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('implementation', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- States Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('states')">
+      <span>States</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['states'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['states']">
+      <div class="filter-search">
+        <input #statesInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('states', statesSearch)" (focus)="registerSearchInput('states', statesInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredStateOptions" class="filter-option">
+          <input type="radio" name="states" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('states', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Districts Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" [class.disabled]="!selectedStateCode" (click)="selectedStateCode && toggleFilter('districts')">
+      <span>Districts</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['districts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['districts'] && selectedStateCode">
+      <div class="filter-search">
+        <input #districtsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="districtsSearch" (input)="onSearchChange('districts', districtsSearch)" (focus)="registerSearchInput('districts', districtsInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredDistrictOptions" class="filter-option">
+          <input type="radio" name="districts" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('districts', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+    <div class="filter-content no-options" *ngIf="!selectedStateCode">
+      <p class="text-muted">Select Tamil Nadu to view districts</p>
+    </div>
+  </div>
+
+  <!-- Sectors / Sub Sectors Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('sectors')">
+      <span>Sectors / Sub Sectors</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['sectors']">
+      <div class="filter-search">
+        <input #sectorsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sectors', sectorsSearch)" (focus)="registerSearchInput('sectors', sectorsInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredSectorOptions" class="filter-option">
+          <input type="radio" name="sectors" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('sectors', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cross-cutting Themes Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('themes')">
+      <span>Cross-cutting Themes</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['themes'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['themes']">
+      <div class="filter-search">
+        <input #themesInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="themesSearch" (input)="onSearchChange('themes', themesSearch)" (focus)="registerSearchInput('themes', themesInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredThemeOptions" class="filter-option">
+          <input type="radio" name="themes" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('themes', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Type Filter -->
+  <!-- <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('contentType')">
+      <span>Content Type</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['contentType'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['contentType']">
+      <div class="filter-search">
+        <input #contentTypeInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="contentTypeSearch" (input)="onSearchChange('contentType', contentTypeSearch)" (focus)="registerSearchInput('contentType', contentTypeInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredContentTypeOptions" class="filter-option">
+          <input type="radio" name="contentType" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('contentType', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div> -->
+
+</aside>

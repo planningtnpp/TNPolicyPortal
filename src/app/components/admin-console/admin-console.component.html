@@ -21,94 +21,11 @@
       </div>
     </aside>
 
-    <!-- Default Filters Sidebar -->
-    <aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="activeTab !== 3">
-      <div class="sidebar-header">
-        <h3>Filters</h3>
-        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
-      </div>
-
-      <!-- Level of Implementation Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('implementation')">
-          <span>Level of Implementation</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['implementation'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-        <div class="filter-content" *ngIf="expandedFilters['implementation']">
-          <div class="filter-search">
-            <input type="text" placeholder="Search..." class="search-input">
-          </div>
-          <div class="filter-options">
-            <label *ngFor="let option of implementationOptions" class="filter-option">
-              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
-              <span>{{ option.label }}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- States / Districts Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('districts')">
-          <span>States / Districts</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['districts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-        <div class="filter-content" *ngIf="expandedFilters['districts']">
-          <div class="filter-search">
-            <input type="text" placeholder="Search..." class="search-input">
-          </div>
-          <div class="filter-options">
-            <label *ngFor="let option of districtOptions" class="filter-option">
-              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
-              <span>{{ option.label }}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sectors / Sub Sectors Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('sectors')">
-          <span>Sectors / Sub Sectors</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-        <div class="filter-content" *ngIf="expandedFilters['sectors']">
-          <div class="filter-search">
-            <input type="text" placeholder="Search..." class="search-input">
-          </div>
-          <div class="filter-options">
-            <label *ngFor="let option of sectorOptions" class="filter-option">
-              <input type="checkbox" [checked]="option.selected" (change)="toggleOption(option)">
-              <span>{{ option.label }}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cross-cutting Themes Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('themes')">
-          <span>Cross-cutting Themes</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['themes'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-      </div>
-
-      <!-- Content Type Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('contentType')">
-          <span>Content Type</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['contentType'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-      </div>
-
-      <!-- Case Study Type Filter -->
-      <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('caseStudy')">
-          <span>Case Study Type</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['caseStudy'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-        </h4>
-      </div>
-    </aside>
+    <!-- Filter Sidebar Component -->
+    <app-filter-sidebar
+      *ngIf="activeTab !== 3"
+      [sidebarCollapsed]="sidebarCollapsed"
+    ></app-filter-sidebar>
 
     <!-- Main Content -->
     <main class="programmes-main">
