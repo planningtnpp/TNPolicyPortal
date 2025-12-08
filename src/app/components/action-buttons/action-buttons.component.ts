@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
@@ -23,15 +23,25 @@ export class ActionButtonsComponent {
   @Output() deleteClicked = new EventEmitter<void>();
   @Output() uploadFormSubmitted = new EventEmitter<{ name: string }>();
 
+  @ViewChild(CommonFormComponent) commonForm!: CommonFormComponent;
+
   showUploadForm: boolean = false;
   uploadFormName: string = '';
 
   onUploadClick(): void {
+    // Reset form before opening the upload dialog
+    if (this.commonForm) {
+      this.commonForm.resetForm();
+    }
     this.showUploadForm = true;
   }
 
   closeUploadForm(): void {
     this.showUploadForm = false;
+    // Only reset form if we're not in edit mode (no selectedPractice)
+    if (!this.selectedPractice && this.commonForm) {
+      this.commonForm.resetForm();
+    }
   }
 
   submitUploadForm(data: any): void {
@@ -42,6 +52,10 @@ export class ActionButtonsComponent {
   onEditClick(): void {
     if (!this.isEditDisabled) {
       this.editClicked.emit();
+      // Force repopulation of form with selected practice data
+      if (this.commonForm && this.selectedPractice) {
+        this.commonForm.populateFormWithEditData();
+      }
       this.showUploadForm = true;
     }
   }

@@ -40,12 +40,6 @@
     <p class="featured-subtitle">Access a diverse range of Best Practices across Sectors, to learn, adopt and contextualise initiatives.</p>
 
     <div class="sectors-grid">
-      <!-- All Sectors Button -->
-      <button class="sector-card all-sectors">
-        <div class="sector-card-content">
-          <span class="sector-label">All<br><strong>Sectors</strong></span>
-        </div>
-      </button>
 
       <!-- Sector Cards with background images -->
       <div class="sector-card" *ngFor="let sector of sectors" [style.background-image]="'url(' + sector.image + ')'">

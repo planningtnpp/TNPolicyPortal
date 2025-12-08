@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 export interface Stat {
-  number: string;
+  number: number;
   label: string;
 }
 
@@ -22,9 +22,9 @@ export class StatsService {
   getStats(): Observable<Stat[]> {
     // Mock API response
     const mockStats: Stat[] = [
-      { number: '38', label: 'Best Practices' },
-      { number: '2,547', label: 'State Policies' },
-      { number: '₹8.2L Cr', label: 'Data' }
+      { number: 0, label: 'Best Practices' },
+      { number: 0, label: 'State Policies' },
+      { number: 0, label: 'Data' }
     ];
 
     // Simulating API call with delay

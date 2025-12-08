@@ -59,32 +59,28 @@
       </div>
       <div class="form-group">
         <label class="form-label">Sector/Sub Sector <span class="required">*</span></label>
-        <p-multiselect 
+        <p-select 
           [options]="sectors" 
           [(ngModel)]="formData.sectors"
           name="sectors"
           placeholder="Select Sectors"
           optionLabel="label"
           optionValue="value"
-          display="chip"
           [styleClass]="'w-full'"
-          [showToggleAll]="true"
-        ></p-multiselect>
+        ></p-select>
       </div>
 
       <div class="form-group">
         <label class="form-label">Cross-cutting Themes</label>
-        <p-multiselect 
+        <p-select 
           [options]="themes" 
           [(ngModel)]="formData.crossCuttingThemes"
           name="crossCuttingThemes"
           placeholder="Select Cross-cutting Themes"
           optionLabel="label"
           optionValue="value"
-          display="chip"
           [styleClass]="'w-full'"
-          [showToggleAll]="true"
-        ></p-multiselect>
+        ></p-select>
       </div>
 
       <div class="form-group">

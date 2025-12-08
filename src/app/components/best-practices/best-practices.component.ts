@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SectorService } from '../../services/sector.service';
 import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
+import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
 
 @Component({
   selector: 'app-best-practices',
@@ -18,65 +19,14 @@ export class BestPracticesComponent implements OnInit {
   isLoadingSectors = false;
 
   stats = [
-    { value: '7,612', label: 'Best Practices' },
-    { value: '1,191', label: 'Case Studies' },
-    { value: '1,036', label: 'Videos' },
-    { value: '10', label: 'Audio Bytes' },
-    { value: '10', label: 'Sectors' }
+    { value: '0', label: 'Best Practices' },
+    { value: '0', label: 'Case Studies' },
+    { value: '0', label: 'Videos' },
+    { value: '0', label: 'Audio Bytes' },
+    { value: '0', label: 'Sectors' }
   ];
 
-  sectors: any[] = [
-    {
-      name: 'Agriculture & Allied Services',
-      count: 945,
-      image: 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Education',
-      count: 862,
-      image: 'https://images.unsplash.com/photo-1427504494785-cdcd02f53c0d?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Energy',
-      count: 524,
-      image: 'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Health & Nutrition',
-      count: 1365,
-      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Urbanization',
-      count: 720,
-      image: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Water & WASH',
-      count: 941,
-      image: 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'MSME',
-      count: 303,
-      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Manufacturing',
-      count: 166,
-      image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Skilling Livelihoods & Labour Welfare',
-      count: 776,
-      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      name: 'Tourism',
-      count: 659,
-      image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
-    }
-  ];
+  sectors: any[] = [];
 
   featuredCases = [
     {
@@ -218,16 +168,47 @@ export class BestPracticesComponent implements OnInit {
   constructor(private sectorService: SectorService) {
     this.filteredResults = this.allResults;
     this.loadDistricts('Tamil Nadu');
+    this.initializeSectors();
   }
 
   ngOnInit() {
     this.loadBestPractices();
   }
 
+  initializeSectors(): void {
+    // Map FILTER_OPTIONS.sectors to sector cards with images
+    this.sectors = FILTER_OPTIONS.sectors.map((sector: any) => ({
+      name: sector.label,
+      count: 0, // Count can be fetched from API if needed
+      image: this.getSectorImage(sector.label)
+    }));
+  }
+
+  getSectorImage(sectorName: string): string {
+    // Map sector names to images
+    const sectorImages: { [key: string]: string } = {
+      'Water & WASH': 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?auto=format&fit=crop&w=600&q=80',
+      'Energy': 'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=600&q=80',
+      'Health': 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
+      'Skilling & Livelihoods': 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80',
+      'Agriculture': 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=600&q=80',
+      'Tourism': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
+    };
+    return sectorImages[sectorName] || 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80';
+  }
+
   loadBestPractices() {
-    // This component doesn't use the AdminService yet - kept for demonstration purposes
-    // In a full implementation, this would call: this.adminService.listRecords()
-    this.isLoadingSectors = false;
+    // Fetch best practices data to get total records count
+    this.sectorService.searchBestPractices('', undefined, 1, 100).then((results: any) => {
+      if (results && results.data) {
+        const bestPracticesStat = this.stats.find(stat => stat.label === 'Best Practices');
+        if (bestPracticesStat) {
+          bestPracticesStat.value = results.data.totalRecords?.toString() || '0';
+        }
+      }
+    }).catch((error) => {
+      console.error('Error fetching best practices:', error);
+    });
   }
 
   toggleViewMore() {

@@ -29,7 +29,7 @@
 
   <!-- Statistics Section -->
   <div class="stats-section">
-    <div class="stat-card" *ngFor="let stat of stats; let i = index" [style.animation-delay]="i * 0.1 + 's'">
+    <div class="stat-card" *ngFor="let stat of stats; let i = index" [style.animation-delay]="i * 0.1 + 's'" (click)="onStatClick(stat)" [style.cursor]="stat.label === 'Best Practices' ? 'pointer' : 'default'">
       <div class="stat-number">{{ stat.number }}</div>
       <div class="stat-label">
         <span>{{ stat.label }}</span>

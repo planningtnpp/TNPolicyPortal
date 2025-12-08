@@ -19,8 +19,8 @@ interface FormData {
   levelOfImplementation: string;
   state: string;
   district: string;
-  sectors: string[];
-  crossCuttingThemes: string[];
+  sectors: string;
+  crossCuttingThemes: string;
   isPrivate:boolean;
 }
 
@@ -54,8 +54,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
   levelOfImplementation: '',
   state: '',
   district: '',
-  sectors: [],
-  crossCuttingThemes: [],
+  sectors: '',
+  crossCuttingThemes: '',
   isPrivate: false
   };
 
@@ -109,11 +109,12 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['editData'] && !changes['editData'].firstChange) {
+    if (changes['editData']) {
       // Reset form when editData changes
-      this.resetForm();
       if (this.editData) {
         this.populateFormWithEditData();
+      } else {
+        this.resetForm();
       }
     }
   }
@@ -124,7 +125,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       !this.formData.levelOfImplementation ||
       !this.formData.state ||
       (this.formData.state === 'TN' && !this.formData.district) ||
-      this.formData.sectors.length === 0
+      !this.formData.sectors
     );
   }
 
@@ -134,27 +135,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.levelOfImplementation = this.editData.levelOfImplementation || '';
       this.formData.state = this.editData.state || '';
       this.formData.district = this.editData.district || '';
-      
-      // Handle sectors - if it's a string, split by comma or wrap as array
-      if (this.editData.sectors) {
-        // If it contains commas, split it; otherwise treat as single value
-        this.formData.sectors = this.editData.sectors.includes(',') 
-          ? this.editData.sectors.split(',').map(s => s.trim())
-          : [this.editData.sectors];
-      } else {
-        this.formData.sectors = [];
-      }
-      
-      // Handle cross-cutting themes - if it's a string, split by comma or wrap as array
-      if (this.editData.crossCuttingThemes) {
-        // If it contains commas, split it; otherwise treat as single value
-        this.formData.crossCuttingThemes = this.editData.crossCuttingThemes.includes(',')
-          ? this.editData.crossCuttingThemes.split(',').map(t => t.trim())
-          : [this.editData.crossCuttingThemes];
-      } else {
-        this.formData.crossCuttingThemes = [];
-      }
-      
+      this.formData.sectors = this.editData.sectors || '';
+      this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
       this.formData.isPrivate = this.editData.private || false;
       
       // Load image preview if available
@@ -259,6 +241,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   closeDialog(): void {
+    this.resetForm();
     this.formClosed.emit();
   }
 
@@ -270,8 +253,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
       levelOfImplementation: '',
       state: '',
       district: '',
-      sectors: [],
-      crossCuttingThemes: [],
+      sectors: '',
+      crossCuttingThemes: '',
       isPrivate: false
     };
     this.imagePreview = null;
