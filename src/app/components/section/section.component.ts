@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { OverviewComponent } from '../hero/hero.component';
 import { ExploreSectorComponent } from '../explore-sector/explore-sector.component';
 import { NavigationService } from '../../services/navigation.service';
+import { OverviewComponent } from '../overview/overview.component';
 
 @Component({
   selector: 'app-section',

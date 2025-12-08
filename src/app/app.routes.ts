@@ -9,7 +9,8 @@ import { GraphContainerComponent } from './components/graph-container/graph-cont
 import { ChartComponent } from './components/chart/chart.component';
 
 export const routes: Routes = [
-	{ path: '', component: SectionComponent },
+	{ path: '', redirectTo: '/home', pathMatch: 'full' },
+	{ path: 'home', component: SectionComponent },
 	{ path: 'best-practices', component: BestPracticesComponent },
 	{ path: 'explore', component: ExploreSectorComponent },
 	{ path: 'analytics', component: AnalyticsComponent },

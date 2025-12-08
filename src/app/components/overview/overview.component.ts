@@ -6,8 +6,8 @@ import { StatsService, Stat } from '../../services/stats.service';
   selector: 'app-overview',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './hero.component.html',
-  styleUrl: './hero.component.scss'
+  templateUrl: './overview.component.html',
+  styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
   stats: Stat[] = [];
