@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { CommonFormComponent } from '../common-form/common-form.component';
+import { BestPractice } from '../../services/sector.service';
 
 @Component({
   selector: 'app-action-buttons',
@@ -15,6 +16,7 @@ export class ActionButtonsComponent {
   @Input() type: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Input() isEditDisabled: boolean = true;
   @Input() isDeleteDisabled: boolean = true;
+  @Input() selectedPractice: BestPractice | undefined;
   
   @Output() uploadClicked = new EventEmitter<void>();
   @Output() editClicked = new EventEmitter<void>();
@@ -40,6 +42,7 @@ export class ActionButtonsComponent {
   onEditClick(): void {
     if (!this.isEditDisabled) {
       this.editClicked.emit();
+      this.showUploadForm = true;
     }
   }
 

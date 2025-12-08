@@ -19,7 +19,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   // Data properties
   bestPractices: BestPractice[] = [];
   filteredPractices: BestPractice[] = [];
-  selectedPractice: string = '';
+  selectedPractices: BestPractice[] = [];
   searchQuery: string = '';
   records: BestPractice[] = [];
   showUploadForm: boolean = false;
@@ -119,25 +119,31 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   }
 
   isPracticeSelected(practice: BestPractice): boolean {
-    const practiceId = practice.documentId;
-    return this.selectedPractice === practiceId;
+    return this.selectedPractices.some(p => p.documentId === practice.documentId);
   }
 
-isEditEnabled(): boolean {
-    return this.selectedPractice.length > 0;
+  isEditEnabled(): boolean {
+    return this.selectedPractices.length === 1;
   }
 
   isDeleteEnabled(): boolean {
-    return this.selectedPractice.length > 0;
+    return this.selectedPractices.length > 0;
   }
 
   onCheckboxChange(practice: BestPractice): void {
-    const practiceId = practice.documentId;
-    // Toggle selection: if already selected, deselect; otherwise select this one
-    if (this.selectedPractice === practiceId) {
-      this.selectedPractice = '';
+    // If array is empty, just push the practice
+    if (this.selectedPractices.length === 0) {
+      this.selectedPractices.push(practice);
+      return;
+    }
+
+    const index = this.selectedPractices.findIndex(p => p.documentId === practice.documentId);
+    if (index > -1) {
+      // Remove from array if already selected
+      this.selectedPractices.splice(index, 1);
     } else {
-      this.selectedPractice = practiceId;
+      // Add to array if not selected
+      this.selectedPractices.push(practice);
     }
   }
 
@@ -147,18 +153,26 @@ isEditEnabled(): boolean {
   }
 
   onEditPractice() {
-    if (this.selectedPractice.length > 0) {
-      console.log('Editing practice:', this.selectedPractice);
+    if (this.selectedPractices.length > 0) {
+      // For now, only edit the first selected practice
+      // You can modify this logic to handle multiple selections
+      const practice = this.selectedPractices[0];
+      console.log('Editing practice:', practice);
       this.currentFormType = 'practice';
       this.showUploadForm = true;
     }
   }
 
   onDeletePractice() {
-    if (this.selectedPractice.length > 0) {
-      console.log('Deleting practice:', this.selectedPractice);
+    if (this.selectedPractices.length > 0) {
+      console.log('Deleting practices:', this.selectedPractices);
       // Show confirmation and delete
     }
+  }
+
+  getSelectedPractice(): BestPractice | undefined {
+    // Return the first selected practice for edit form
+    return this.selectedPractices.length > 0 ? this.selectedPractices[0] : undefined;
   }
 
   /**

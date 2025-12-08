@@ -15,7 +15,7 @@
         <input 
           type="text" 
           class="search-input" 
-          placeholder="Search practices by name, sector, or district..." 
+          placeholder="Search practices" 
           [(ngModel)]="searchQuery"
           (input)="searchPractices(searchQuery)"
         >
@@ -25,6 +25,7 @@
         type="Best Practice"
         [isEditDisabled]="!isEditEnabled()"
         [isDeleteDisabled]="!isDeleteEnabled()"
+        [selectedPractice]="getSelectedPractice()"
         (uploadClicked)="openUploadForm()"
         (editClicked)="onEditPractice()"
         (deleteClicked)="onDeletePractice()"
@@ -34,11 +35,12 @@
     <div class="practices-grid">
       <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice, $event)" [class.has-file]="practice.fileUrl">
         <div class="practice-card-checkbox" >
-          <p-checkbox 
-            [(ngModel)]="selectedPractice"
-            [value]="practice.documentId || practice.name"
+          <input 
+            type="checkbox" 
+            [checked]="isPracticeSelected(practice)"
+            (change)="onCheckboxChange(practice)"
             class="card-checkbox"
-          ></p-checkbox>
+          >
         </div>
         <div class="practice-card-image">
           <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">

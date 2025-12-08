@@ -33,7 +33,7 @@
 <p-dialog 
   [(visible)]="showUploadForm" 
   [modal]="true" 
-  [header]="'Upload ' + type.charAt(0).toUpperCase() + type.slice(1)"
+  [header]="selectedPractice ? 'Edit ' + type : 'Upload ' + type.charAt(0).toUpperCase() + type.slice(1)"
   [style]="{ width: '500px' }"
   [showHeader]="true"
   [closable]="true"
@@ -43,6 +43,7 @@
   styleClass="upload-dialog"
 >
   <app-common-form
+    [editData]="selectedPractice"
     (formSubmitted)="submitUploadForm($event)"
     (formClosed)="closeUploadForm()"
   ></app-common-form>

@@ -142,9 +142,35 @@
         top: 1rem;
         left: 1rem;
         z-index: 10;
-        padding: 0.25rem;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+
+        .card-checkbox {
+          width: 24px;
+          height: 24px;
+          cursor: pointer;
+          accent-color: #667eea;
+          transition: all 0.3s ease;
+
+          &:hover {
+            transform: scale(1.15);
+            accent-color: #764ba2;
+          }
+
+          &:checked {
+            accent-color: #667eea;
+          }
+        }
+
+        &:hover {
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+          background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
 
         ::ng-deep {
           .p-checkbox {
