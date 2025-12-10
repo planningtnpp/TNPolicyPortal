@@ -127,6 +127,4 @@ export const NAVBAR_ITEMS: NavItem[] = [
     ]
   },
   // { label: 'Programmes', hasDropdown: true },
-  { label: 'Graphs' },
-  { label: 'Dashboard' }
 ];

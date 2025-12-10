@@ -1,5 +1,5 @@
 <div class="navbar-right">
-  <button class="icon-btn" title="Toggle theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button>
+  <!-- <button class="icon-btn" title="Toggle theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button> -->
   
   <!-- When authenticated: show user button with dropdown menu -->
   <div *ngIf="isAuthenticated" class="user-menu-container">
@@ -24,12 +24,14 @@
         <div class="user-info">
           <div class="user-avatar">👤</div>
           <div class="user-details">
-            <p class="user-email">{{ currentUser?.email }}</p>
-            <p class="user-id" *ngIf="currentUser?.id">ID: {{ currentUser.id }}</p>
+            <p class="user-email">{{ currentUser?.email || currentUser?.userId || 'Admin' }}</p>
           </div>
         </div>
         
         <div class="user-actions">
+          <button class="btn btn-create-user" (click)="openCreateUserDialog()">
+            <span>➕ Create User</span>
+          </button>
           <button class="btn btn-admin" (click)="goToAdmin()">
             <span>⚙️ Admin Console</span>
           </button>
@@ -50,4 +52,13 @@
   >
     🔒 Sign In
   </button>
+
+  <!-- Create User Dialog Component -->
+  <app-create-user 
+    [showDialog]="showCreateUserDialog"
+    [pendingEmail]="pendingUserEmail"
+    [pendingPassword]="pendingUserPassword"
+    (closeDialog)="closeCreateUserDialog()"
+    (userCreated)="onUserCreated()">
+  </app-create-user>
 </div>

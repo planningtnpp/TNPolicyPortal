@@ -1,12 +1,14 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { CreateUserComponent } from '../create-user/create-user.component';
 
 @Component({
   selector: 'app-navbar-right',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, CreateUserComponent],
   templateUrl: './navbar-right.component.html',
   styleUrl: './navbar-right.component.scss'
 })
@@ -17,6 +19,9 @@ export class NavbarRightComponent implements OnInit {
   showUserMenu = false;
   dropdownTop = '0';
   dropdownRight = '0';
+  showCreateUserDialog = false;
+  pendingUserEmail = '';
+  pendingUserPassword = '';
 
   constructor(private router: Router, private auth: AuthService) {}
 
@@ -36,6 +41,35 @@ export class NavbarRightComponent implements OnInit {
     this.auth.currentUser$.subscribe(user => {
       this.currentUser = user;
     });
+
+    // Subscribe to open create user dialog signal
+    this.auth.openCreateUserDialog$.subscribe(shouldOpen => {
+      if (shouldOpen) {
+        // Get pending user data from session storage
+        this.pendingUserEmail = sessionStorage.getItem('pendingUserEmail') || '';
+        this.pendingUserPassword = sessionStorage.getItem('pendingUserPassword') || '';
+        
+        this.showCreateUserDialog = true;
+        this.showUserMenu = false;
+        
+        // Clear pending data
+        sessionStorage.removeItem('pendingUserEmail');
+        sessionStorage.removeItem('pendingUserPassword');
+        
+        // Reset the signal
+        this.auth.openCreateUserDialog$.next(false);
+      }
+    });
+
+    // Listen for close user menu event from navbar
+    this.getNativeElement().addEventListener('closeUserMenu', () => {
+      this.showUserMenu = false;
+    });
+  }
+
+  // Get native element for event listening
+  private getNativeElement() {
+    return (this as any).elementRef?.nativeElement || document.querySelector('app-navbar-right') || {};
   }
 
   toggleTheme() {
@@ -94,13 +128,34 @@ export class NavbarRightComponent implements OnInit {
   // Close user menu when clicking outside
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent) {
-    // Check if click happened inside navbar-right completely
+    // Check if click happened on the user menu button
     const target = event.target as HTMLElement;
-    const clickedInsideNavbarRight = target.closest('.navbar-right');
+    const clickedOnButton = target.closest('.login-btn.authenticated');
+    const clickedInsideDropdown = target.closest('.user-dropdown');
     
-    // Only close if clicked completely outside the navbar-right
-    if (!clickedInsideNavbarRight) {
+    // Close if clicked on button (toggle) or outside navbar-right completely
+    if (clickedOnButton) {
+      // Button click is handled by toggleUserPanel, so don't close here
+      return;
+    }
+    
+    // Close dropdown if clicked outside of it
+    if (!clickedInsideDropdown) {
       this.showUserMenu = false;
     }
+  }
+
+  openCreateUserDialog() {
+    this.showCreateUserDialog = true;
+    this.showUserMenu = false;
+  }
+
+  closeCreateUserDialog() {
+    this.showCreateUserDialog = false;
+  }
+
+  onUserCreated() {
+    this.showCreateUserDialog = false;
+    this.showUserMenu = false;
   }
 }

@@ -25,6 +25,7 @@
     <app-filter-sidebar
       *ngIf="activeTab !== 3"
       [sidebarCollapsed]="sidebarCollapsed"
+      (applyFiltersEvent)="onApplyFilters($event)"
     ></app-filter-sidebar>
 
     <!-- Main Content -->
@@ -36,7 +37,7 @@
         <!-- Tab Navigation -->
         <div class="tab-navigation">
       <button 
-        *ngFor="let tab of ['Best Practices', 'Policies', 'Data', 'Analytics']; let i = index"
+        *ngFor="let tab of ['Best Practices', 'Policies']; let i = index"
         [class.active]="activeTab === i"
         class="tab-button"
         (click)="activeTab = i"

@@ -26,6 +26,15 @@ export class NavbarComponent implements OnInit {
   // 🔵 Toggle dropdown when clicked
   toggleDropdown(label: string, event: MouseEvent) {
     event.stopPropagation(); // prevent auto-close
+    
+    // Close user menu when navbar dropdown is opened
+    const navbarRight = document.querySelector('app-navbar-right');
+    if (navbarRight) {
+      // Dispatch custom event to close user menu
+      const closeMenuEvent = new CustomEvent('closeUserMenu');
+      navbarRight.dispatchEvent(closeMenuEvent);
+    }
+    
     // If the item has no dropdown, treat click as navigation
     const itemLabel = (label || '').toLowerCase();
     if (label === 'Home') {
@@ -46,12 +55,6 @@ export class NavbarComponent implements OnInit {
 
     if (label === 'Dashboard') {
       this.router.navigateByUrl('/analytics');
-      this.hoveredDropdown = null;
-      return;
-    }
-
-    if (label === 'Graphs') {
-      this.router.navigateByUrl('/graphs');
       this.hoveredDropdown = null;
       return;
     }

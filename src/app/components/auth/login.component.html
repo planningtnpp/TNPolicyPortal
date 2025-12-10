@@ -30,14 +30,6 @@
           >
             Sign In
           </button>
-          <button 
-            type="button"
-            [class.active]="!isSignIn"
-            (click)="switchTab(false)"
-            class="tab-button"
-          >
-            Create User
-          </button>
         </div>
 
         <form (ngSubmit)="submit()">

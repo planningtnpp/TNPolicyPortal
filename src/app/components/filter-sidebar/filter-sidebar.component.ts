@@ -14,6 +14,7 @@ import { State, City } from 'country-state-city';
 export class FilterSidebarComponent implements OnInit {
   @Input() sidebarCollapsed: boolean = false;
   @Output() clearFiltersEvent = new EventEmitter<void>();
+  @Output() applyFiltersEvent = new EventEmitter<any>();
 
   expandedFilters: { [key: string]: boolean } = {
     implementation: false,
@@ -224,5 +225,26 @@ export class FilterSidebarComponent implements OnInit {
     
     // Reinitialize filtered options
     this.initializeFilteredOptions();
+  }
+
+  applyFilters() {
+    // Collect selected filters
+    const selectedImplementation = this.implementationOptions.find(opt => opt.selected);
+    const selectedState = this.stateOptions.find(opt => opt.selected);
+    const selectedDistrict = this.districtOptions.find(opt => opt.selected);
+    const selectedSector = this.sectorOptions.find(opt => opt.selected);
+    const selectedTheme = this.themeOptions.find(opt => opt.selected);
+
+    // Build filter payload
+    const filterPayload = {
+      levelOfImplementation: selectedImplementation?.value || null,
+      state: selectedState?.value || null,
+      district: selectedDistrict?.value || null,
+      sector: selectedSector?.value || null,
+      theme: selectedTheme?.value || null
+    };
+
+    // Emit the filters event
+    this.applyFiltersEvent.emit(filterPayload);
   }
 }

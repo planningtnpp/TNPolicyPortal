@@ -2,7 +2,10 @@
 <aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed">
   <div class="sidebar-header">
     <h3>Filters</h3>
-    <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+    <div class="header-buttons">
+      <button class="apply-btn" (click)="applyFilters()">Apply</button>
+      <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+    </div>
   </div>
 
   <!-- Level of Implementation Filter -->

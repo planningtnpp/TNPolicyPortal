@@ -23,8 +23,8 @@ export class StatsService {
     // Mock API response
     const mockStats: Stat[] = [
       { number: 0, label: 'Best Practices' },
-      { number: 0, label: 'State Policies' },
-      { number: 0, label: 'Data' }
+      { number: 0, label: 'Policies' },
+      // { number: 0, label: 'Data' }
     ];
 
     // Simulating API call with delay

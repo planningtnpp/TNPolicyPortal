@@ -25,15 +25,23 @@ export class AuthService {
   private _currentUser$ = new BehaviorSubject<any>(null);
   readonly currentUser$ = this._currentUser$.asObservable();
 
+  openCreateUserDialog$ = new BehaviorSubject<boolean>(false);
+
   private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp/verifyUser';
   private createUserUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp/createUser';
 
   constructor(private http: HttpClient) {
     // Check if user is already authenticated on service initialization
     const storedUser = localStorage.getItem('currentUser');
-    if (storedUser) {
-      this._currentUser$.next(JSON.parse(storedUser));
-      this._isAuthenticated$.next(true);
+    if (storedUser && storedUser !== 'undefined' && storedUser.trim() !== '') {
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        this._currentUser$.next(parsedUser);
+        this._isAuthenticated$.next(true);
+      } catch (e) {
+        // Invalid JSON, clear the storage
+        localStorage.removeItem('currentUser');
+      }
     }
   }
 
@@ -51,14 +59,21 @@ export class AuthService {
       tap(httpResponse => {
         const response = httpResponse.body;
         if (httpResponse.status === 200 && response) {
-          // Store user and token
-          localStorage.setItem('currentUser', JSON.stringify(userId));
+          // Create user object - use response.user if available, otherwise create from userId
+          const userObject = response.user || { 
+            email: userId,
+            id: userId,
+            userId: userId
+          };
+          
+          // Store user details in localStorage
+          localStorage.setItem('currentUser', JSON.stringify(userObject));
           if (response.token) {
             localStorage.setItem('authToken', response.token);
           }
           
           // Update state
-          this._currentUser$.next(response.user);
+          this._currentUser$.next(userObject);
           this._isAuthenticated$.next(true);
         }
       })
@@ -74,15 +89,22 @@ export class AuthService {
     return this.http.post<LoginResponse>(this.createUserUrl, payload, { observe: 'response' }).pipe(
       tap(httpResponse => {
         const response = httpResponse.body;
-        if (httpResponse.status === 200 && response && response.success && response.user) {
-          // Store user and token
-          localStorage.setItem('currentUser', JSON.stringify(response.user));
+        if (httpResponse.status === 200 && response && response.success) {
+          // Create user object - use response.user if available, otherwise create from userId
+          const userObject = response.user || {
+            email: userId,
+            id: userId,
+            userId: userId
+          };
+          
+          // Store user details in localStorage
+          localStorage.setItem('currentUser', JSON.stringify(userObject));
           if (response.token) {
             localStorage.setItem('authToken', response.token);
           }
           
           // Update state
-          this._currentUser$.next(response.user);
+          this._currentUser$.next(userObject);
           this._isAuthenticated$.next(true);
         }
       })

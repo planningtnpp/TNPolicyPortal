@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TabsModule } from 'primeng/tabs';
@@ -23,6 +23,8 @@ import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.compone
 export class AdminConsoleComponent implements OnInit {
   records: BestPractice[] = [];
   
+  @ViewChild(BestPracticesTabComponent) bestPracticesTab!: BestPracticesTabComponent;
+
   policies: Array<{ policy: string; count: number }> = [];
   dataStats: any = {};
   dataCatalog: Array<{ id: string; title: string; description: string; tags: string[]; owner: string; dataType: string; frequency: string; granularity: string; link: string }> = [];
@@ -301,6 +303,15 @@ export class AdminConsoleComponent implements OnInit {
     if (this.selectedData.size > 0) {
       console.log('Deleting data:', Array.from(this.selectedData));
       // Show confirmation and delete
+    }
+  }
+
+  onApplyFilters(filterPayload: any): void {
+    console.log('Applied filters:', filterPayload);
+    
+    // Pass filters to best-practices-tab to apply in search
+    if (this.bestPracticesTab) {
+      // this.bestPracticesTab.applyFiltersToSearch(filterPayload);
     }
   }
 }

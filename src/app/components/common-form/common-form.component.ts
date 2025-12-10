@@ -124,8 +124,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
       !this.formData.name ||
       !this.formData.levelOfImplementation ||
       !this.formData.state ||
-      (this.formData.state === 'TN' && !this.formData.district) ||
-      !this.formData.sectors
+      !this.formData.sectors ||
+      !this.formData.crossCuttingThemes ||
+      !this.formData.file
     );
   }
 

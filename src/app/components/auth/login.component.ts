@@ -120,34 +120,17 @@ export class LoginComponent {
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.success = false;
-
-    this.auth.createUser(this.userId, this.passWord).subscribe({
-      next: (httpResponse) => {
-        this.isLoading = false;
-        // Check for HTTP 200 status
-        if (httpResponse.status === 200 && httpResponse.body?.status) {
-          this.show = false;
-          this.toast.success('User created successfully! Redirecting to dashboard...', 'Account Created');
-          this.success = true;
-          setTimeout(() => {
-            this.auth.close();
-            this.resetForm();
-            this.router.navigateByUrl('/admin');
-          }, 1500);
-        } else {
-          this.errorMessage = httpResponse.body?.message || 'Failed to create user';
-        }
-      },
-      error: (error) => {
-        this.isLoading = false;
-        console.error('Create user error:', error);
-        this.toast.error('An error occurred while creating the user. Please try again.', 'Creation Failed');
-        this.errorMessage = error.error?.message || 'An error occurred while creating the user. Please try again.';
-      }
-    });
+    // Close the login modal and pass user data to navbar for create user dialog
+    this.auth.close();
+    this.resetForm();
+    
+    // Emit the user data to be used in the navbar create user dialog
+    // Store temporarily in auth service or session storage
+    sessionStorage.setItem('pendingUserEmail', this.userId);
+    sessionStorage.setItem('pendingUserPassword', this.passWord);
+    
+    // Signal the navbar to open create user dialog
+    this.auth.openCreateUserDialog$.next(true);
   }
 
   social(provider: string) {

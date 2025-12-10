@@ -38,6 +38,12 @@
       font-family: 'Poppins', sans-serif;
     }
 
+    .header-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .apply-btn,
     .clear-btn {
       background: rgba(255, 255, 255, 0.2);
       border: 1.5px solid rgba(255, 255, 255, 0.4);
@@ -49,11 +55,24 @@
       padding: 0.4rem 0.8rem;
       border-radius: 20px;
       font-family: 'Inter', sans-serif;
-
+      
       &:hover {
         background: rgba(255, 255, 255, 0.3);
         border-color: rgba(255, 255, 255, 0.6);
-        transform: scale(1.05);
+        transform: translateY(-2px);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+
+    .apply-btn {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.4);
       }
     }
   }
