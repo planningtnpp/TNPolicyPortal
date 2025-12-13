@@ -122,10 +122,8 @@
     left: 50%;
     width: 0;
     height: 2px;
-    background: var(--tn-accent);
     border-radius: 2px 2px 0 0;
     transition: all 0.3s ease;
-    transform: translateX(-50%);
   }
 
   li:hover::after {
@@ -247,29 +245,41 @@
   position: absolute;
   top: calc(100% + 12px);
   left:  50%;
-  transform: translateX(-20%);
-  background: var(--surface);
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light));
   color: var(--text);
-  padding: 20px;
+  padding: 25px;
   border-radius: 16px;
   width: auto;
   max-width: 90vw;
   min-width: 1150px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 1000;
-  backdrop-filter: blur(6px);
-  animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow-y: auto;
   overflow-x: hidden;
   max-height: 80vh;
 }
 
+/* Unique dropdown positioning for Repository */
+.menu-item-repository .dropdown-panel {
+  transform: translateX(-20%);
+}
+
+/* Unique dropdown positioning for Sectors */
+.menu-item-sectors .dropdown-panel {
+  transform: translateX(-35%);
+}
+
 .panel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
   width: 100%;
+  align-items: center;
+  justify-content: center;
   grid-auto-rows: 1fr;
 }
 
@@ -297,6 +307,9 @@
   border-radius: 14px;
   padding: 15px;
   height: 180px;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
   position: relative;
   border: 1px solid rgba(255,165,0,0.06);
   box-shadow: 0 4px 15px var(--card-shadow);
@@ -304,7 +317,6 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  width: 100%;
   box-sizing: border-box;
   background-size: cover;
   background-position: center;
@@ -336,7 +348,6 @@
 
 .panel-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(255, 165, 0, 0.3);
   box-shadow: 0 12px 30px rgba(255, 165, 0, 0.15);
 }
 
@@ -518,6 +529,9 @@
 
   .panel-card {
     height: 160px;
+    width: 220px;
+    min-width: 220px;
+    max-width: 220px;
     padding: 12px;
   }
 
@@ -569,6 +583,9 @@
 
   .panel-card {
     height: 140px;
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
     padding: 10px;
   }
 
@@ -652,6 +669,9 @@
 
   .panel-card {
     height: 120px;
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
     padding: 8px;
     border-radius: 10px;
   }

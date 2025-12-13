@@ -12,6 +12,7 @@
         *ngFor="let item of navItems" 
         (click)="toggleDropdown(item.label, $event)"
         [class.active]="hoveredDropdown === item.label"
+        [class]="'menu-item menu-item-' + (item.label | lowercase)"
       >
         {{ item.label }}
         <span *ngIf="item.hasDropdown" class="arrow">▼</span>
