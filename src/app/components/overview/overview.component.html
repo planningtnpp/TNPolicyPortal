@@ -1,27 +1,24 @@
 <section class="hero-section">
   <div class="animated-bg"></div>
-  <div class="hero-container">
-    <!-- Left Content -->
-    <div class="hero-left">
-      <div class="hero-badge">🌟 Transforming Tamil Nadu</div>
+  
+  <!-- Hero Content - Centered -->
+  <div class="hero-content">
+    <div class="hero-header">
       <h1 class="hero-title">
-        <span class="title-word">Tamil Nadu</span>
+        <span class="title-word primary">Tamil Nadu</span>
         <span class="title-word highlight">Policy Portal</span>
       </h1>
       <p class="hero-subtitle">Empowering progressive development through integrated policy framework, best practices in governance, and collaborative action across districts</p>
-      <p class="hero-description">Access comprehensive state policies, district-level insights, and real-time development data to drive sustainable growth across Tamil Nadu</p>
     </div>
 
-    <!-- Right Visual -->
-    <div class="hero-right">
-      <div class="hero-visual">
-        <div class="visual-card card-1">
-          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop&q=80" alt="Policy Framework">
-          <div class="card-label">Policy Excellence</div>
-        </div>
-        <div class="visual-card card-2">
-          <img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=600&h=400&fit=crop&q=80" alt="Regional Development">
-          <div class="card-label">District Growth</div>
+    <!-- Image Gallery - Horizontal Scroll -->
+    <div class="gallery-section">
+      <div class="gallery-container">
+        <div class="gallery-item" *ngFor="let image of galleryImages; let i = index" [attr.data-index]="i">
+          <img [src]="image.url" [alt]="image.alt" class="gallery-image">
+          <div class="gallery-overlay">
+            <span class="gallery-title">{{ image.title }}</span>
+          </div>
         </div>
       </div>
     </div>
