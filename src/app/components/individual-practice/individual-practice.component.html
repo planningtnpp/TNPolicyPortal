@@ -1,0 +1,59 @@
+<div class="individual-practice-container">
+  <!-- Header Section -->
+  <div class="practice-header-section">
+    <!-- Title and Buttons -->
+    <div class="title-and-buttons">
+      <button class="back-btn" (click)="goBack()">
+        <i class="pi pi-arrow-left"></i>
+        Back
+      </button>
+      <h1>{{ practice.name }}</h1>
+      <button class="btn-download" (click)="openFile()" *ngIf="practice.fileUrl">
+        <i class="pi pi-download"></i>
+        Download
+      </button>
+    </div>
+    
+    <!-- <div class="practice-tags" *ngIf="practice.sectors || practice.levelOfImplementation">
+      <span class="tag" *ngIf="practice.sectors">{{ practice.sectors }}</span>
+      <span class="tag" *ngIf="practice.levelOfImplementation">{{ practice.levelOfImplementation }}</span>
+    </div> -->
+
+    <!-- Stats and Actions -->
+    <div class="practice-stats">
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="practice-content-section">
+    <!-- Image Section -->
+    <div class="practice-image-container">
+      <img [src]="getPracticeImage(practice)" [alt]="practice.name" class="practice-image">
+    </div>
+
+    <!-- Metadata Sidebar -->
+    <div class="practice-metadata-sidebar">
+      <div class="metadata-card">
+        <div class="metadata-group" *ngIf="practice.district">
+          <label>District</label>
+          <div class="metadata-value">{{ practice.district }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.sectors">
+          <label>Sector</label>
+          <div class="metadata-value">{{ practice.sectors }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.levelOfImplementation">
+          <label>Level of Implementation</label>
+          <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.description">
+          <label>Description</label>
+          <div class="metadata-value description-text">{{ practice.description }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

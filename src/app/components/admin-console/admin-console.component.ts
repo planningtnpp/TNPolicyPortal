@@ -11,12 +11,13 @@ import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-
 import { PoliciesTabComponent } from '../policies-tab/policies-tab.component';
 import { DataTabComponent } from '../data-tab/data-tab.component';
 import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
+import { PoliciesFormComponent } from '../policies-form/policies-form.component';
 // import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-admin-console',
   standalone: true,
-  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, AdminAnalyticsComponent, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent],
+  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, AdminAnalyticsComponent, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent],
   templateUrl: './admin-console.component.html',
   styleUrls: ['./admin-console.component.scss']
 })

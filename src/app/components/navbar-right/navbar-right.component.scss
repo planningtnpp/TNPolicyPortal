@@ -65,7 +65,6 @@
   border-color: var(--tn-accent);
   
   &:hover:not(:disabled) {
-    background: var(--tn-accent-light);
     border-color: var(--tn-accent-light);
   }
 }
@@ -221,8 +220,7 @@
 
 .login-btn {
   &.authenticated {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(150deg, #91d1dc 0%, #e8f0f6 40%, #e0e8f2 100%);    color: var(--tn-primary);
     border: none;
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
     max-width: 200px;
@@ -433,7 +431,6 @@
   gap: 6px;
 
   &:hover {
-    background: #e67e22;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
   }

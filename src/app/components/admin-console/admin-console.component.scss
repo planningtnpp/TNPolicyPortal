@@ -54,8 +54,7 @@
 }
 
 .programmes-sidebar {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 102, 241, 0.03) 100%);
-  border-radius: 14px;
+  background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 100%);  border-radius: 14px;
   border: 1px solid rgba(99, 102, 241, 0.1);
   padding: 24px;
   height: fit-content;
@@ -553,8 +552,7 @@
   } 
 
   &.active {
-  background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
-    color: #fff;
+    background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 100%);    color: #fff;
     box-shadow: none;
     transform: none;
     border-bottom: 3px solid var(--primary);
@@ -1429,6 +1427,24 @@
   }
 }
 
+/* Simple modal styles for policies form */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-dialog {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: min(560px, 90vw);
+}
+
 @keyframes slideInDown {
   from {
     opacity: 0;
@@ -1781,8 +1797,7 @@
   }
 
   .btn-source {
-    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-    color: #fff;
+    background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 100%);    color: #fff;
     box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 
     &:hover {
@@ -1793,8 +1808,7 @@
   }
 
   .btn-explore {
-    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 80%, var(--accent) 20%));
-    color: #fff;
+    background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 100%);    color: #fff;
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 
     &:hover {

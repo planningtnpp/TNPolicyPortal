@@ -56,7 +56,7 @@
       i {
         position: absolute;
         left: 1rem;
-        color: #667eea;
+        color: var(--tn-primary);
         font-size: 1.1rem;
       }
 
@@ -71,7 +71,7 @@
 
         &:focus {
           outline: none;
-          border-color: #667eea;
+          border-color: var(--tn-primary);
           box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
@@ -84,7 +84,7 @@
 
   .practices-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
     margin-bottom: 2rem;
 
@@ -107,7 +107,7 @@
         left: 0;
         right: 0;
         height: 4px;
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
         transform: scaleX(0);
         transform-origin: left;
         transition: transform 0.4s ease;
@@ -154,16 +154,16 @@
           width: 24px;
           height: 24px;
           cursor: pointer;
-          accent-color: #667eea;
+          accent-color: var(--tn-primary);
           transition: all 0.3s ease;
 
           &:hover {
             transform: scale(1.15);
-            accent-color: #764ba2;
+            accent-color: var(--tn-primary-light);
           }
 
           &:checked {
-            accent-color: #667eea;
+            accent-color: var(--tn-primary);
           }
         }
 
@@ -179,8 +179,8 @@
               transition: all 0.3s ease;
 
               &.p-highlight {
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                border-color: #667eea;
+                background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+                border-color: var(--tn-primary);
               }
 
               .p-checkbox-icon {
@@ -222,16 +222,7 @@
           display: flex;
           align-items: flex-end;
           height: 100%;
-          justify-content: space-between;
-
-          .practice-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-          }
+          justify-content: flex-end;
 
           .practice-file-icon {
             display: flex;
@@ -241,7 +232,7 @@
             height: 44px;
             background: rgba(255, 255, 255, 0.95);
             border-radius: 8px;
-            color: #d32f2f;
+            color: var(--tn-accent);
             font-size: 1.5rem;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
             transition: all 0.3s ease;
@@ -261,6 +252,17 @@
         display: flex;
         flex-direction: column;
         background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
+
+        .practice-badge {
+          background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+          color: white;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          align-self: flex-start;
+          margin-bottom: 0.75rem;
+        }
 
         h3 {
           font-size: 1.15rem;
@@ -288,12 +290,12 @@
             align-items: center;
             gap: 0.75rem;
             font-size: 0.9rem;
-            color: #667eea;
+            color: var(--tn-primary);
             font-weight: 500;
             padding: 0.5rem 0;
 
             i {
-              color: #667eea;
+              color: var(--tn-primary);
               font-size: 1.1rem;
               min-width: 18px;
             }
@@ -308,7 +310,7 @@
           .view-btn {
             width: 100%;
             padding: 0.8rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
             color: white;
             border: none;
             border-radius: 8px;
@@ -338,6 +340,14 @@
 
     p {
       margin: 0;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .best-practices-container {
+    .practices-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 }

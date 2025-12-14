@@ -45,26 +45,18 @@
         <div class="practice-card-image">
           <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">
           <div class="practice-overlay">
-            <span class="practice-badge">{{ practice.sectors }}</span>
             <div class="practice-file-icon" *ngIf="practice.fileUrl">
               <i class="pi pi-file-pdf"></i>
             </div>
           </div>
         </div>
         <div class="practice-card-content">
+          <span class="practice-badge" *ngIf="practice.sectors">{{ practice.sectors }}</span>
           <h3>{{ practice.name }}</h3>
           <div class="practice-meta">
             <span class="meta-item">
               <i class="pi pi-map-marker"></i>
-              {{ practice.district }}
-            </span>
-            <span class="meta-item">
-              <i class="pi pi-folder"></i>
-              {{ practice.sectors }}
-            </span>
-            <span class="meta-item" *ngIf="practice.levelOfImplementation">
-              <i class="pi pi-chart-bar"></i>
-              {{ practice.levelOfImplementation }}
+              {{ getLocationDisplay(practice) }}
             </span>
           </div>
           <div class="practice-footer">

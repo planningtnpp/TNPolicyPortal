@@ -1,0 +1,26 @@
+<div class="policies-form-container">
+  <form [formGroup]="policyForm" (ngSubmit)="submit()" class="policies-form">
+    <div class="form-row">
+      <label for="policy-name">Name <span class="required">*</span></label>
+      <input id="policy-name" type="text" formControlName="name" placeholder="Enter policy name" />
+      <small class="error" *ngIf="policyForm.controls['name'].touched && policyForm.controls['name'].invalid">
+        Name is required and must be under 200 characters.
+      </small>
+    </div>
+
+    <div class="form-row">
+      <label for="reference-url">Reference URL</label>
+      <input id="reference-url" type="url" formControlName="referenceUrl" placeholder="Enter reference link (optional)" />
+    </div>
+
+    <div class="form-row">
+      <label for="department">Department</label>
+      <input id="department" type="text" formControlName="department" placeholder="Enter department (optional)" />
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="close()">Cancel</button>
+      <button type="submit" class="btn-submit" [disabled]="policyForm.invalid">Create</button>
+    </div>
+  </form>
+</div>

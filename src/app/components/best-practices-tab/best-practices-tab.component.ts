@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { BestPractice } from '../../services/sector.service';
@@ -31,7 +32,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   @Input() hideActionButtons: boolean = false;
   @Output() filteredPracticesChanged = new EventEmitter<BestPractice[]>();
 
-  constructor(private sectorService: SectorService, private adminService: AdminService) {
+  constructor(private sectorService: SectorService, private adminService: AdminService, private router: Router) {
     // Initialize loading flags
     this.isLoading = true;
     this.dataLoaded = false;
@@ -83,6 +84,21 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     event.target.src = 'https://via.placeholder.com/500x350?text=Image+Unavailable';
     // Add a CSS class to indicate failed image
     event.target.classList.add('image-failed');
+  }
+
+  getLocationDisplay(practice: BestPractice): string {
+    // Display district and state if district exists
+    if (practice.district) {
+      return `${practice.district}, ${practice.state}`;
+    } 
+    // Display state and country if state exists but no district
+    else if (practice.state) {
+      return `${practice.state}, ${practice.countries}`;
+    } 
+    // Display only country if neither district nor state
+    else {
+      return practice.countries || '';
+    }
   }
 
   searchPractices(query: string) {
@@ -176,22 +192,21 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Open PDF file - only if click is not on the checkbox
-   * @param practice - The best practice object containing the fileUrl
+   * Navigate to individual practice detail view
+   * @param practice - The best practice object to display
    * @param event - The click event
    */
   openPracticeFile(practice: BestPractice, event: Event): void {
     // Check if the click target is the checkbox or its children
     const target = event.target as HTMLElement;
     if (target.closest('.practice-card-checkbox') || target.closest('.p-checkbox')) {
-      return; // Don't open PDF if clicking on checkbox
+      return; // Don't navigate if clicking on checkbox
     }
     
-    if (practice.fileUrl) {
-      window.open(practice.fileUrl, '_blank');
-    } else {
-      console.warn('No file URL available for this practice');
-    }
+    // Navigate to individual practice component with practice data
+    this.router.navigate(['/individual-practice'], {
+      state: { practice }
+    });
   }
 
   closeUploadForm() {

@@ -431,6 +431,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Add string/non-file fields
     formData.append('name', this.formData.name);
     formData.append('levelOfImplementation', this.formData.levelOfImplementation);
+    formData.append('countries', this.formData.countries);
     formData.append('state', this.formData.state);
     formData.append('district', this.formData.district);
     formData.append('isPrivate', String(this.formData.isPrivate));

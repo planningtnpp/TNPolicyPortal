@@ -32,7 +32,7 @@
   }
 
   .upload-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #0c4136  0%, #0c4136  100%);
     color: white;
     border: none;
     box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
@@ -48,7 +48,7 @@
   }
 
   .edit-btn {
-    background: #4a5568;
+    background: linear-gradient(135deg, #0c4136  0%, #0c4136  100%);
     color: #ffffff;
     border: 1px solid #2d3748;
     box-shadow: 0 2px 8px rgba(74, 85, 104, 0.3);
@@ -167,8 +167,7 @@
 
 ::ng-deep .p-dialog {
   .p-dialog-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);    color: white;
     padding: 1.25rem;
     border-radius: 8px 8px 0 0;
     border: none;

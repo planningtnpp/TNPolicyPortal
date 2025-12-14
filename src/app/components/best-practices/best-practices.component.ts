@@ -2,12 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SectorService } from '../../services/sector.service';
 import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
+import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
+import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 
 @Component({
   selector: 'app-best-practices',
   standalone: true,
-  imports: [CommonModule, BestPracticesTabComponent],
+  imports: [CommonModule, BestPracticesTabComponent, FilterSidebarComponent],
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })
@@ -17,16 +19,21 @@ export class BestPracticesComponent implements OnInit {
   selectedSector = '';
   filteredResults: any[] = [];
   isLoadingSectors = false;
+  sidebarCollapsed: boolean = false;
+  appliedFilters: any = {};
 
   stats = [
     { value: '0', label: 'Best Practices' },
-    { value: '0', label: 'Case Studies' },
-    { value: '0', label: 'Videos' },
-    { value: '0', label: 'Audio Bytes' },
-    { value: '0', label: 'Sectors' }
+    { value: this.getSectorsCount().toString(), label: 'Sectors' }
   ];
 
   sectors: any[] = [];
+
+  getSectorsCount(): number {
+    // Find the Sectors item in NAVBAR_ITEMS and count its panelItems
+    const sectorsItem = NAVBAR_ITEMS.find(item => item.label === 'Sectors');
+    return sectorsItem?.panelItems?.length || 0;
+  }
 
   featuredCases = [
     {
@@ -242,6 +249,17 @@ export class BestPracticesComponent implements OnInit {
 
   filterResults() {
     this.filteredResults = this.allResults;
+  }
+
+  onClearFilters() {
+    this.appliedFilters = {};
+    this.selectedSector = '';
+    this.filterResults();
+  }
+
+  onApplyFilters(filters: any) {
+    this.appliedFilters = filters;
+    this.filterResults();
   }
 
   getStateColor(count: number): string {

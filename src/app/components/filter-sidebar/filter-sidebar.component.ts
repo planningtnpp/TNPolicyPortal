@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FILTER_OPTIONS } from './filter-options.constants';
 import { State, City } from 'country-state-city';
+import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 
 @Component({
   selector: 'app-filter-sidebar',
@@ -30,13 +31,19 @@ export class FilterSidebarComponent implements OnInit {
   countriesOptions: any[] = [];
   stateOptions: any[] = [];
   districtOptions: any[] = [...FILTER_OPTIONS.districts];
-  sectorOptions = [...FILTER_OPTIONS.sectors];
+  sectorOptions: any[] = [];
+  subSectorOptions: any[] = [];
   themeOptions = [...FILTER_OPTIONS.themes];
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   selectedStateCode: string | null = null;
   selectedImplementationLevel: string | null = null;
+  isIndiaSelected: boolean = false;
   enableDistrictFilter = FILTER_OPTIONS.enableDistrictFilter;
   tamilNaduDistrictsOnly = FILTER_OPTIONS.tamilNaduDistrictsOnly;
+  
+  // Nested sector structure
+  nestedSectors: any[] = [];
+  expandedSectors: { [key: string]: boolean } = {};
 
   // Search properties
   implementationSearch = '';
@@ -44,6 +51,7 @@ export class FilterSidebarComponent implements OnInit {
   statesSearch = '';
   districtsSearch = '';
   sectorsSearch = '';
+  subSectorsSearch = '';
   themesSearch = '';
   contentTypeSearch = '';
 
@@ -53,6 +61,7 @@ export class FilterSidebarComponent implements OnInit {
   filteredStateOptions: any[] = [];
   filteredDistrictOptions: any[] = [];
   filteredSectorOptions: any[] = [];
+  filteredSubSectorOptions: any[] = [];
   filteredThemeOptions: any[] = [];
   filteredContentTypeOptions: any[] = [];
 
@@ -62,7 +71,21 @@ export class FilterSidebarComponent implements OnInit {
   ngOnInit() {
     this.fetchCountries();
     this.fetchStates();
+    this.initializeSectors();
     this.initializeFilteredOptions();
+  }
+
+  initializeSectors() {
+    // Build nested sectors with subsectors from FILTER_OPTIONS
+    this.nestedSectors = FILTER_OPTIONS.sectors.map((sector: any) => ({
+      label: sector.label,
+      value: sector.value,
+      selected: false,
+      expanded: false,
+      subsectors: (FILTER_OPTIONS.subSectors as any)[sector.value] ? 
+        [...(FILTER_OPTIONS.subSectors as any)[sector.value]] : 
+        []
+    }));
   }
 
   initializeFilteredOptions() {
@@ -71,17 +94,19 @@ export class FilterSidebarComponent implements OnInit {
     this.filteredStateOptions = [...this.stateOptions];
     this.filteredDistrictOptions = [...this.districtOptions];
     this.filteredSectorOptions = [...this.sectorOptions];
+    this.filteredSubSectorOptions = [...this.subSectorOptions];
     this.filteredThemeOptions = [...this.themeOptions];
     this.filteredContentTypeOptions = [...this.contentTypeOptions];
   }
 
   filterOptions(searchTerm: string, options: any[]): any[] {
     if (!searchTerm.trim()) {
-      return [...options];
+      return this.sortSelectedToTop([...options]);
     }
-    return options.filter(option => 
+    const filtered = options.filter(option => 
       option.label.toLowerCase().includes(searchTerm.toLowerCase())
     );
+    return this.sortSelectedToTop(filtered);
   }
 
   onSearchChange(filterKey: string, searchTerm: string) {
@@ -236,6 +261,87 @@ export class FilterSidebarComponent implements OnInit {
     }
   }
 
+  // Handle country selection to enable/disable states
+  handleCountryMultiSelect(selectedOption: any) {
+    // Check if India is selected
+    this.isIndiaSelected = this.countriesOptions.some((opt: any) => opt.label === 'India' && opt.selected);
+    
+    // If India is not selected, clear states and districts
+    if (!this.isIndiaSelected) {
+      this.stateOptions.forEach((opt: any) => opt.selected = false);
+      this.districtOptions.forEach((opt: any) => opt.selected = false);
+      this.selectedStateCode = null;
+    }
+  }
+
+  // Handle state selection in multiselect mode
+  handleStateMultiSelect(selectedOption: any) {
+    // If Tamil Nadu (TN) is selected, enable districts
+    if (selectedOption.value === 'TN' && selectedOption.selected) {
+      this.selectedStateCode = 'TN';
+      this.fetchDistrictsByState('TN');
+    } else if (selectedOption.value === 'TN' && !selectedOption.selected) {
+      // If Tamil Nadu is deselected, disable districts
+      this.selectedStateCode = null;
+      this.districtOptions = [];
+      this.districtOptions.forEach((opt: any) => opt.selected = false);
+    }
+  }
+
+  // Toggle multiselect options without clearing others (used for countries, states, and districts)
+  toggleOptionMultiSelect(filterKey: string, option: any) {
+    const filterMap: { [key: string]: any[] } = {
+      countries: this.countriesOptions,
+      states: this.stateOptions,
+      districts: this.districtOptions,
+      sectors: this.sectorOptions,
+      themes: this.themeOptions,
+      contentType: this.contentTypeOptions
+    };
+
+    const options = filterMap[filterKey];
+    if (!options) {
+      return;
+    }
+
+    option.selected = !option.selected;
+    
+    // Handle special logic for countries (India)
+    if (filterKey === 'countries') {
+      this.handleCountryMultiSelect(option);
+    }
+    
+    // Handle special logic for states (Tamil Nadu)
+    if (filterKey === 'states') {
+      this.handleStateMultiSelect(option);
+    }
+    
+    // Move selected options to top of the array
+    this.sortSelectedToTop(options);
+    
+    // Also update the filtered view
+    const filteredMap: { [key: string]: string } = {
+      countries: 'filteredCountriesOptions',
+      states: 'filteredStateOptions',
+      districts: 'filteredDistrictOptions',
+      sectors: 'filteredSectorOptions',
+      themes: 'filteredThemeOptions',
+      contentType: 'filteredContentTypeOptions'
+    };
+
+    if (filteredMap[filterKey]) {
+      const filteredKey = filteredMap[filterKey];
+      (this as any)[filteredKey] = this.sortSelectedToTop([...(this as any)[filteredKey]]);
+    }
+  }
+
+  // Helper method to move selected items to top
+  private sortSelectedToTop(options: any[]): any[] {
+    const selected = options.filter(opt => opt.selected);
+    const unselected = options.filter(opt => !opt.selected);
+    return [...selected, ...unselected];
+  }
+
   fetchDistrictsByState(stateCode: string) {
     try {
       const districts = [...FILTER_OPTIONS.districts];
@@ -263,23 +369,51 @@ export class FilterSidebarComponent implements OnInit {
     option.selected = !option.selected;
   }
 
+  // Toggle sector expansion in nested view
+  toggleSectorExpanded(sectorValue: string) {
+    this.expandedSectors[sectorValue] = !this.expandedSectors[sectorValue];
+  }
+
+  // Toggle sector selection
+  toggleSectorSelection(sector: any) {
+    sector.selected = !sector.selected;
+    // When selecting/deselecting sector, update all subsectors to match
+    sector.subsectors?.forEach((sub: any) => sub.selected = sector.selected);
+  }
+
+  // Toggle subsector selection
+  toggleSubSectorSelection(sector: any, subsector: any) {
+    subsector.selected = !subsector.selected;
+  }
+
   clearAllFilters() {
-    this.implementationOptions.forEach(opt => opt.selected = false);
-    this.stateOptions.forEach(opt => opt.selected = false);
+    this.implementationOptions?.forEach((opt: any) => opt.selected = false);
+    this.stateOptions?.forEach((opt: any) => opt.selected = false);
     this.districtOptions = [...FILTER_OPTIONS.districts];
-    this.districtOptions.forEach(opt => opt.selected = false);
-    this.sectorOptions.forEach(opt => opt.selected = false);
-    this.themeOptions.forEach(opt => opt.selected = false);
-    this.contentTypeOptions.forEach(opt => opt.selected = false);
+    this.districtOptions?.forEach((opt: any) => opt.selected = false);
+    this.sectorOptions?.forEach((opt: any) => opt.selected = false);
+    this.nestedSectors?.forEach((sector: any) => {
+      sector.selected = false;
+      sector.expanded = false;
+      sector.subsectors?.forEach((sub: any) => sub.selected = false);
+    });
+    this.themeOptions?.forEach((opt: any) => opt.selected = false);
+    this.contentTypeOptions?.forEach((opt: any) => opt.selected = false);
     this.selectedStateCode = null;
+    this.isIndiaSelected = false;
     
     // Clear all search terms
     this.implementationSearch = '';
+    this.countriesSearch = '';
     this.statesSearch = '';
     this.districtsSearch = '';
     this.sectorsSearch = '';
+    this.subSectorsSearch = '';
     this.themesSearch = '';
     this.contentTypeSearch = '';
+    
+    // Clear expanded sectors
+    this.expandedSectors = {};
     
     // Reinitialize filtered options
     this.initializeFilteredOptions();
@@ -287,18 +421,26 @@ export class FilterSidebarComponent implements OnInit {
 
   applyFilters() {
     // Collect selected filters
-    const selectedImplementation = this.implementationOptions.find(opt => opt.selected);
-    const selectedState = this.stateOptions.find(opt => opt.selected);
-    const selectedDistrict = this.districtOptions.find(opt => opt.selected);
-    const selectedSector = this.sectorOptions.find(opt => opt.selected);
-    const selectedTheme = this.themeOptions.find(opt => opt.selected);
+    const selectedImplementation = this.implementationOptions?.find((opt: any) => opt.selected);
+    const selectedCountries = this.countriesOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+    const selectedState = this.stateOptions?.find((opt: any) => opt.selected);
+    const selectedDistrict = this.districtOptions?.find((opt: any) => opt.selected);
+    
+    // Collect selected sectors and subsectors from nested structure
+    const selectedSectors = this.nestedSectors?.filter((sector: any) => sector.selected).map((sector: any) => sector.value) || [];
+    const selectedSubSectors = this.nestedSectors
+      ?.flatMap((sector: any) => sector.subsectors?.filter((sub: any) => sub.selected).map((sub: any) => sub.value) || []) || [];
+    
+    const selectedTheme = this.themeOptions?.find((opt: any) => opt.selected);
 
     // Build filter payload
     const filterPayload = {
       levelOfImplementation: selectedImplementation?.value || null,
+      countries: selectedCountries?.length ? selectedCountries : null,
       state: selectedState?.value || null,
       district: selectedDistrict?.value || null,
-      sector: selectedSector?.value || null,
+      sectors: selectedSectors?.length ? selectedSectors : null,
+      subSectors: selectedSubSectors?.length ? selectedSubSectors : null,
       theme: selectedTheme?.value || null
     };
 

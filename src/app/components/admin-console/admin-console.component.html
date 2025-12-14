@@ -65,6 +65,16 @@
           (onEditPolicyEvent)="onEditPolicy()"
           (onDeletePolicyEvent)="onDeletePolicy()"
         ></app-policies-tab>
+
+        <!-- Policies Upload Form Modal -->
+        <div class="modal-backdrop" *ngIf="showUploadForm && currentFormType === 'policy'">
+          <div class="modal-dialog">
+            <app-policies-form
+              (formSubmitted)="onFormSubmitted($event)"
+              (formClosed)="closeUploadForm()"
+            ></app-policies-form>
+          </div>
+        </div>
       </div>
 
       <!-- Data & Statistics Tab -->
