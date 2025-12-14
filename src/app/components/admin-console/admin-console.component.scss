@@ -550,11 +550,11 @@
 
   &:hover {
     color: var(--primary);
-  }
+  } 
 
   &.active {
-    background: transparent;
-    color: var(--primary);
+  background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+    color: #fff;
     box-shadow: none;
     transform: none;
     border-bottom: 3px solid var(--primary);

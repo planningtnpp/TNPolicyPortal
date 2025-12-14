@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of, firstValueFrom, Subject } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 export interface SectorData {
   bestPractices: number;
@@ -14,10 +15,13 @@ export interface BestPractice {
   documentId: string;
   name: string;
   levelOfImplementation: string;
+  countries: string;
   state: string;
   district: string;
-  sectors: string;
+  sectors: string[];
+  subSectors?: string[];
   crossCuttingThemes: string;
+  description?: string;
   imageUrl?: string;
   fileUrl?: string;
   private: boolean;
@@ -38,7 +42,7 @@ export interface SearchBestPracticesRequest {
   providedIn: 'root'
 })
 export class SectorService {
-  private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp';
+  private apiUrl = environment.apiUrl;
   
   // Subject to notify components when best practices data should be refreshed
   bestPracticesRefresh$ = new Subject<void>();

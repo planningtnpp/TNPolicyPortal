@@ -1,6 +1,6 @@
 <!-- Filter Sidebar -->
 <aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed">
-  <div class="sidebar-header">
+  <div class="filter-container"><div class="sidebar-header">
     <h3>Filters</h3>
     <div class="header-buttons">
       <button class="apply-btn" (click)="applyFilters()">Apply</button>
@@ -27,13 +27,40 @@
     </div>
   </div>
 
+  <!-- Countries Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" [class.disabled]="selectedImplementationLevel === 'domestic'" (click)="selectedImplementationLevel !== 'domestic' && toggleFilter('countries')">
+      <span>Countries</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['countries'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['countries'] && selectedImplementationLevel !== 'domestic'">
+      <div class="filter-search">
+        <input #countriesInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="countriesSearch" (input)="onSearchChange('countries', countriesSearch)" (focus)="registerSearchInput('countries', countriesInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredCountriesOptions" class="filter-option">
+          <input type="radio" name="countries" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('countries', option)">
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+    <div class="filter-content" *ngIf="selectedImplementationLevel === 'domestic'">
+      <div class="filter-options">
+        <label class="filter-option">
+          <input type="radio" name="countries" value="india" [checked]="true" disabled>
+          <span>India</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- States Filter -->
   <div class="filter-section">
-    <h4 class="filter-title" (click)="toggleFilter('states')">
+    <h4 class="filter-title" [class.disabled]="selectedImplementationLevel === 'international'" (click)="selectedImplementationLevel !== 'international' && toggleFilter('states')">
       <span>States</span>
       <i class="pi pi-fw" [ngClass]="expandedFilters['states'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
     </h4>
-    <div class="filter-content" *ngIf="expandedFilters['states']">
+    <div class="filter-content" *ngIf="expandedFilters['states'] && selectedImplementationLevel !== 'international'">
       <div class="filter-search">
         <input #statesInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('states', statesSearch)" (focus)="registerSearchInput('states', statesInput)">
       </div>
@@ -124,5 +151,5 @@
       </div>
     </div>
   </div> -->
-
+</div>
 </aside>

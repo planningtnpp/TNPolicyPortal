@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 interface LoginResponse {
   success: boolean;
@@ -27,8 +28,8 @@ export class AuthService {
 
   openCreateUserDialog$ = new BehaviorSubject<boolean>(false);
 
-  private apiUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp/verifyUser';
-  private createUserUrl = 'http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080/tnpp/createUser';
+  private apiUrl = `${environment.apiUrl}/verifyUser`;
+  private createUserUrl = `${environment.apiUrl}/createUser`;
 
   constructor(private http: HttpClient) {
     // Check if user is already authenticated on service initialization

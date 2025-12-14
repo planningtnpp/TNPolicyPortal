@@ -18,6 +18,7 @@ export class FilterSidebarComponent implements OnInit {
 
   expandedFilters: { [key: string]: boolean } = {
     implementation: false,
+    countries: false,
     states: false,
     districts: false,
     sectors: false,
@@ -26,17 +27,20 @@ export class FilterSidebarComponent implements OnInit {
   };
 
   implementationOptions = [...FILTER_OPTIONS.implementation];
+  countriesOptions: any[] = [];
   stateOptions: any[] = [];
   districtOptions: any[] = [...FILTER_OPTIONS.districts];
   sectorOptions = [...FILTER_OPTIONS.sectors];
   themeOptions = [...FILTER_OPTIONS.themes];
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   selectedStateCode: string | null = null;
+  selectedImplementationLevel: string | null = null;
   enableDistrictFilter = FILTER_OPTIONS.enableDistrictFilter;
   tamilNaduDistrictsOnly = FILTER_OPTIONS.tamilNaduDistrictsOnly;
 
   // Search properties
   implementationSearch = '';
+  countriesSearch = '';
   statesSearch = '';
   districtsSearch = '';
   sectorsSearch = '';
@@ -45,6 +49,7 @@ export class FilterSidebarComponent implements OnInit {
 
   // Filtered options for display
   filteredImplementationOptions: any[] = [];
+  filteredCountriesOptions: any[] = [];
   filteredStateOptions: any[] = [];
   filteredDistrictOptions: any[] = [];
   filteredSectorOptions: any[] = [];
@@ -55,12 +60,14 @@ export class FilterSidebarComponent implements OnInit {
   searchInputRefs: { [key: string]: any } = {};
 
   ngOnInit() {
+    this.fetchCountries();
     this.fetchStates();
     this.initializeFilteredOptions();
   }
 
   initializeFilteredOptions() {
     this.filteredImplementationOptions = [...this.implementationOptions];
+    this.filteredCountriesOptions = [...this.countriesOptions];
     this.filteredStateOptions = [...this.stateOptions];
     this.filteredDistrictOptions = [...this.districtOptions];
     this.filteredSectorOptions = [...this.sectorOptions];
@@ -80,6 +87,7 @@ export class FilterSidebarComponent implements OnInit {
   onSearchChange(filterKey: string, searchTerm: string) {
     const optionMap: { [key: string]: { options: any[], filteredKey: string } } = {
       implementation: { options: this.implementationOptions, filteredKey: 'filteredImplementationOptions' },
+      countries: { options: this.countriesOptions, filteredKey: 'filteredCountriesOptions' },
       states: { options: this.stateOptions, filteredKey: 'filteredStateOptions' },
       districts: { options: this.districtOptions, filteredKey: 'filteredDistrictOptions' },
       sectors: { options: this.sectorOptions, filteredKey: 'filteredSectorOptions' },
@@ -90,6 +98,34 @@ export class FilterSidebarComponent implements OnInit {
     if (optionMap[filterKey]) {
       const { options, filteredKey } = optionMap[filterKey];
       (this as any)[filteredKey] = this.filterOptions(searchTerm, options);
+    }
+  }
+
+  fetchCountries() {
+    try {
+      // Fetch countries from Countries Now API
+      fetch('https://countriesnow.space/api/v0.1/countries')
+        .then(response => response.json())
+        .then(data => {
+          if (data.data && data.data.length > 0) {
+            this.countriesOptions = data.data.map((country: any) => ({
+              label: country.country,
+              value: country.country.toLowerCase().replace(/\s+/g, '_'),
+              selected: false
+            }));
+            this.filteredCountriesOptions = [...this.countriesOptions];
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching countries:', error);
+          // Fallback to empty if API fails
+          this.countriesOptions = [];
+          this.filteredCountriesOptions = [];
+        });
+    } catch (error) {
+      console.error('Error fetching countries:', error);
+      this.countriesOptions = [];
+      this.filteredCountriesOptions = [];
     }
   }
 
@@ -142,6 +178,7 @@ export class FilterSidebarComponent implements OnInit {
     // Clear all options in this filter
     const filterMap: { [key: string]: any[] } = {
       implementation: this.implementationOptions,
+      countries: this.countriesOptions,
       states: this.stateOptions,
       districts: this.districtOptions,
       sectors: this.sectorOptions,
@@ -153,6 +190,27 @@ export class FilterSidebarComponent implements OnInit {
     if (options) {
       options.forEach(opt => opt.selected = false);
       selectedOption.selected = true;
+    }
+
+    // If implementation level is selected, handle countries and states accordingly
+    if (filterKey === 'implementation') {
+      this.selectedImplementationLevel = selectedOption.value;
+      if (selectedOption.value === 'domestic') {
+        // Auto-select India for domestic implementation
+        this.countriesOptions.forEach(opt => opt.selected = false);
+        const indiaOption = this.countriesOptions.find(opt => opt.label === 'India');
+        if (indiaOption) {
+          indiaOption.selected = true;
+        }
+      } else {
+        // For international: clear countries, states, and districts
+        this.countriesOptions.forEach(opt => opt.selected = false);
+        this.stateOptions.forEach(opt => opt.selected = false);
+        this.districtOptions.forEach(opt => opt.selected = false);
+        this.selectedStateCode = null;
+        this.stateOptions = [];
+        this.districtOptions = [];
+      }
     }
 
     // If state is selected, load its districts (based on flag settings)

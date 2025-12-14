@@ -3,9 +3,10 @@ import '@coreui/coreui/dist/css/coreui.min.css';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
+import { CorsInterceptor } from './services/cors.interceptor';
 
 // Import a theme preset from @primeuix/themes
 import Aura from '@primeuix/themes/lara';
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     provideHttpClient(),
+    { provide: HTTP_INTERCEPTORS, useClass: CorsInterceptor, multi: true },
     MessageService,
     providePrimeNG({
       theme: {

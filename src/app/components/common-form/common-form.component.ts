@@ -1,10 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 
 /* PrimeNG v20 Components */
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ToastModule } from 'primeng/toast';
@@ -17,10 +19,13 @@ interface FormData {
   image: File | null;
   file: File | null;
   levelOfImplementation: string;
+  countries: string;
   state: string;
   district: string;
   sectors: string;
+  subSectors: string;
   crossCuttingThemes: string;
+  description: string;
   isPrivate:boolean;
 }
 
@@ -34,6 +39,7 @@ interface FormData {
     // PrimeNG v20 Modules
     ButtonModule,
     InputTextModule,
+    TextareaModule,
     SelectModule,
     MultiSelectModule,
     ToastModule
@@ -51,30 +57,44 @@ export class CommonFormComponent implements OnInit, OnChanges {
     name: '',
   image: null,
   file: null,
-  levelOfImplementation: '',
+  levelOfImplementation: 'domestic',
+  countries: '',
   state: '',
   district: '',
   sectors: '',
+  subSectors: '',
   crossCuttingThemes: '',
+  description: '',
   isPrivate: false
   };
 
   // Dropdown options - Using centralized FILTER_OPTIONS
   implementationLevels: Array<{ label: string; value: string }> = [];
+  countries: Array<{ label: string; value: string }> = [];
   states: Array<{ label: string; value: string }> = [];
   districts: Array<{ label: string; value: string }> = [];
   sectors: Array<{ label: string; value: string }> = [];
+  subSectors: Array<{ label: string; value: string }> = [];
   themes: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
+  private subSectorsMap: any = {};
 
   imagePreview: string | null = null;
   uploadedFileName: string | null = null;
+  isCrossCuttingSector: boolean = false;
+  imageInputRef: any; // Reference to image input element
+  
+  // Form validation tracking
+  validationErrors: Map<string, string> = new Map();
 
-  constructor(private messageService: MessageService, private sectorService: SectorService, private cdr: ChangeDetectorRef) {}
+  constructor(private messageService: MessageService, private sectorService: SectorService, private cdr: ChangeDetectorRef, private http: HttpClient) {}
 
   ngOnInit(): void {
     // Initialize dropdown options from centralized FILTER_OPTIONS
     this.initializeFilterOptions();
+    
+    // Fetch countries from REST Countries API
+    this.fetchCountries();
     
     // If editData is provided, populate the form with existing data
     if (this.editData) {
@@ -101,11 +121,40 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Sectors - already in correct format with label/value
     this.sectors = FILTER_OPTIONS.sectors;
 
+    // Sub-Sectors mapping
+    this.subSectorsMap = FILTER_OPTIONS.subSectors;
+
     // Themes - already in correct format with label/value
     this.themes = FILTER_OPTIONS.themes;
 
     // Content Types - already in correct format with label/value
     this.contentTypes = FILTER_OPTIONS.contentType;
+  }
+
+  /**
+   * Fetch countries from Countries Now API
+   */
+  fetchCountries(): void {
+    this.http.get<{ data: any[] }>('https://countriesnow.space/api/v0.1/countries').subscribe(
+      (response) => {
+        // Transform the API response to our label/value format
+        this.countries = response.data
+          .map(country => ({
+            label: country.country || '',
+            value: country.iso2 || country.iso3 || '' // Use ISO2 code, fallback to ISO3
+          }))
+          .filter(item => item.label && item.value) // Filter out entries with missing data
+          .sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically
+        
+        // Set India as default selected country
+        this.formData.countries = 'IN';
+      },
+      (error) => {
+        console.error('Error fetching countries:', error);
+        // Fallback to empty array if API fails
+        this.countries = [];
+      }
+    );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -120,12 +169,25 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   isSubmitDisabled(): boolean {
+    // Check if countries dropdown is enabled (when level of implementation is 'international')
+    const isCountriesEnabled = this.formData.levelOfImplementation === 'international';
+    
+    // Check if state dropdown is enabled (when level of implementation is 'domestic')
+    const isStateEnabled = this.formData.levelOfImplementation === 'domestic';
+    
+    // Check if district dropdown is enabled (when state is 'TN' and not international)
+    const isDistrictEnabled = this.formData.state === 'TN' && this.formData.levelOfImplementation !== 'international';
+    
     return (
       !this.formData.name ||
       !this.formData.levelOfImplementation ||
-      !this.formData.state ||
+      (isCountriesEnabled && !this.formData.countries) || // Countries mandatory only when enabled (international)
+      (isStateEnabled && !this.formData.state) || // State mandatory only when enabled (domestic)
+      (isDistrictEnabled && !this.formData.district) || // District mandatory only when enabled
       !this.formData.sectors ||
       !this.formData.crossCuttingThemes ||
+      !this.formData.description ||
+      !this.formData.image ||
       !this.formData.file
     );
   }
@@ -134,11 +196,19 @@ export class CommonFormComponent implements OnInit, OnChanges {
     if (this.editData) {
       this.formData.name = this.editData.name || '';
       this.formData.levelOfImplementation = this.editData.levelOfImplementation || '';
+      this.formData.countries = this.editData.countries || 'IN';
       this.formData.state = this.editData.state || '';
       this.formData.district = this.editData.district || '';
-      this.formData.sectors = this.editData.sectors || '';
+      this.formData.sectors = (this.editData.sectors && this.editData.sectors.length > 0) ? this.editData.sectors[0] : '';
+      this.formData.subSectors = (this.editData.subSectors && this.editData.subSectors.length > 0) ? this.editData.subSectors[0] : '';
       this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
+      this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
+      
+      // Update sub-sectors dropdown based on selected sector
+      if (this.formData.sectors) {
+        this.onSectorsChange();
+      }
       
       // Load image preview if available
       if (this.editData.imageUrl) {
@@ -159,6 +229,30 @@ export class CommonFormComponent implements OnInit, OnChanges {
   onImageSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      // Check if an image is already attached
+      if (this.formData.image) {
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Image Already Attached',
+          detail: 'Only one image can be attached at a time. Please remove the current image before attaching a new one.'
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
+      // Validate file size: 10 MB = 10485760 bytes
+      const maxFileSize = 10 * 1024 * 1024; // 10 MB
+      
+      if (file.size > maxFileSize) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: `Image size exceeds 10 MB limit. Current size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
       this.formData.image = file;
       const reader = new FileReader();
       reader.onload = (e: any) => (this.imagePreview = e.target.result);
@@ -170,6 +264,34 @@ export class CommonFormComponent implements OnInit, OnChanges {
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      // Allowed file types
+      const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      const allowedExtensions = ['.pdf', '.doc', '.docx'];
+      
+      // Check file type
+      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+      if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Invalid File Type',
+          detail: 'Only PDF and Document files (PDF, DOC, DOCX) are allowed.'
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
+      // Check file size: 50 MB = 52428800 bytes
+      const maxFileSize = 50 * 1024 * 1024; // 50 MB
+      if (file.size > maxFileSize) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: `File size exceeds 50 MB limit. Current size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
       this.formData.file = file;
       this.uploadedFileName = file.name;
     }
@@ -178,6 +300,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
   removeImage(): void {
     this.formData.image = null;
     this.imagePreview = null;
+    if (this.imageInputRef) {
+      this.imageInputRef.value = '';
+    }
     this.cdr.markForCheck();
   }
 
@@ -187,8 +312,116 @@ export class CommonFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
+  // ========= SECTOR CHANGE ========= //
+  onSectorsChange(): void {
+    // Update available sub-sectors based on selected sector
+    if (this.formData.sectors && this.subSectorsMap[this.formData.sectors]) {
+      this.subSectors = this.subSectorsMap[this.formData.sectors];
+    } else {
+      this.subSectors = [];
+      this.formData.subSectors = '';
+    }
+    
+    this.cdr.markForCheck();
+  }
+
+  // ========= LEVEL OF IMPLEMENTATION CHANGE ========= //
+  onLevelOfImplementationChange(): void {
+    if (this.formData.levelOfImplementation === 'international') {
+      // Clear state and district when International is selected
+      this.formData.state = '';
+      this.formData.district = '';
+    } else if (this.formData.levelOfImplementation === 'domestic') {
+      // Set India as selected when Domestic is selected
+      this.formData.countries = 'IN';
+    }
+    this.cdr.markForCheck();
+  }
+
   // ========= FORM SUBMIT ========= //
+  validateForm(): boolean {
+    this.validationErrors.clear();
+    
+    // Check if countries dropdown is enabled (when level of implementation is 'international')
+    const isCountriesEnabled = this.formData.levelOfImplementation === 'international';
+    
+    // Check if state dropdown is enabled (when level of implementation is 'domestic')
+    const isStateEnabled = this.formData.levelOfImplementation === 'domestic';
+    
+    // Check if district dropdown is enabled (when state is 'TN' and not international)
+    const isDistrictEnabled = this.formData.state === 'TN' && this.formData.levelOfImplementation !== 'international';
+    
+    // Validate Name
+    if (!this.formData.name) {
+      this.validationErrors.set('name', 'Name is required');
+    }
+    
+    // Validate Level of Implementation
+    if (!this.formData.levelOfImplementation) {
+      this.validationErrors.set('levelOfImplementation', 'Level of Implementation is required');
+    }
+    
+    // Validate Countries (only if enabled)
+    if (isCountriesEnabled && !this.formData.countries) {
+      this.validationErrors.set('countries', 'Countries is required for International implementation');
+    }
+    
+    // Validate State (only if enabled)
+    if (isStateEnabled && !this.formData.state) {
+      this.validationErrors.set('state', 'State is required for Domestic implementation');
+    }
+    
+    // Validate District (only if enabled)
+    if (isDistrictEnabled && !this.formData.district) {
+      this.validationErrors.set('district', 'District is required');
+    }
+    
+    // Validate Sectors
+    if (!this.formData.sectors) {
+      this.validationErrors.set('sectors', 'Sector is required');
+    }
+    
+    // Validate Cross-cutting Themes
+    if (!this.formData.crossCuttingThemes) {
+      this.validationErrors.set('crossCuttingThemes', 'Cross-cutting Themes is required');
+    }
+    
+    // Validate Description
+    if (!this.formData.description) {
+      this.validationErrors.set('description', 'Description is required');
+    }
+    
+    // Validate Image
+    if (!this.formData.image) {
+      this.validationErrors.set('image', 'Image upload is required');
+    }
+    
+    // Validate File
+    if (!this.formData.file) {
+      this.validationErrors.set('file', 'File upload is required');
+    }
+    
+    // Show error messages if validation fails
+    if (this.validationErrors.size > 0) {
+      this.validationErrors.forEach((message, field) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: message
+        });
+      });
+      return false;
+    }
+    
+    return true;
+  }
+
   async submitForm(): Promise<void> {
+    // Validate form before submission
+    if (!this.validateForm()) {
+      return;
+    }
+    
     // Build FormData to handle file uploads
     const formData = new FormData();
     
@@ -205,7 +438,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
     
     // Add array fields as JSON strings
     formData.append('sectors', JSON.stringify(this.formData.sectors));
+    formData.append('subSectors', JSON.stringify([this.formData.subSectors]));
     formData.append('crossCuttingThemes', JSON.stringify(this.formData.crossCuttingThemes));
+    formData.append('description', this.formData.description);
     
     // Add file fields (only if they exist)
     if (this.formData.image) {
@@ -241,6 +476,13 @@ export class CommonFormComponent implements OnInit, OnChanges {
     this.messageService.add({ severity: 'warn', summary: 'Warning', detail: msg });
   }
 
+  getWordCount(): number {
+    if (!this.formData.description) {
+      return 0;
+    }
+    return this.formData.description.split(/\s+/).filter(word => word.length > 0).length;
+  }
+
   closeDialog(): void {
     this.resetForm();
     this.formClosed.emit();
@@ -251,15 +493,20 @@ export class CommonFormComponent implements OnInit, OnChanges {
       name: '',
       image: null,
       file: null,
-      levelOfImplementation: '',
+      levelOfImplementation: 'domestic',
+      countries: 'IN',
       state: '',
       district: '',
       sectors: '',
+      subSectors: '',
       crossCuttingThemes: '',
+      description: '',
       isPrivate: false
     };
+    this.subSectors = [];
     this.imagePreview = null;
     this.uploadedFileName = null;
+    this.isCrossCuttingSector = false;
     this.cdr.markForCheck();
   }
 }

@@ -18,12 +18,22 @@
 .form-label {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--tn-text, #2c3e50);
   letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 
   .required {
-    color: #e53e3e;
+    color: var(--tn-error, #e74c3c);
     margin-left: 0.25rem;
+  }
+
+  .checkbox-input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--tn-primary, #143D60);
   }
 }
 
@@ -320,6 +330,35 @@
 
   .p-multiselect-chip-remove-icon {
     color: white;
+  }
+}
+
+/* Character Count Display */
+.char-count {
+  font-size: 0.85rem;
+  color: var(--tn-text-light, #7f8c8d);
+  margin-bottom: 0.25rem;
+  text-align: right;
+  
+  &.char-count-error {
+    color: var(--tn-error, #e74c3c);
+    font-weight: 600;
+  }
+  
+  .error-text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Textarea Error State */
+textarea.textarea-error {
+  border-color: var(--tn-error, #e74c3c) !important;
+  background-color: rgba(231, 76, 60, 0.05) !important;
+  
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25) !important;
   }
 }
 

@@ -457,20 +457,74 @@ export const FILTER_OPTIONS = {
 }],
   
   sectors: [
-    { label: 'Water & WASH', value: 'water', selected: false },
-    { label: 'Energy', value: 'energy', selected: false },
-    { label: 'Health', value: 'health', selected: false },
-    { label: 'Skilling & Livelihoods', value: 'skilling', selected: false },
-    { label: 'Agriculture', value: 'agriculture', selected: false },
-    { label: 'Tourism', value: 'tourism', selected: false }
+    { label: 'Agriculture Policy and Planning', value: 'agriculture', selected: false },
+    { label: 'Education & Employment', value: 'education', selected: false },
+    { label: 'Health and Social Welfare', value: 'health', selected: false },
+    { label: 'Industries Power and transport', value: 'industries', selected: false },
+    { label: 'Urban & Land Use', value: 'urban', selected: false },
+    { label: 'Economics and public finance', value: 'economics', selected: false },
+    { label: 'Rural Development & District Planning', value: 'rural', selected: false },
+    { label: 'IT & Deep Tech', value: 'it', selected: false }
   ],
+
+  subSectors: {
+    agriculture: [
+      { label: 'Water', value: 'water', selected: false },
+      { label: 'Horticulture', value: 'horticulture', selected: false },
+      { label: 'Agir business', value: 'agribusiness', selected: false },
+      { label: 'Organic farming', value: 'organic_farming', selected: false },
+      { label: 'Sugar', value: 'sugar', selected: false },
+      { label: 'Animal husbandry', value: 'animal_husbandry', selected: false },
+      { label: 'Dairy', value: 'dairy', selected: false },
+      { label: 'Fisheries', value: 'fisheries', selected: false }
+    ],
+    education: [
+      { label: 'Sports', value: 'sports', selected: false },
+      { label: 'School education', value: 'school_education', selected: false },
+      { label: 'Higher education', value: 'higher_education', selected: false },
+      { label: 'Medical education', value: 'medical_education', selected: false },
+      { label: 'Technical Education', value: 'technical_education', selected: false },
+      { label: 'Labour & skill development', value: 'labour_skill', selected: false },
+      { label: 'Tourism Culture & religious endowment', value: 'tourism_culture', selected: false },
+      { label: 'Law & Legal Studies', value: 'law_legal', selected: false }
+    ],
+    health: [
+      { label: 'Indian Medicine & homeopathy', value: 'indian_medicine', selected: false },
+      { label: 'Public health', value: 'public_health', selected: false },
+      { label: 'Rural Health', value: 'rural_health', selected: false },
+      { label: 'Food Safety and Drug', value: 'food_safety', selected: false },
+      { label: 'ICDS', value: 'icds', selected: false },
+      { label: 'Adi Dravidar & Tribal', value: 'adi_dravidar', selected: false },
+      { label: 'Minorities welfare', value: 'minorities_welfare', selected: false },
+      { label: 'Economic development', value: 'economic_development', selected: false }
+    ],
+    industries: [
+      // No sub-sectors specified
+    ],
+    urban: [
+      // No sub-sectors specified
+    ],
+    economics: [
+      // No sub-sectors specified
+    ],
+    rural: [
+      { label: 'Rural Infrastructure', value: 'rural_infrastructure', selected: false },
+      { label: 'Rural Livelihoods-SRLM', value: 'rural_livelihoods', selected: false },
+      { label: 'Poverty Alleviation', value: 'poverty_alleviation', selected: false },
+      { label: 'Panchayat Raj Institutions', value: 'panchayat_raj', selected: false }
+    ],
+    it: [
+      // No sub-sectors specified
+    ]
+  },
   
   themes: [
-    { label: 'Climate Action', value: 'climate', selected: false },
-    { label: 'Digital Innovation', value: 'digital', selected: false },
-    { label: 'Sustainable Development', value: 'sustainable', selected: false },
-    { label: 'Inclusivity', value: 'inclusivity', selected: false },
-    { label: 'Youth Empowerment', value: 'youth', selected: false }
+    { label: 'Climate', value: 'climate', selected: false },
+    { label: 'Digital Tech', value: 'digital_tech', selected: false },
+    { label: 'Innovation', value: 'innovation', selected: false },
+    { label: 'M&E', value: 'me', selected: false },
+    { label: 'SDG', value: 'sdg', selected: false },
+    { label: 'Gender & Social inclusion', value: 'gender_social_inclusion', selected: false }
   ],
   
   contentType: [
