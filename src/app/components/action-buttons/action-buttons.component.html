@@ -43,6 +43,7 @@
   styleClass="upload-dialog"
 >
   <app-common-form
+  [pageSelected]="type"
     [editData]="selectedPractice"
     (formSubmitted)="submitUploadForm($event)"
     (formClosed)="closeUploadForm()"

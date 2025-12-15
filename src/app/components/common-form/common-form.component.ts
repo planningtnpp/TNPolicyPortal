@@ -26,7 +26,11 @@ interface FormData {
   subSectors: string;
   crossCuttingThemes: string;
   description: string;
-  isPrivate:boolean;
+  isPrivate: boolean;
+  scope?: string;
+  year?: number;
+  ministry?: string;
+  department?: string;
 }
 
 @Component({
@@ -50,6 +54,7 @@ interface FormData {
 })
 export class CommonFormComponent implements OnInit, OnChanges {
   @Input() editData: BestPractice | undefined;
+  @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() formSubmitted = new EventEmitter<FormData>();
   @Output() formClosed = new EventEmitter<void>();
 
@@ -65,7 +70,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
   subSectors: '',
   crossCuttingThemes: '',
   description: '',
-  isPrivate: false
+  isPrivate: false,
+  scope: 'national',
+  year: new Date().getFullYear()
   };
 
   // Dropdown options - Using centralized FILTER_OPTIONS
@@ -77,6 +84,45 @@ export class CommonFormComponent implements OnInit, OnChanges {
   subSectors: Array<{ label: string; value: string }> = [];
   themes: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
+  yearOptions: Array<{ label: string; value: number }> = [];
+  ministryOptions: Array<{ label: string; value: string }> = [
+    { label: 'Ministry of Agriculture & Farmers Welfare', value: 'agriculture' },
+    { label: 'Ministry of Education', value: 'education' },
+    { label: 'Ministry of Health & Family Welfare', value: 'health' },
+    { label: 'Ministry of Industry & Commerce', value: 'industry' },
+    { label: 'Ministry of Urban Development', value: 'urban' },
+    { label: 'Ministry of Finance', value: 'finance' },
+    { label: 'Ministry of Rural Development', value: 'rural' },
+    { label: 'Ministry of Information Technology', value: 'it' },
+    { label: 'Ministry of Water Resources', value: 'water' },
+    { label: 'Ministry of Environment & Forests', value: 'environment' },
+    { label: 'Ministry of Transport', value: 'transport' },
+    { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
+  ];
+  departmentOptions: Array<{ label: string; value: string }> = [
+    { label: 'Department of Agriculture & Cooperation', value: 'dac' },
+    { label: 'Department of School Education', value: 'dse' },
+    { label: 'Department of Higher Education', value: 'dhe' },
+    { label: 'Department of Health Services', value: 'dhs' },
+    { label: 'Department of Public Health Engineering', value: 'dphe' },
+    { label: 'Department of Industrial Policy & Promotion', value: 'dipp' },
+    { label: 'Department of Commerce', value: 'commerce' },
+    { label: 'Department of Urban Development', value: 'dud' },
+    { label: 'Department of Municipal Administration', value: 'dma' },
+    { label: 'Department of Economic Affairs', value: 'dea' },
+    { label: 'Department of Expenditure', value: 'doe' },
+    { label: 'Department of Rural Development', value: 'drd' },
+    { label: 'Department of Land Resources', value: 'dlr' },
+    { label: 'Department of IT', value: 'dit' },
+    { label: 'Department of Telecommunications', value: 'dot' },
+    { label: 'Department of Forests & Wildlife', value: 'dfw' },
+    { label: 'Department of Pollution Control', value: 'dpc' },
+    { label: 'Department of Roads & Highways', value: 'drh' },
+    { label: 'Department of Shipping', value: 'dos' },
+    { label: 'Department of Railways', value: 'dor' },
+    { label: 'Department of Social Welfare', value: 'dsw' },
+    { label: 'Department of Persons with Disabilities', value: 'dpd' }
+  ];
   private subSectorsMap: any = {};
 
   imagePreview: string | null = null;
@@ -92,6 +138,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     // Initialize dropdown options from centralized FILTER_OPTIONS
     this.initializeFilterOptions();
+    
+    // Generate year options from 1980 to current year
+    this.generateYearOptions();
     
     // Fetch countries from REST Countries API
     this.fetchCountries();
@@ -155,6 +204,23 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.countries = [];
       }
     );
+  }
+
+  /**
+   * Generate year options from 1980 to current year
+   */
+  generateYearOptions(): void {
+    const currentYear = new Date().getFullYear();
+    const startYear = 1980;
+    this.yearOptions = [];
+    
+    // Generate years in descending order (current year first)
+    for (let year = currentYear; year >= startYear; year--) {
+      this.yearOptions.push({
+        label: year.toString(),
+        value: year
+      });
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

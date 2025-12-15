@@ -1,7 +1,7 @@
 <p-toast></p-toast>
 
 <div class="form-container">
-  <form (ngSubmit)="submitForm()" class="content-form">
+  <form *ngIf="pageSelected === 'Best Practice'" (ngSubmit)="submitForm()" class="content-form">
       <div class="form-group">
         <label class="form-label">Name <span class="required">*</span></label>
         <input
@@ -189,6 +189,155 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Upload File <span class="required">*</span></label>
+        <div class="file-upload-area">
+          <div *ngIf="!uploadedFileName" class="upload-placeholder">
+            <i class="pi pi-file"></i>
+            <p>Click to upload document</p>
+            <small>PDF, DOC, DOCX up to 50MB</small>
+            <input 
+              type="file" 
+              #fileInput
+              (change)="onFileSelect($event)"
+              accept=".pdf,.doc,.docx"
+              class="file-input"
+            >
+          </div>
+          <div *ngIf="uploadedFileName" class="file-info">
+            <i class="pi pi-file"></i>
+            <span>{{ uploadedFileName }}</span>
+            <button type="button" class="remove-btn" (click)="removeFile()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeDialog()">
+          <i class="pi pi-times"></i>
+          <span>Cancel</span>
+        </button>
+        <button type="button" class="btn-reset" (click)="resetForm()">
+          <i class="pi pi-refresh"></i>
+          <span>Reset</span>
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="isSubmitDisabled()">
+          <i class="pi pi-check"></i>
+          <span>Submit</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+
+  <div class="form-container">
+  <form   *ngIf="pageSelected === 'policy'"(ngSubmit)="submitForm()" class="content-form">
+      <div class="form-group">
+        <label class="form-label">Title <span class="required">*</span></label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="formData.name"
+          name="name"
+          placeholder="Enter name"
+          class="w-full"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Scope <span class="required">*</span></label>
+        <div class="radio-group">
+          <div class="radio-option">
+            <input 
+              type="radio" 
+              id="scope-national" 
+              value="national" 
+              [(ngModel)]="formData.scope"
+              name="scope"
+              class="radio-input"
+            >
+            <label for="scope-national" class="radio-label">National</label>
+          </div>
+          <div class="radio-option">
+            <input 
+              type="radio" 
+              id="scope-state" 
+              value="state" 
+              [(ngModel)]="formData.scope"
+              name="scope"
+              class="radio-input"
+            >
+            <label for="scope-state" class="radio-label">State</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Year <span class="required">*</span></label>
+        <p-select 
+          [options]="yearOptions" 
+          [(ngModel)]="formData.year"
+          name="year"
+          placeholder="Select Year"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+        ></p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ministry <span class="required">*</span></label>
+        <p-select 
+          [options]="ministryOptions" 
+          [(ngModel)]="formData.ministry"
+          name="ministry"
+          placeholder="Select Ministry"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          [filterPlaceholder]="'Search ministry...'"
+        ></p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Department <span class="required">*</span></label>
+        <p-select 
+          [options]="departmentOptions" 
+          [(ngModel)]="formData.department"
+          name="department"
+          placeholder="Select Department"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          [filterPlaceholder]="'Search department...'"
+        ></p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <div class="char-count" [class.char-count-error]="getWordCount() > 200">
+          {{ getWordCount() }} / 200 words
+          <span *ngIf="getWordCount() > 200" class="error-text"> (Exceeds limit by {{ getWordCount() - 200 }} words)</span>
+        </div>
+        <textarea 
+          pTextarea
+          [(ngModel)]="formData.description"
+          name="description"
+          placeholder="Enter policy description"
+          [rows]="5"
+          class="w-full"
+          [class.textarea-error]="getWordCount() > 200"
+        ></textarea>
       </div>
 
       <div class="form-group">
