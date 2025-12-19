@@ -16,7 +16,7 @@ export class ActionButtonsComponent {
   @Input() type: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Input() isEditDisabled: boolean = true;
   @Input() isDeleteDisabled: boolean = true;
-  @Input() selectedPractice: BestPractice | undefined;
+  @Input() selectedPractice!: BestPractice;
   
   @Output() uploadClicked = new EventEmitter<void>();
   @Output() editClicked = new EventEmitter<void>();

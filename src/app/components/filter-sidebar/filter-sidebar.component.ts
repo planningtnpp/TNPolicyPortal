@@ -14,6 +14,7 @@ import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 })
 export class FilterSidebarComponent implements OnInit {
   @Input() sidebarCollapsed: boolean = false;
+  @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() clearFiltersEvent = new EventEmitter<void>();
   @Output() applyFiltersEvent = new EventEmitter<any>();
 
@@ -24,7 +25,11 @@ export class FilterSidebarComponent implements OnInit {
     districts: false,
     sectors: false,
     themes: false,
-    contentType: false
+    contentType: false,
+    year: false,
+    ministry: false,
+    department: false,
+    scope: false
   };
 
   implementationOptions = [...FILTER_OPTIONS.implementation];
@@ -35,6 +40,49 @@ export class FilterSidebarComponent implements OnInit {
   subSectorOptions: any[] = [];
   themeOptions = [...FILTER_OPTIONS.themes];
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
+  yearOptions: any[] = [];
+  ministryOptions: any[] = [
+    { label: 'Ministry of Agriculture & Farmers Welfare', value: 'agriculture' },
+    { label: 'Ministry of Education', value: 'education' },
+    { label: 'Ministry of Health & Family Welfare', value: 'health' },
+    { label: 'Ministry of Industry & Commerce', value: 'industry' },
+    { label: 'Ministry of Urban Development', value: 'urban' },
+    { label: 'Ministry of Finance', value: 'finance' },
+    { label: 'Ministry of Rural Development', value: 'rural' },
+    { label: 'Ministry of Information Technology', value: 'it' },
+    { label: 'Ministry of Water Resources', value: 'water' },
+    { label: 'Ministry of Environment & Forests', value: 'environment' },
+    { label: 'Ministry of Transport', value: 'transport' },
+    { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
+  ];
+  departmentOptions: any[] = [
+    { label: 'Department of Agriculture & Cooperation', value: 'dac' },
+    { label: 'Department of School Education', value: 'dse' },
+    { label: 'Department of Higher Education', value: 'dhe' },
+    { label: 'Department of Health Services', value: 'dhs' },
+    { label: 'Department of Public Health Engineering', value: 'dphe' },
+    { label: 'Department of Industrial Policy & Promotion', value: 'dipp' },
+    { label: 'Department of Commerce', value: 'commerce' },
+    { label: 'Department of Urban Development', value: 'dud' },
+    { label: 'Department of Municipal Administration', value: 'dma' },
+    { label: 'Department of Economic Affairs', value: 'dea' },
+    { label: 'Department of Expenditure', value: 'doe' },
+    { label: 'Department of Rural Development', value: 'drd' },
+    { label: 'Department of Land Resources', value: 'dlr' },
+    { label: 'Department of IT', value: 'dit' },
+    { label: 'Department of Telecommunications', value: 'dot' },
+    { label: 'Department of Forests & Wildlife', value: 'dfw' },
+    { label: 'Department of Pollution Control', value: 'dpc' },
+    { label: 'Department of Roads & Highways', value: 'drh' },
+    { label: 'Department of Shipping', value: 'dos' },
+    { label: 'Department of Railways', value: 'dor' },
+    { label: 'Department of Social Welfare', value: 'dsw' },
+    { label: 'Department of Persons with Disabilities', value: 'dpd' }
+  ];
+  scopeOptions: any[] = [
+    { label: 'National', value: 'national', selected: false },
+    { label: 'State', value: 'state', selected: false }
+  ];
   selectedStateCode: string | null = null;
   selectedImplementationLevel: string | null = null;
   isIndiaSelected: boolean = false;
@@ -54,6 +102,10 @@ export class FilterSidebarComponent implements OnInit {
   subSectorsSearch = '';
   themesSearch = '';
   contentTypeSearch = '';
+  yearSearch = '';
+  ministrySearch = '';
+  departmentSearch = '';
+  scopeSearch = '';
 
   // Filtered options for display
   filteredImplementationOptions: any[] = [];
@@ -64,6 +116,10 @@ export class FilterSidebarComponent implements OnInit {
   filteredSubSectorOptions: any[] = [];
   filteredThemeOptions: any[] = [];
   filteredContentTypeOptions: any[] = [];
+  filteredYearOptions: any[] = [];
+  filteredMinistryOptions: any[] = [];
+  filteredDepartmentOptions: any[] = [];
+  filteredScopeOptions: any[] = [];
 
   // Template references for focus management
   searchInputRefs: { [key: string]: any } = {};
@@ -72,6 +128,7 @@ export class FilterSidebarComponent implements OnInit {
     this.fetchCountries();
     this.fetchStates();
     this.initializeSectors();
+    this.generateYearOptions();
     this.initializeFilteredOptions();
   }
 
@@ -88,6 +145,19 @@ export class FilterSidebarComponent implements OnInit {
     }));
   }
 
+  generateYearOptions() {
+    const currentYear = new Date().getFullYear();
+    const startYear = 1980;
+    this.yearOptions = [];
+    for (let year = currentYear; year >= startYear; year--) {
+      this.yearOptions.push({
+        label: year.toString(),
+        value: year,
+        selected: false
+      });
+    }
+  }
+
   initializeFilteredOptions() {
     this.filteredImplementationOptions = [...this.implementationOptions];
     this.filteredCountriesOptions = [...this.countriesOptions];
@@ -97,6 +167,10 @@ export class FilterSidebarComponent implements OnInit {
     this.filteredSubSectorOptions = [...this.subSectorOptions];
     this.filteredThemeOptions = [...this.themeOptions];
     this.filteredContentTypeOptions = [...this.contentTypeOptions];
+    this.filteredYearOptions = [...this.yearOptions];
+    this.filteredMinistryOptions = [...this.ministryOptions];
+    this.filteredDepartmentOptions = [...this.departmentOptions];
+    this.filteredScopeOptions = [...this.scopeOptions];
   }
 
   filterOptions(searchTerm: string, options: any[]): any[] {
@@ -117,7 +191,11 @@ export class FilterSidebarComponent implements OnInit {
       districts: { options: this.districtOptions, filteredKey: 'filteredDistrictOptions' },
       sectors: { options: this.sectorOptions, filteredKey: 'filteredSectorOptions' },
       themes: { options: this.themeOptions, filteredKey: 'filteredThemeOptions' },
-      contentType: { options: this.contentTypeOptions, filteredKey: 'filteredContentTypeOptions' }
+      contentType: { options: this.contentTypeOptions, filteredKey: 'filteredContentTypeOptions' },
+      year: { options: this.yearOptions, filteredKey: 'filteredYearOptions' },
+      ministry: { options: this.ministryOptions, filteredKey: 'filteredMinistryOptions' },
+      department: { options: this.departmentOptions, filteredKey: 'filteredDepartmentOptions' },
+      scope: { options: this.scopeOptions, filteredKey: 'filteredScopeOptions' }
     };
 
     if (optionMap[filterKey]) {

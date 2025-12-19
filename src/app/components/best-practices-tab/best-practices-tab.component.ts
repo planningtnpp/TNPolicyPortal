@@ -179,16 +179,32 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  onDeletePractice() {
+  async onDeletePractice() {
     if (this.selectedPractices.length > 0) {
-      console.log('Deleting practices:', this.selectedPractices);
-      // Show confirmation and delete
+      // Collect documentIds from selected practices
+      const documentIds = this.selectedPractices.map(p => p.documentId);
+      console.log('Deleting practices with IDs:', documentIds);
+      
+      // Create payload with documentIds
+      const payload = { documentIds };
+      
+      try {
+        // Call service to delete practices
+        const response = await this.sectorService.deleteBestPractices(payload);
+        console.log('Delete response:', response);
+        
+        // Clear selected practices and refresh the list
+        this.selectedPractices = [];
+        this.searchPractices(this.searchQuery);
+      } catch (error) {
+        console.error('Error deleting practices:', error);
+      }
     }
   }
 
-  getSelectedPractice(): BestPractice | undefined {
+  getSelectedPractice(): BestPractice  {
     // Return the first selected practice for edit form
-    return this.selectedPractices.length > 0 ? this.selectedPractices[0] : undefined;
+    return  this.selectedPractices[0];
   }
 
   /**

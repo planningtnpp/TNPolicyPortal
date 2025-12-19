@@ -15,6 +15,7 @@ import { SectorService, BestPractice } from '../../services/sector.service';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
 
 interface FormData {
+  documentId?: string;
   name: string;
   image: File | null;
   file: File | null;
@@ -53,7 +54,7 @@ interface FormData {
   providers: [MessageService]
 })
 export class CommonFormComponent implements OnInit, OnChanges {
-  @Input() editData: BestPractice | undefined;
+  @Input() editData?: BestPractice;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() formSubmitted = new EventEmitter<FormData>();
   @Output() formClosed = new EventEmitter<void>();
@@ -271,6 +272,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
       
+      if(this.editData.documentId )
+      {
+      this.formData.documentId = this.editData.documentId;
+      }
       // Update sub-sectors dropdown based on selected sector
       if (this.formData.sectors) {
         this.onSectorsChange();
@@ -491,8 +496,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Build FormData to handle file uploads
     const formData = new FormData();
     
-    // Determine action based on whether we're editing or creating
-    const action = this.editData ? 'UPDATE' : 'INSERT';
+    // Add documentId if editing
+    if (this.formData.documentId) {
+      formData.append('documentId', this.formData.documentId);
+    }
     
     // Add string/non-file fields
     formData.append('name', this.formData.name);
@@ -501,12 +508,11 @@ export class CommonFormComponent implements OnInit, OnChanges {
     formData.append('state', this.formData.state);
     formData.append('district', this.formData.district);
     formData.append('isPrivate', String(this.formData.isPrivate));
-    formData.append('action', action);
     
     // Add array fields as JSON strings
-    formData.append('sectors', JSON.stringify(this.formData.sectors));
-    formData.append('subSectors', JSON.stringify([this.formData.subSectors]));
-    formData.append('crossCuttingThemes', JSON.stringify(this.formData.crossCuttingThemes));
+    formData.append('sectors', this.formData.sectors);
+    formData.append('subSectors', this.formData.subSectors);
+    formData.append('crossCuttingThemes',this.formData.crossCuttingThemes);
     formData.append('description', this.formData.description);
     
     // Add file fields (only if they exist)
@@ -519,7 +525,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
     try {
       // Direct API call - addBestPractice now returns a Promise
-      const response = await this.sectorService.addBestPractice(formData);
+      const response = await this.sectorService.addBestPractice(formData,this.editData);
       this.messageService.add({
         severity: 'success',
         summary: 'Success',

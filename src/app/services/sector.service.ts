@@ -43,6 +43,7 @@ export interface SearchBestPracticesRequest {
 })
 export class SectorService {
   private apiUrl = environment.apiUrl;
+  private searchApiUrl = environment.searchApiUrl;
   
   // Subject to notify components when best practices data should be refreshed
   bestPracticesRefresh$ = new Subject<void>();
@@ -175,16 +176,21 @@ export class SectorService {
       request.district = district;
     }
     
-    return await firstValueFrom(this.http.post<any[]>(`${this.apiUrl}/searchBestPractices`, request));
+    return await firstValueFrom(this.http.post<any[]>(`${this.searchApiUrl}/searchBestPractices`, request));
   }
 
   /**
-   * Add a new best practice
-   * @param record - Best practice record to add
+   * Add a new best practice or update existing one
+   * @param record - Best practice record to add or update
+   * @param editData - Existing best practice data for updates (if undefined, performs insert)
    * @returns Promise with response
    */
-  async addBestPractice(record: any): Promise<any> {
-    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
+  async addBestPractice(record: any, editData?: BestPractice): Promise<any> {
+    if (editData) {
+      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updateBestPractices`, record));
+    } else {
+      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
+    }
   }
 
   /**
@@ -211,6 +217,15 @@ export class SectorService {
    */
   deleteBestPractice(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/deleteBestPractices/${id}`);
+  }
+
+  /**
+   * Delete multiple best practices
+   * @param payload - Object containing array of documentIds {documentIds: []}
+   * @returns Promise with response
+   */
+  async deleteBestPractices(payload: { documentIds: string[] }): Promise<any> {
+    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteBestPractices`, payload));
   }
 
   /**

@@ -1,5 +1,5 @@
 <!-- Filter Sidebar -->
-<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed">
+<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected !== 'policy'">
   <div class="filter-container"><div class="sidebar-header">
     <h3>Filters</h3>
     <div class="header-buttons">
@@ -170,3 +170,95 @@
   </div> -->
 </div>
 </aside>
+
+<!-- Policy Filter Sidebar -->
+<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected === 'policy'">
+  <div class="filter-container">
+    <div class="sidebar-header">
+      <h3>Filters</h3>
+      <div class="header-buttons">
+        <button class="apply-btn" (click)="applyFilters()">Apply</button>
+        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Year Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('year')">
+        <span>Year</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['year'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['year']">
+        <div class="filter-search">
+          <input #yearInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="yearSearch" (input)="onSearchChange('year', yearSearch)" (focus)="registerSearchInput('year', yearInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredYearOptions" class="filter-option">
+            <input type="checkbox" name="year" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('year', option)">
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ministry Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('ministry')">
+        <span>Ministry</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['ministry'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['ministry']">
+        <div class="filter-search">
+          <input #ministryInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="ministrySearch" (input)="onSearchChange('ministry', ministrySearch)" (focus)="registerSearchInput('ministry', ministryInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredMinistryOptions" class="filter-option">
+            <input type="checkbox" name="ministry" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('ministry', option)">
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('department')">
+        <span>Department</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['department'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['department']">
+        <div class="filter-search">
+          <input #departmentInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="departmentSearch" (input)="onSearchChange('department', departmentSearch)" (focus)="registerSearchInput('department', departmentInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredDepartmentOptions" class="filter-option">
+            <input type="checkbox" name="department" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('department', option)">
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scope Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('scope')">
+        <span>Scope</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['scope'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['scope']">
+        <div class="filter-options">
+          <label class="filter-option">
+            <input type="checkbox" name="scope" value="national" (change)="toggleOptionMultiSelect('scope', {label: 'National', value: 'national', selected: $event.target.checked})">
+            <span>National</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" name="scope" value="state" (change)="toggleOptionMultiSelect('scope', {label: 'State', value: 'state', selected: $event.target.checked})">
+            <span>State</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+
