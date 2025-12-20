@@ -75,7 +75,7 @@
       <div class="form-group">
         <label class="form-label">
           Districts 
-          <span class="required" *ngIf="formData.state === 'TN' && formData.levelOfImplementation !== 'international'">*</span>
+          <span class="required" *ngIf="formData.state === 'Tamil Nadu' && formData.levelOfImplementation !== 'international'">*</span>
         </label>
         <p-select 
           [options]="districts" 
@@ -85,7 +85,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.state !== 'TN' || formData.levelOfImplementation === 'international'"
+          [disabled]="formData.state !== 'Tamil Nadu' || formData.levelOfImplementation === 'international'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search districts...'"

@@ -25,18 +25,26 @@ interface Policy {
   styleUrls: ['./policies-tab.component.scss']
 })
 export class PoliciesTabComponent implements OnInit, OnDestroy {
-  // Data properties
-  policies: Policy[] = [];
+  // Data properties with @Input decorators
+  @Input() hideActionButtons: boolean = false;
+  @Input() policies: Policy[] = [];
+  @Input() policyImages: { [key: string]: string } = {};
+  @Input() selectedPolicies: Policy[] = [];
+  @Input() searchQuery: string = '';
+  
+  // Internal state properties
   filteredPolicies: Policy[] = [];
-  selectedPolicies: Policy[] = [];
-  searchQuery: string = '';
   showUploadForm: boolean = false;
   currentFormType: 'practice' | 'policy' | 'data' = 'policy';
   isLoading: boolean = false;
   dataLoaded: boolean = false;
-  policyImages: { [key: string]: string } = {};
 
-  @Input() hideActionButtons: boolean = false;
+  @Input() set searchQueryInput(value: string) {
+    this.searchQuery = value;
+    if (value) {
+      this.searchPolicies(value);
+    }
+  }
   @Output() togglePolicySelectionEvent = new EventEmitter<{ policy: string; event: Event }>();
   @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
   @Output() onEditPolicyEvent = new EventEmitter<void>();

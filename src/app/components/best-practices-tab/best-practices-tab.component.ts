@@ -2,8 +2,11 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CheckboxModule } from 'primeng/checkbox';
+import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
+import { CommonFormComponent } from '../common-form/common-form.component';
 import { BestPractice } from '../../services/sector.service';
 import { AdminService } from '../../services/admin.service';
 import { SectorService } from '../../services/sector.service';
@@ -12,19 +15,21 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-best-practices-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, CheckboxModule, ActionButtonsComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, ActionButtonsComponent, CommonFormComponent],
   templateUrl: './best-practices-tab.component.html',
-  styleUrls: ['./best-practices-tab.component.scss']
+  styleUrls: ['./best-practices-tab.component.scss'],
+  providers: [ConfirmationService]
 })
 export class BestPracticesTabComponent implements OnInit, OnDestroy {
   // Data properties
   bestPractices: BestPractice[] = [];
   filteredPractices: BestPractice[] = [];
-  selectedPractices: BestPractice[] = [];
   searchQuery: string = '';
   records: BestPractice[] = [];
   showUploadForm: boolean = false;
   currentFormType: 'practice' | 'policy' | 'data' = 'practice';
+  showEditDialog: boolean = false;
+  editingPractice: BestPractice | null = null;
   isLoading: boolean = false;
   dataLoaded: boolean = false;
   private refreshSubscription: Subscription | null = null;
@@ -32,7 +37,12 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   @Input() hideActionButtons: boolean = false;
   @Output() filteredPracticesChanged = new EventEmitter<BestPractice[]>();
 
-  constructor(private sectorService: SectorService, private adminService: AdminService, private router: Router) {
+  constructor(
+    private sectorService: SectorService,
+    private adminService: AdminService,
+    private router: Router,
+    private confirmationService: ConfirmationService
+  ) {
     // Initialize loading flags
     this.isLoading = true;
     this.dataLoaded = false;
@@ -84,18 +94,19 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   }
 
   getLocationDisplay(practice: BestPractice): string {
-    // Display district and state if district exists
-    if (practice.district) {
-      return `${practice.district}, ${practice.state}`;
-    } 
-    // Display state and country if state exists but no district
-    else if (practice.state) {
-      return `${practice.state}, ${practice.countries}`;
-    } 
-    // Display only country if neither district nor state
-    else {
-      return practice.countries || '';
+    const district = (practice.district || '').trim();
+    const state = (practice.state || '').trim();
+    const country = (practice.countries || '').trim();
+
+    if (district) {
+      return [district, state, country].filter(Boolean).join(', ');
     }
+
+    if (state) {
+      return [state, country].filter(Boolean).join(', ');
+    }
+
+    return country;
   }
 
   async searchPractices(query: string) {
@@ -131,77 +142,48 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     });
   }
 
-  isPracticeSelected(practice: BestPractice): boolean {
-    return this.selectedPractices.some(p => p.documentId === practice.documentId);
-  }
-
-  isEditEnabled(): boolean {
-    return this.selectedPractices.length === 1;
-  }
-
-  isDeleteEnabled(): boolean {
-    return this.selectedPractices.length > 0;
-  }
-
-  onCheckboxChange(practice: BestPractice): void {
-    // If array is empty, just push the practice
-    if (this.selectedPractices.length === 0) {
-      this.selectedPractices.push(practice);
-      return;
-    }
-
-    const index = this.selectedPractices.findIndex(p => p.documentId === practice.documentId);
-    if (index > -1) {
-      // Remove from array if already selected
-      this.selectedPractices.splice(index, 1);
-    } else {
-      // Add to array if not selected
-      this.selectedPractices.push(practice);
-    }
-  }
-
   openUploadForm() {
     this.currentFormType = 'practice';
     this.showUploadForm = true;
   }
 
-  onEditPractice() {
-    if (this.selectedPractices.length > 0) {
-      // For now, only edit the first selected practice
-      // You can modify this logic to handle multiple selections
-      const practice = this.selectedPractices[0];
-      console.log('Editing practice:', practice);
-      this.currentFormType = 'practice';
-      this.showUploadForm = true;
-    }
+  onEditPractice(practice: BestPractice, event: Event): void {
+    event.stopPropagation();
+    this.editingPractice = practice;
+    this.showEditDialog = true;
   }
 
-  async onDeletePractice() {
-    if (this.selectedPractices.length > 0) {
-      // Collect documentIds from selected practices
-      const documentIds = this.selectedPractices.map(p => p.documentId);
-      console.log('Deleting practices with IDs:', documentIds);
-      
-      // Create payload with documentIds
-      const payload = { documentId: this.selectedPractices[0].documentId };
-      
-      try {
-        // Call service to delete practices
-        const response = await this.sectorService.deleteBestPractices(payload);
-        console.log('Delete response:', response);
-        
-        // Clear selected practices and refresh the list
-        this.selectedPractices = [];
-        this.searchPractices(this.searchQuery);
-      } catch (error) {
-        console.error('Error deleting practices:', error);
+  async onDeletePractice(practice: BestPractice, event: Event): Promise<void> {
+    event.stopPropagation();
+
+    if (!practice?.documentId) {
+      console.warn('Cannot delete practice without documentId');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      header: 'Confirm Delete',
+      message: `Delete "${practice.name}"?`,
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        try {
+          await this.sectorService.deleteBestPractices({ documentId: practice.documentId });
+          await this.searchPractices(this.searchQuery);
+        } catch (error) {
+          console.error('Error deleting practice:', error);
+        }
       }
-    }
+    });
   }
 
-  getSelectedPractice(): BestPractice  {
-    // Return the first selected practice for edit form
-    return  this.selectedPractices[0];
+  onEditFormSubmitted(_: any): void {
+    this.closeEditDialog();
+    this.searchPractices(this.searchQuery);
+  }
+
+  closeEditDialog(): void {
+    this.showEditDialog = false;
+    this.editingPractice = null;
   }
 
   /**
@@ -209,13 +191,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
    * @param practice - The best practice object to display
    * @param event - The click event
    */
-  openPracticeFile(practice: BestPractice, event: Event): void {
-    // Check if the click target is the checkbox or its children
-    const target = event.target as HTMLElement;
-    if (target.closest('.practice-card-checkbox') || target.closest('.p-checkbox')) {
-      return; // Don't navigate if clicking on checkbox
-    }
-    
+  openPracticeFile(practice: BestPractice): void {
     // Navigate to individual practice component with practice data
     this.router.navigate(['/individual-practice'], {
       state: { practice }

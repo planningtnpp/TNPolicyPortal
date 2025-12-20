@@ -56,10 +56,7 @@
       <!-- Policies Tab -->
       <div class="tab-pane" *ngIf="activeTab === 1" [@slideIn]>
         <app-policies-tab
-          [policies]="policies"
-          [policyImages]="policyImages"
-          [selectedPolicies]="selectedPolicies"
-          [searchQuery]="searchQuery"
+          [searchQueryInput]="searchQuery"
           (togglePolicySelectionEvent)="togglePolicySelection($event.policy, $event.event)"
           (openUploadFormEvent)="openUploadForm($event)"
           (onEditPolicyEvent)="onEditPolicy()"

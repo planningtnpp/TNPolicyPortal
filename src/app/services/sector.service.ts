@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, firstValueFrom, Subject } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
 export interface SectorData {
@@ -253,8 +253,20 @@ export class SectorService {
    * @param payload - Object containing array of documentIds {documentIds: []}
    * @returns Promise with response
    */
-  async deleteBestPractices(payload:any): Promise<any> {
-    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteBestPractices`, payload));
+  async deleteBestPractices(payload: { documentId?: string; documentIds?: string[] }): Promise<any> {
+    let params = new HttpParams();
+
+    if (payload?.documentId) {
+      params = params.set('documentId', payload.documentId);
+    }
+
+    if (payload?.documentIds?.length) {
+      for (const id of payload.documentIds) {
+        params = params.append('documentId', id);
+      }
+    }
+
+    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteBestPractices`, null, { params }));
   }
 
   /**

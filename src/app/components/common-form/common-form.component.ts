@@ -189,7 +189,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // States - Extract name and create label/value pairs
     this.states = FILTER_OPTIONS.states.map(state => ({
       label: state.name,
-      value: state.isoCode
+      value: state.name
     }));
 
     // Districts - already in correct format with label/value
@@ -218,13 +218,13 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.countries = response.data
           .map(country => ({
             label: country.country || '',
-            value: country.iso2 || country.iso3 || '' // Use ISO2 code, fallback to ISO3
+            value: country.country || ''
           }))
           .filter(item => item.label && item.value) // Filter out entries with missing data
           .sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically
         
         // Set India as default selected country
-        this.formData.countries = 'IN';
+        this.formData.countries = 'India';
       },
       (error) => {
         console.error('Error fetching countries:', error);
@@ -269,9 +269,13 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Check if state dropdown is enabled (when level of implementation is 'domestic')
     const isStateEnabled = this.formData.levelOfImplementation === 'domestic';
     
-    // Check if district dropdown is enabled (when state is 'TN' and not international)
-    const isDistrictEnabled = this.formData.state === 'TN' && this.formData.levelOfImplementation !== 'international';
+    // Check if district dropdown is enabled (when state is 'Tamil Nadu' and not international)
+    const isDistrictEnabled = this.formData.state === 'Tamil Nadu' && this.formData.levelOfImplementation !== 'international';
     
+    const isEditMode = !!(this.editData?.documentId || this.formData.documentId);
+    const hasExistingImage = !!this.editData?.imageUrl;
+    const hasExistingFile = !!this.editData?.fileUrl;
+
     return (
       !this.formData.name ||
       !this.formData.levelOfImplementation ||
@@ -281,8 +285,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
       !this.formData.sectors ||
       !this.formData.crossCuttingThemes ||
       !this.formData.description ||
-      !this.formData.image ||
-      !this.formData.file
+      (!this.formData.image && !(isEditMode && hasExistingImage)) ||
+      (!this.formData.file && !(isEditMode && hasExistingFile))
     );
   }
 
@@ -290,14 +294,32 @@ export class CommonFormComponent implements OnInit, OnChanges {
     if (this.editData) {
       this.formData.name = this.editData.name || '';
       this.formData.levelOfImplementation = this.editData.levelOfImplementation || '';
-      this.formData.countries = this.editData.countries || 'IN';
-      this.formData.state = this.editData.state || '';
+      this.formData.countries = (this.editData.countries === 'IN' ? 'India' : (this.editData.countries || 'India'));
+      this.formData.state = (this.editData.state === 'TN' ? 'Tamil Nadu' : (this.editData.state || ''));
       this.formData.district = this.editData.district || '';
-      this.formData.sectors = (this.editData.sectors && this.editData.sectors.length > 0) ? this.editData.sectors[0] : '';
-      this.formData.subSectors = (this.editData.subSectors && this.editData.subSectors.length > 0) ? this.editData.subSectors[0] : '';
+
+      const sectorsValue = this.editData.sectors as unknown;
+      if (Array.isArray(sectorsValue)) {
+        this.formData.sectors = sectorsValue.length > 0 ? String(sectorsValue[0]) : '';
+      } else if (typeof sectorsValue === 'string') {
+        this.formData.sectors = sectorsValue;
+      } else {
+        this.formData.sectors = '';
+      }
+
+      const subSectorsValue = this.editData.subSectors as unknown;
+      if (Array.isArray(subSectorsValue)) {
+        this.formData.subSectors = subSectorsValue.length > 0 ? String(subSectorsValue[0]) : '';
+      } else if (typeof subSectorsValue === 'string') {
+        this.formData.subSectors = subSectorsValue;
+      } else {
+        this.formData.subSectors = '';
+      }
+
       this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
+ 
       
       if(this.editData.documentId )
       {
@@ -473,7 +495,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.district = '';
     } else if (this.formData.levelOfImplementation === 'domestic') {
       // Set India as selected when Domestic is selected
-      this.formData.countries = 'IN';
+      this.formData.countries = 'India';
     }
     this.cdr.markForCheck();
   }
@@ -481,6 +503,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
   // ========= FORM SUBMIT ========= //
   validateForm(): boolean {
     this.validationErrors.clear();
+
+    const isEditMode = !!(this.editData?.documentId || this.formData.documentId);
+    const hasExistingImage = !!this.editData?.imageUrl;
+    const hasExistingFile = !!this.editData?.fileUrl;
     
     // Check if countries dropdown is enabled (when level of implementation is 'international')
     const isCountriesEnabled = this.formData.levelOfImplementation === 'international';
@@ -488,8 +514,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Check if state dropdown is enabled (when level of implementation is 'domestic')
     const isStateEnabled = this.formData.levelOfImplementation === 'domestic';
     
-    // Check if district dropdown is enabled (when state is 'TN' and not international)
-    const isDistrictEnabled = this.formData.state === 'TN' && this.formData.levelOfImplementation !== 'international';
+    // Check if district dropdown is enabled (when state is 'Tamil Nadu' and not international)
+    const isDistrictEnabled = this.formData.state === 'Tamil Nadu' && this.formData.levelOfImplementation !== 'international';
     
     // Validate Name
     if (!this.formData.name) {
@@ -532,12 +558,12 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
     
     // Validate Image
-    if (!this.formData.image) {
+    if (!this.formData.image && !(isEditMode && hasExistingImage)) {
       this.validationErrors.set('image', 'Image upload is required');
     }
     
     // Validate File
-    if (!this.formData.file) {
+    if (!this.formData.file && !(isEditMode && hasExistingFile)) {
       this.validationErrors.set('file', 'File upload is required');
     }
     
@@ -590,6 +616,16 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
     if (this.formData.file) {
       formData.append('file', this.formData.file);
+    }
+
+    // If editing and user didn't re-upload, pass existing URLs so backend can retain attachments
+    if (this.formData.documentId) {
+      if (!this.formData.image && this.editData?.imageUrl) {
+        formData.append('imageUrl', this.editData.imageUrl);
+      }
+      if (!this.formData.file && this.editData?.fileUrl) {
+        formData.append('fileUrl', this.editData.fileUrl);
+      }
     }
 
     try {
@@ -686,7 +722,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       image: null,
       file: null,
       levelOfImplementation: 'domestic',
-      countries: 'IN',
+      countries: 'India',
       state: '',
       district: '',
       sectors: '',

@@ -83,7 +83,6 @@ export class LoginComponent {
     this.success = false;
 
     // TODO: Uncomment the actual API call when backend is ready
-    /*
     this.auth.login(this.userId, this.passWord).subscribe({
       next: (httpResponse) => {
         console.log('Login response:', httpResponse);
@@ -108,30 +107,29 @@ export class LoginComponent {
         this.errorMessage = error.error?.message || 'An error occurred during login. Please try again.';
       }
     });
-    */
 
     // Mock data for testing
-    setTimeout(() => {
-      this.isLoading = false;
-      const mockUser = {
-        id: 'user-' + Math.random().toString(36).substr(2, 9),
-        email: this.userId,
-        userId: this.userId,
-        name: 'Test User'
-      };
+    // setTimeout(() => {
+    //   this.isLoading = false;
+    //   const mockUser = {
+    //     id: 'user-' + Math.random().toString(36).substr(2, 9),
+    //     email: this.userId,
+    //     userId: this.userId,
+    //     name: 'Test User'
+    //   };
       
-      localStorage.setItem('currentUser', JSON.stringify(mockUser));
-      localStorage.setItem('authToken', 'mock-token-' + Date.now());
+    //   localStorage.setItem('currentUser', JSON.stringify(mockUser));
+    //   localStorage.setItem('authToken', 'mock-token-' + Date.now());
       
-      this.toast.success('Logged in successfully!', 'Welcome Back');
-      this.success = true;
+    //   this.toast.success('Logged in successfully!', 'Welcome Back');
+    //   this.success = true;
       
-      setTimeout(() => {
-        this.auth.close();
-        this.resetForm();
-        this.router.navigateByUrl('/admin');
-      }, 1000);
-    }, 500);
+    //   setTimeout(() => {
+    //     this.auth.close();
+    //     this.resetForm();
+    //     this.router.navigateByUrl('/admin');
+    //   }, 1000);
+    // }, 500);
   }
 
   submitCreateUser() {

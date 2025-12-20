@@ -32,7 +32,7 @@ export class AdminConsoleComponent implements OnInit {
   filteredDataCatalog: Array<any> = [];
   dataSearchQuery: string = '';
   searchQuery: string = ''; // For policies tab
-  activeTab: number = 1;
+  activeTab: number = 0;
   sidebarCollapsed: boolean = false;
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();

@@ -1,4 +1,5 @@
 <div>
+  <p-confirmDialog></p-confirmDialog>
   <!-- Loader - Show while API is loading -->
   <div class="loader-container" *ngIf="isLoading">
     <div class="loader">
@@ -23,24 +24,21 @@
       <app-action-buttons
         *ngIf="!hideActionButtons"
         type="Best Practice"
-        [isEditDisabled]="!isEditEnabled()"
-        [isDeleteDisabled]="!isDeleteEnabled()"
-        [selectedPractice]="getSelectedPractice()"
+        [isEditDisabled]="true"
+        [isDeleteDisabled]="true"
         (uploadClicked)="openUploadForm()"
-        (editClicked)="onEditPractice()"
-        (deleteClicked)="onDeletePractice()"
       ></app-action-buttons>
     </div>
 
     <div class="practices-grid">
-      <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice, $event)" [class.has-file]="practice.fileUrl">
-        <div class="practice-card-checkbox" >
-          <input 
-            type="checkbox" 
-            [checked]="isPracticeSelected(practice)"
-            (change)="onCheckboxChange(practice)"
-            class="card-checkbox"
-          >
+      <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice)" [class.has-file]="practice.fileUrl">
+        <div class="practice-card-actions">
+          <button class="card-action-btn" type="button" title="Edit" (click)="onEditPractice(practice, $event)">
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button class="card-action-btn" type="button" title="Delete" (click)="onDeletePractice(practice, $event)">
+            <i class="pi pi-trash"></i>
+          </button>
         </div>
         <div class="practice-card-image">
           <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">
@@ -53,16 +51,38 @@
         <div class="practice-card-content">
           <span class="practice-badge" *ngIf="practice.sectors">{{ practice.sectors }}</span>
           <h3>{{ practice.name }}</h3>
-          <div class="practice-meta">
+          <p class="practice-description" *ngIf="practice.description">{{ practice.description }}</p>
+          <div class="practice-footer">
+            <div class="practice-meta">
             <span class="meta-item">
               <i class="pi pi-map-marker"></i>
               {{ getLocationDisplay(practice) }}
             </span>
           </div>
-          <div class="practice-footer">
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- Edit Best Practice Modal -->
+<p-dialog
+  [(visible)]="showEditDialog"
+  [modal]="true"
+  [header]="'Edit Best Practice'"
+  [style]="{ width: '500px' }"
+  [showHeader]="true"
+  [closable]="true"
+  [draggable]="false"
+  [blockScroll]="true"
+  (onHide)="closeEditDialog()"
+  styleClass="upload-dialog"
+>
+  <app-common-form
+    [pageSelected]="'Best Practice'"
+    [editData]="editingPractice || undefined"
+    (formSubmitted)="onEditFormSubmitted($event)"
+    (formClosed)="closeEditDialog()"
+  ></app-common-form>
+</p-dialog>
