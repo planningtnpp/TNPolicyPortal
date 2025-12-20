@@ -3,15 +3,19 @@
   <div class="practice-header-section">
     <!-- Title and Buttons -->
     <div class="title-and-buttons">
-      <button class="back-btn" (click)="goBack()">
-        <i class="pi pi-arrow-left"></i>
-        Back
-      </button>
       <h1>{{ practice.name }}</h1>
-      <button class="btn-download" (click)="openFile()" *ngIf="practice.fileUrl">
-        <i class="pi pi-download"></i>
-        Download
-      </button>
+
+        <div class="left-actions">
+        <button class="back-btn" (click)="goBack()">
+          <i class="pi pi-arrow-left"></i>
+          Back
+        </button>
+
+        <button class="btn-download" (click)="downloadPdf()" *ngIf="practice.fileUrl">
+          <i class="pi pi-download"></i>
+          Download
+        </button>
+      </div>
     </div>
     
     <!-- <div class="practice-tags" *ngIf="practice.sectors || practice.levelOfImplementation">
@@ -26,17 +30,50 @@
 
   <!-- Main Content -->
   <div class="practice-content-section">
-    <!-- Image Section -->
-    <div class="practice-image-container">
-      <img [src]="getPracticeImage(practice)" [alt]="practice.name" class="practice-image">
+    <!-- PDF Section (Left) -->
+    <div class="practice-pdf-container">
+      <ng-container *ngIf="pdfUrl; else noPdf">
+        <iframe
+          class="practice-pdf-frame"
+          [src]="pdfUrl"
+          title="{{ practice.name }} PDF"
+        ></iframe>
+      </ng-container>
+
+      <ng-template #noPdf>
+        <div class="practice-pdf-empty">
+          No document available.
+        </div>
+      </ng-template>
+
+
     </div>
 
-    <!-- Metadata Sidebar -->
+    <!-- Details Card (Right) -->
     <div class="practice-metadata-sidebar">
       <div class="metadata-card">
+        <div class="metadata-image" *ngIf="practice.imageUrl">
+          <img [src]="practice.imageUrl" [alt]="practice.name || 'Practice image'" />
+        </div>
+
+        <div class="metadata-group" *ngIf="getLocationDisplay(practice)">
+          <label>Location</label>
+          <div class="metadata-value">{{ getLocationDisplay(practice) }}</div>
+        </div>
+
         <div class="metadata-group" *ngIf="practice.district">
           <label>District</label>
           <div class="metadata-value">{{ practice.district }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.state">
+          <label>State</label>
+          <div class="metadata-value">{{ practice.state }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.country">
+          <label>Country</label>
+          <div class="metadata-value">{{ practice.country }}</div>
         </div>
 
         <div class="metadata-group" *ngIf="practice.sectors">
@@ -44,16 +81,24 @@
           <div class="metadata-value">{{ practice.sectors }}</div>
         </div>
 
+        <div class="metadata-group" *ngIf="practice.subSectors">
+          <label>Sub Sector</label>
+          <div class="metadata-value">{{ practice.subSectors }}</div>
+        </div>
+
         <div class="metadata-group" *ngIf="practice.levelOfImplementation">
           <label>Level of Implementation</label>
           <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
         </div>
+      </div>
 
-        <div class="metadata-group" *ngIf="practice.description">
+
+    </div>
+  </div>
+        <div class="metadata-card" *ngIf="practice.description">
+        <div class="metadata-group">
           <label>Description</label>
           <div class="metadata-value description-text">{{ practice.description }}</div>
         </div>
       </div>
-    </div>
-  </div>
 </div>

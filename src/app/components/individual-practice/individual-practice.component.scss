@@ -1,4 +1,5 @@
 .individual-practice-container {
+  padding-bottom: 50px;
   background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 50%, #1a2d4d 100%);
   min-height: 100vh;
   color: white;
@@ -55,6 +56,13 @@
     justify-content: space-between;
     gap: 1.5rem;
     flex-wrap: wrap;
+
+    .left-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
 
     h1 {
       margin: 0;
@@ -128,7 +136,7 @@
 
 .practice-content-section {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 3fr 1fr;
   gap: 2rem;
   padding: 0 2rem;
   max-width: 1400px;
@@ -139,27 +147,62 @@
   }
 }
 
-.practice-image-container {
+.practice-pdf-container {
   background: white;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  min-height: 80vh;
+  transform: translateZ(0);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-  .practice-image {
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+  }
+
+  .practice-pdf-frame {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
-    object-fit: cover;
+    border: 0;
+  }
+
+  .practice-pdf-empty {
+    padding: 2rem;
+    color: #333;
   }
 }
 
 .practice-metadata-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
   .metadata-card {
     background: white;
     border-radius: 12px;
     padding: 2rem;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     color: #333;
+    transform: translateZ(0);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  .metadata-image {
+    margin-bottom: 1.5rem;
+
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
   }
 
   .metadata-group {
@@ -195,6 +238,26 @@
   }
 }
 
+/* The Description card is currently a direct child of .individual-practice-container.
+   Keep HTML unchanged, but make it align with the main grid and look intentional. */
+.individual-practice-container > .metadata-card {
+  max-width: 1400px;
+  margin: 1.5rem auto 0;
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: #333;
+}
+
+.individual-practice-container > .metadata-card .metadata-group {
+  margin-bottom: 0;
+}
+
+.individual-practice-container > .metadata-card .metadata-value.description-text {
+  white-space: pre-wrap;
+}
+
 @media (max-width: 768px) {
   .individual-practice-container {
     padding: 1rem;
@@ -223,6 +286,17 @@
     grid-template-columns: 1fr;
     gap: 1.5rem;
     padding: 1rem;
+  }
+
+  .practice-pdf-container {
+    .practice-pdf-frame {
+      height: 60vh;
+    }
+  }
+
+  .individual-practice-container > .metadata-card {
+    margin: 1rem 1rem 0;
+    padding: 1.5rem;
   }
 
   .practice-metadata-sidebar {
