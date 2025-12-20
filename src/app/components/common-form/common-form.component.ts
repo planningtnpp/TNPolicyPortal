@@ -29,9 +29,23 @@ interface FormData {
   description: string;
   isPrivate: boolean;
   scope?: string;
+  policyLabel?: string;
   year?: number;
   ministry?: string;
   department?: string;
+}
+
+interface PolicyFormData {
+  documentId?: string;
+  name: string;
+  image: File | null;
+  file: File | null;
+  policyBrief: File | null;
+  policyLabel: string;
+  department: string;
+  sectors: string;
+  year: number;
+  description: string;
 }
 
 @Component({
@@ -61,19 +75,31 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   formData: FormData = {
     name: '',
-  image: null,
-  file: null,
-  levelOfImplementation: 'domestic',
-  countries: '',
-  state: '',
-  district: '',
-  sectors: '',
-  subSectors: '',
-  crossCuttingThemes: '',
-  description: '',
-  isPrivate: false,
-  scope: 'national',
-  year: new Date().getFullYear()
+    image: null,
+    file: null,
+    levelOfImplementation: 'domestic',
+    countries: '',
+    state: '',
+    district: '',
+    sectors: '',
+    subSectors: '',
+    crossCuttingThemes: '',
+    description: '',
+    isPrivate: false,
+    scope: 'national',
+    year: new Date().getFullYear()
+  };
+
+  policyFormData: PolicyFormData = {
+    name: '',
+    image: null,
+    file: null,
+    policyBrief: null,
+    policyLabel: '',
+    department: '',
+    sectors: '',
+    year: new Date().getFullYear(),
+    description: ''
   };
 
   // Dropdown options - Using centralized FILTER_OPTIONS
@@ -128,6 +154,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   imagePreview: string | null = null;
   uploadedFileName: string | null = null;
+  uploadedPolicyBriefFileName: string | null = null;
   isCrossCuttingSector: boolean = false;
   imageInputRef: any; // Reference to image input element
   
@@ -208,17 +235,17 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   /**
-   * Generate year options from 1980 to current year
+   * Generate year options from 1980 to current year with year range format (e.g., 2024 - 2025)
    */
   generateYearOptions(): void {
     const currentYear = new Date().getFullYear();
     const startYear = 1980;
     this.yearOptions = [];
     
-    // Generate years in descending order (current year first)
+    // Generate years in descending order (current year first) with range format
     for (let year = currentYear; year >= startYear; year--) {
       this.yearOptions.push({
-        label: year.toString(),
+        label: `${year} - ${year + 1}`,
         value: year
       });
     }
@@ -380,6 +407,48 @@ export class CommonFormComponent implements OnInit, OnChanges {
   removeFile(): void {
     this.formData.file = null;
     this.uploadedFileName = null;
+    this.cdr.markForCheck();
+  }
+
+  onPolicyBriefSelect(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      // Policy Brief should be PDF only
+      const allowedTypes = ['application/pdf'];
+      const allowedExtensions = ['.pdf'];
+      
+      // Check file type
+      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+      if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Invalid File Type',
+          detail: 'Policy Brief must be a PDF file.'
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
+      // Check file size: 50 MB = 52428800 bytes
+      const maxFileSize = 50 * 1024 * 1024; // 50 MB
+      if (file.size > maxFileSize) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: `File size exceeds 50 MB limit. Current size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+        });
+        event.target.value = ''; // Clear the input
+        return;
+      }
+      
+      this.policyFormData.policyBrief = file;
+      this.uploadedPolicyBriefFileName = file.name;
+    }
+  }
+
+  removePolicyBrief(): void {
+    this.policyFormData.policyBrief = null;
+    this.uploadedPolicyBriefFileName = null;
     this.cdr.markForCheck();
   }
 
@@ -545,6 +614,56 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
   }
 
+  async submitPolicyForm(): Promise<void> {
+    // Build FormData to handle file uploads
+    const formData = new FormData();
+    
+    // Add documentId if editing
+    if (this.policyFormData.documentId) {
+      formData.append('documentId', this.policyFormData.documentId);
+    }
+    
+    // Add string/non-file fields
+    formData.append('name', this.policyFormData.name);
+    formData.append('policyLabel', this.policyFormData.policyLabel || '');
+    formData.append('department', this.policyFormData.department);
+    formData.append('sectors', this.policyFormData.sectors);
+    formData.append('year', String(this.policyFormData.year));
+    formData.append('description', this.policyFormData.description);
+    
+    // Add file fields (only if they exist)
+    if (this.policyFormData.image) {
+      formData.append('image', this.policyFormData.image);
+    }
+    if (this.policyFormData.file) {
+      formData.append('file', this.policyFormData.file);
+    }
+    if (this.policyFormData.policyBrief) {
+      formData.append('policyBrief', this.policyFormData.policyBrief);
+    }
+
+    try {
+      // Direct API call - addPolicy now returns a Promise
+      const response = await this.sectorService.addPolicy(formData, this.editData);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Policy added successfully!'
+      });
+      // Trigger refresh of best practices data in all components
+      this.sectorService.refreshBestPractices();
+      this.formSubmitted.emit(this.formData);
+      setTimeout(() => this.closeDialog(), 1500);
+    } catch (error) {
+      console.error('Error adding policy:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to add policy. Please try again.'
+      });
+    }
+  }
+
   private warn(msg: string) {
     this.messageService.add({ severity: 'warn', summary: 'Warning', detail: msg });
   }
@@ -576,9 +695,21 @@ export class CommonFormComponent implements OnInit, OnChanges {
       description: '',
       isPrivate: false
     };
+    this.policyFormData = {
+      name: '',
+      image: null,
+      file: null,
+      policyBrief: null,
+      policyLabel: '',
+      department: '',
+      sectors: '',
+      year: new Date().getFullYear(),
+      description: ''
+    };
     this.subSectors = [];
     this.imagePreview = null;
     this.uploadedFileName = null;
+    this.uploadedPolicyBriefFileName = null;
     this.isCrossCuttingSector = false;
     this.cdr.markForCheck();
   }

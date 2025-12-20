@@ -7,12 +7,13 @@
         class="search-input" 
         placeholder="Search policies..." 
         [(ngModel)]="searchQuery"
+        (keyup)="searchPolicies(searchQuery)"
       >
     </div>
     <app-action-buttons
       type="policy"
-      [isEditDisabled]="!isEditEnabledPolicies()"
-      [isDeleteDisabled]="!isDeleteEnabledPolicies()"
+      [isEditDisabled]="!isEditEnabled()"
+      [isDeleteDisabled]="!isDeleteEnabled()"
       (uploadClicked)="openUploadForm()"
       (editClicked)="onEditPolicy()"
       (deleteClicked)="onDeletePolicy()"
@@ -22,32 +23,37 @@
   <div class="tab-content">
     <p class="tab-description">Linked policies and regulatory frameworks</p>
     
-    <div class="policies-grid">
-      <div *ngFor="let policy of policies" class="policy-card" [class.selected]="isPolicySelected(policy.policy)">
+    <div class="policies-grid" *ngIf="!isLoading">
+      <div *ngFor="let policy of filteredPolicies" class="policy-card" [class.selected]="isPolicySelected(policy)">
         <div class="policy-card-checkbox">
           <p-checkbox 
             [binary]="true"
-            [ngModel]="isPolicySelected(policy.policy)"
-            (ngModelChange)="togglePolicySelection(policy.policy, $event)"
+            [ngModel]="isPolicySelected(policy)"
+            (ngModelChange)="onCheckboxChange(policy)"
             class="card-checkbox"
           ></p-checkbox>
         </div>
         <div class="policy-card-image">
-          <img [src]="getPolicyImage(policy.policy)" [alt]="policy.policy" onerror="this.src='https://via.placeholder.com/400x300?text=Policy'">
+          <img [src]="getPolicyImage(policy)" [alt]="policy.name" (error)="onImageError($event)">
           <div class="policy-overlay">
-            <span class="policy-badge">{{ getPolicyType(policy.policy) }}</span>
+            <span class="policy-badge">{{ getPolicyType(policy.name) }}</span>
           </div>
         </div>
         <div class="policy-card-content">
-          <h3>{{ policy.policy }}</h3>
+          <h3>{{ policy.name }}</h3>
           <div class="policy-meta">
-            <span class="meta-label">{{ policy.count }} practices</span>
+            <span class="meta-label">{{ policy.department }}</span>
+            <span class="meta-label">{{ policy.year }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <div *ngIf="policies.length === 0" class="no-data">
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading policies...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredPolicies.length === 0" class="no-data">
       <p>📭 No policies available</p>
     </div>
   </div>

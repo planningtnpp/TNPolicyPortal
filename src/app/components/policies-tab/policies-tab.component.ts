@@ -1,8 +1,21 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
+import { SectorService } from '../../services/sector.service';
+
+interface Policy {
+  documentId: string;
+  name: string;
+  policyLabel: string;
+  department: string;
+  sectors: string;
+  year: number;
+  description?: string;
+  imageUrl?: string;
+  fileUrl?: string;
+}
 
 @Component({
   selector: 'app-policies-tab',
@@ -11,46 +24,112 @@ import { ActionButtonsComponent } from '../action-buttons/action-buttons.compone
   templateUrl: './policies-tab.component.html',
   styleUrls: ['./policies-tab.component.scss']
 })
-export class PoliciesTabComponent {
-  @Input() policies: Array<{ policy: string; count: number }> = [];
-  @Input() policyImages: { [key: string]: string } = {};
-  @Input() selectedPolicies: Set<string> = new Set();
-  @Input() searchQuery: string = '';
+export class PoliciesTabComponent implements OnInit, OnDestroy {
+  // Data properties
+  policies: Policy[] = [];
+  filteredPolicies: Policy[] = [];
+  selectedPolicies: Policy[] = [];
+  searchQuery: string = '';
+  showUploadForm: boolean = false;
+  currentFormType: 'practice' | 'policy' | 'data' = 'policy';
+  isLoading: boolean = false;
+  dataLoaded: boolean = false;
+  policyImages: { [key: string]: string } = {};
 
+  @Input() hideActionButtons: boolean = false;
   @Output() togglePolicySelectionEvent = new EventEmitter<{ policy: string; event: Event }>();
   @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
   @Output() onEditPolicyEvent = new EventEmitter<void>();
   @Output() onDeletePolicyEvent = new EventEmitter<void>();
 
-  isEditEnabledPolicies(): boolean {
-    return this.selectedPolicies.size === 1;
+  constructor(private sectorService: SectorService) {
+    // Initialize loading flags
+    this.isLoading = true;
+    this.dataLoaded = false;
+    this.searchPolicies('');
   }
 
-  isDeleteEnabledPolicies(): boolean {
-    return this.selectedPolicies.size > 0;
+  ngOnInit(): void {
+    // Initialization handled in constructor
   }
 
-  isPolicySelected(policy: string): boolean {
-    return this.selectedPolicies.has(policy);
+  ngOnDestroy(): void {
+    // Cleanup if needed
   }
 
-  togglePolicySelection(policy: string, event: Event) {
-    this.togglePolicySelectionEvent.emit({ policy, event });
+  async searchPolicies(query: string) {
+    this.searchQuery = query;
+    this.isLoading = true;
+    this.dataLoaded = false;
+    
+    // Call API to search policies
+    await this.sectorService.searchPolicies(query, 1, 100).then((results: any) => {
+      // Handle response structure
+      if (results && results.data && Array.isArray(results.data.policiesData)) {
+        this.filteredPolicies = results.data.policyData;
+      } else if (Array.isArray(results)) {
+        this.filteredPolicies = results;
+      } else {
+        this.filteredPolicies = [];
+      }
+      this.isLoading = false;
+      this.dataLoaded = true;
+    }).catch((err) => {
+      console.error('Search error:', err);
+      // Fallback to local filtering if API fails
+      const lowerQuery = query.toLowerCase();
+      this.filteredPolicies = this.policies.filter(policy =>
+        policy.name.toLowerCase().includes(lowerQuery) ||
+        policy.policyLabel?.toLowerCase().includes(lowerQuery) ||
+        policy.department.toLowerCase().includes(lowerQuery)
+      );
+      this.isLoading = false;
+      this.dataLoaded = true;
+    });
   }
 
-  getPolicyImage(policyName: string): string {
-    if (this.policyImages[policyName]) {
-      return this.policyImages[policyName];
+  isPolicySelected(policy: Policy): boolean {
+    return this.selectedPolicies.some(p => p.documentId === policy.documentId);
+  }
+
+  isEditEnabled(): boolean {
+    return this.selectedPolicies.length === 1;
+  }
+
+  isDeleteEnabled(): boolean {
+    return this.selectedPolicies.length > 0;
+  }
+
+  onCheckboxChange(policy: Policy): void {
+    if (this.selectedPolicies.length === 0) {
+      this.selectedPolicies.push(policy);
+      return;
     }
 
-    const lowerName = policyName.toLowerCase();
-    for (const [key, url] of Object.entries(this.policyImages)) {
-      if (lowerName.includes(key.toLowerCase())) {
-        return url;
-      }
+    const index = this.selectedPolicies.findIndex(p => p.documentId === policy.documentId);
+    if (index > -1) {
+      this.selectedPolicies.splice(index, 1);
+    } else {
+      this.selectedPolicies.push(policy);
+    }
+  }
+
+  getSelectedPoliciesCount(): number {
+    return this.selectedPolicies.length;
+  }
+
+  getPolicyImage(policy: Policy | string): string {
+    if (typeof policy === 'object' && policy.imageUrl) {
+      return policy.imageUrl;
     }
     
+    const policyName = typeof policy === 'string' ? policy : policy.name;
     return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(policyName.substring(0, 20));
+  }
+
+  onImageError(event: any) {
+    event.target.src = 'https://via.placeholder.com/500x350?text=Image+Unavailable';
+    event.target.classList.add('image-failed');
   }
 
   getPolicyType(policyName: string): string {
@@ -61,6 +140,10 @@ export class PoliciesTabComponent {
       }
     }
     return 'Policy';
+  }
+
+  togglePolicySelection(policy: string, event: Event) {
+    this.togglePolicySelectionEvent.emit({ policy, event });
   }
 
   openUploadForm() {

@@ -163,7 +163,7 @@ export class SectorService {
    * @param count - Number of records per page (required)
    * @returns Promise with array of best practice results
    */
-  async searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Promise<any[]> {
+  async searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Promise<any> {
     const request: SearchBestPracticesRequest = {
       page,
       count
@@ -180,6 +180,26 @@ export class SectorService {
   }
 
   /**
+   * Search policies with pagination
+   * @param name - Policy name (optional)
+   * @param page - Page number (required, starts from 1)
+   * @param count - Number of records per page (required)
+   * @returns Promise with array of policy results
+   */
+  async searchPolicies(name?: string, page: number = 1, count: number = 10): Promise<any> {
+    const request: any = {
+      page,
+      count
+    };
+    
+    if (name) {
+      request.name = name;
+    }
+    
+    return await firstValueFrom(this.http.post<any[]>(`${this.searchApiUrl}/searchPolicy`, request));
+  }
+
+  /**
    * Add a new best practice or update existing one
    * @param record - Best practice record to add or update
    * @param editData - Existing best practice data for updates (if undefined, performs insert)
@@ -188,6 +208,15 @@ export class SectorService {
   async addBestPractice(record: any, editData?: BestPractice): Promise<any> {
     if (editData) {
       return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updateBestPractices`, record));
+    } else {
+      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
+    }
+  }
+
+
+    async addPolicy(record: any, editData?: BestPractice): Promise<any> {
+    if (editData) {
+      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updatePolicy`, record));
     } else {
       return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
     }
@@ -224,7 +253,7 @@ export class SectorService {
    * @param payload - Object containing array of documentIds {documentIds: []}
    * @returns Promise with response
    */
-  async deleteBestPractices(payload: { documentIds: string[] }): Promise<any> {
+  async deleteBestPractices(payload:any): Promise<any> {
     return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteBestPractices`, payload));
   }
 

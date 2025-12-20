@@ -36,10 +36,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     // Initialize loading flags
     this.isLoading = true;
     this.dataLoaded = false;
-    // Use setTimeout to defer the API call until after Angular initialization completes
-    setTimeout(() => {
-      this.searchPractices('');
-    }, 0);
+    this.searchPractices('');
   }
 
   ngOnInit(): void {
@@ -101,13 +98,13 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  searchPractices(query: string) {
+  async searchPractices(query: string) {
     this.searchQuery = query;
     this.isLoading = true;
     this.dataLoaded = false;
     
     // Call API to search best practices
-    this.sectorService.searchBestPractices(query, undefined, 1, 100).then((results: any) => {
+    await this.sectorService.searchBestPractices(query, undefined, 1, 100).then((results: any) => {
       // Handle response structure: { status, message, data: { bestPracticesData: [] } }
       if (results && results.data && Array.isArray(results.data.bestPracticesData)) {
         this.filteredPractices = results.data.bestPracticesData;
@@ -186,7 +183,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
       console.log('Deleting practices with IDs:', documentIds);
       
       // Create payload with documentIds
-      const payload = { documentIds };
+      const payload = { documentId: this.selectedPractices[0].documentId };
       
       try {
         // Call service to delete practices

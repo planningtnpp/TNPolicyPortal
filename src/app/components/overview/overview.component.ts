@@ -28,45 +28,36 @@ export class OverviewComponent implements OnInit {
       alt: 'Agriculture',
       title: 'Agriculture'
     },
-   {
+    {
       url: '/assets/img/education.png',
       alt: 'Education',
       title: 'Education'
     },
     {
-         url: '/assets/img/health.png',
+      url: '/assets/img/health.png',
       alt: 'Health',
       title: 'Health'
     },
-        {
-         url: '/assets/img/power.png',
+    {
+      url: '/assets/img/power.png',
       alt: 'Power',
       title: 'Power'
     }
-   ];
+  ];
 
-  constructor(private statsService: StatsService, private sectorService: SectorService, private router: Router) {}
+  constructor(private statsService: StatsService, private sectorService: SectorService, private router: Router) {
+    this.loadStats();
+  }
 
   ngOnInit(): void {
-    this.loadStats();
     this.loadGalleryImages();
   }
 
-  loadStats(): void {
-    this.statsService.getStats().subscribe({
+  async loadStats(): Promise<void> {
+    // Use cached stats from service (initialized in app constructor)
+    await (await this.statsService.getStats()).subscribe({
       next: (data: Stat[]) => {
         this.stats = data;
-        // Fetch best practices data to get total records count
-        this.sectorService.searchBestPractices('', undefined, 1, 100).then((results: any) => {
-          if (results && results.data) {
-            const bestPracticesStat = this.stats.find(stat => stat.label === 'Best Practices');
-            if (bestPracticesStat) {
-              bestPracticesStat.number = results.data.totalRecords;;
-            }
-          }
-        }).catch((error) => {
-          console.error('Error fetching best practices:', error);
-        });
       },
       error: (error) => {
         console.error('Error loading stats:', error);
