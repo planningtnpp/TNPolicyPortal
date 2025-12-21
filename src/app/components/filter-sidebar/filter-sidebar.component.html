@@ -1,11 +1,8 @@
 <!-- Filter Sidebar -->
 <aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected !== 'policy'">
-  <div class="filter-container"><div class="sidebar-header">
+  <div class="filter-container">
+  <div class="sidebar-header">
     <h3>Filters</h3>
-    <div class="header-buttons">
-      <button class="apply-btn" (click)="applyFilters()">Apply</button>
-      <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
-    </div>
   </div>
 
   <!-- Level of Implementation Filter -->
@@ -21,7 +18,7 @@
       <div class="filter-options">
         <label *ngFor="let option of filteredImplementationOptions" class="filter-option">
           <input type="radio" name="implementation" [value]="option.value" [checked]="option.selected" (change)="toggleOptionSingleSelect('implementation', option)">
-          <span>{{ option.label }}</span>
+           <span appEllipsisTooltip>{{ option.label }}</span>
         </label>
       </div>
     </div>
@@ -40,7 +37,7 @@
       <div class="filter-options">
         <label *ngFor="let option of filteredCountriesOptions" class="filter-option">
           <input type="checkbox" name="countries" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('countries', option)">
-          <span>{{ option.label }}</span>
+           <span appEllipsisTooltip>{{ option.label }}</span>
         </label>
       </div>
     </div>
@@ -48,7 +45,7 @@
       <div class="filter-options">
         <label class="filter-option">
           <input type="checkbox" name="countries" value="india" [checked]="true" disabled>
-          <span>India</span>
+           <span appEllipsisTooltip>India</span>
         </label>
       </div>
     </div>
@@ -67,7 +64,7 @@
       <div class="filter-options">
         <label *ngFor="let option of filteredStateOptions" class="filter-option">
           <input type="checkbox" name="states" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('states', option)">
-          <span>{{ option.label }}</span>
+           <span appEllipsisTooltip>{{ option.label }}</span>
         </label>
       </div>
     </div>
@@ -89,7 +86,7 @@
       <div class="filter-options">
         <label *ngFor="let option of filteredDistrictOptions" class="filter-option">
           <input type="checkbox" name="districts" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('districts', option)">
-          <span>{{ option.label }}</span>
+           <span appEllipsisTooltip>{{ option.label }}</span>
         </label>
       </div>
     </div>
@@ -101,32 +98,18 @@
   <!-- Sectors / Sub Sectors Filter -->
   <div class="filter-section">
     <h4 class="filter-title" (click)="toggleFilter('sectors')">
-      <span>Sectors / Sub Sectors</span>
+      <span>Sectors</span>
       <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
     </h4>
     <div class="filter-content" *ngIf="expandedFilters['sectors']">
       <div class="filter-search">
         <input #sectorsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sectors', sectorsSearch)" (focus)="registerSearchInput('sectors', sectorsInput)">
       </div>
-      <div class="filter-options nested-options">
-        <!-- Nested Sectors with Subsectors -->
-        <div *ngFor="let sector of nestedSectors" class="sector-group">
-          <div class="sector-header">
-            <input type="checkbox" [checked]="sector.selected" (change)="toggleSectorSelection(sector)" class="sector-checkbox">
-            <button class="sector-toggle" (click)="toggleSectorExpanded(sector.value)" *ngIf="sector.subsectors && sector.subsectors.length > 0" type="button">
-              <i class="pi pi-fw" [ngClass]="expandedSectors[sector.value] ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
-            </button>
-            <label class="sector-label">{{ sector.label }}</label>
-          </div>
-          
-          <!-- Subsectors -->
-          <div class="subsectors" *ngIf="expandedSectors[sector.value] && sector.subsectors && sector.subsectors.length > 0">
-            <label *ngFor="let subsector of sector.subsectors" class="filter-option subsector-option">
-              <input type="checkbox" [checked]="subsector.selected" (change)="toggleSubSectorSelection(sector, subsector)">
-              <span>{{ subsector.label }}</span>
-            </label>
-          </div>
-        </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredSectorOptions" class="filter-option">
+          <input type="checkbox" name="sectors" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('sectors', option)">
+           <span appEllipsisTooltip>{{ option.label }}</span>
+        </label>
       </div>
     </div>
   </div>
@@ -144,7 +127,7 @@
       <div class="filter-options">
         <label *ngFor="let option of filteredThemeOptions" class="filter-option">
           <input type="checkbox" name="themes" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('themes', option)">
-          <span>{{ option.label }}</span>
+           <span appEllipsisTooltip>{{ option.label }}</span>
         </label>
       </div>
     </div>
@@ -168,6 +151,12 @@
       </div>
     </div>
   </div> -->
+  <div class="filter-footer">
+    <div class="footer-buttons">
+      <button class="apply-btn" (click)="applyFilters()">Apply</button>
+      <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+    </div>
+  </div>
 </div>
 </aside>
 
@@ -176,10 +165,6 @@
   <div class="filter-container">
     <div class="sidebar-header">
       <h3>Filters</h3>
-      <div class="header-buttons">
-        <button class="apply-btn" (click)="applyFilters()">Apply</button>
-        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
-      </div>
     </div>
 
     <!-- Year Filter -->
@@ -195,7 +180,7 @@
         <div class="filter-options">
           <label *ngFor="let option of filteredYearOptions" class="filter-option">
             <input type="checkbox" name="year" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('year', option)">
-            <span>{{ option.label }}</span>
+              <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
       </div>
@@ -214,7 +199,7 @@
         <div class="filter-options">
           <label *ngFor="let option of filteredMinistryOptions" class="filter-option">
             <input type="checkbox" name="ministry" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('ministry', option)">
-            <span>{{ option.label }}</span>
+              <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
       </div>
@@ -233,7 +218,7 @@
         <div class="filter-options">
           <label *ngFor="let option of filteredDepartmentOptions" class="filter-option">
             <input type="checkbox" name="department" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('department', option)">
-            <span>{{ option.label }}</span>
+              <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
       </div>
@@ -256,6 +241,12 @@
             <span>State</span>
           </label>
         </div>
+      </div>
+    </div>
+    <div class="filter-footer">
+      <div class="footer-buttons">
+        <button class="apply-btn" (click)="applyFilters()">Apply</button>
+        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
       </div>
     </div>
   </div>

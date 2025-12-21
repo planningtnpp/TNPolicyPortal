@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { AdminService } from '../../services/admin.service';
+import { SectorService } from '../../services/sector.service';
 import { BestPractice } from '../../services/sector.service';
 import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
 import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
@@ -12,19 +14,18 @@ import { PoliciesTabComponent } from '../policies-tab/policies-tab.component';
 import { DataTabComponent } from '../data-tab/data-tab.component';
 import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
 import { PoliciesFormComponent } from '../policies-form/policies-form.component';
+import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 // import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-admin-console',
   standalone: true,
-  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, AdminAnalyticsComponent, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent],
+  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, AdminAnalyticsComponent, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent, ActionButtonsComponent],
   templateUrl: './admin-console.component.html',
   styleUrls: ['./admin-console.component.scss']
 })
 export class AdminConsoleComponent implements OnInit {
   records: BestPractice[] = [];
-  
-  @ViewChild(BestPracticesTabComponent) bestPracticesTab!: BestPracticesTabComponent;
 
   policies: Array<{ policy: string; count: number }> = [];
   dataStats: any = {};
@@ -32,12 +33,15 @@ export class AdminConsoleComponent implements OnInit {
   filteredDataCatalog: Array<any> = [];
   dataSearchQuery: string = '';
   searchQuery: string = ''; // For policies tab
+  bestPracticesSearchQuery: string = '';
   activeTab: number = 0;
   sidebarCollapsed: boolean = false;
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();
   showUploadForm: boolean = false;
   currentFormType: 'practice' | 'policy' | 'data' = 'practice';
+
+  private subscriptions = new Subscription();
 
   // Analytics Sidebar
   adminAnalyticsSectors = [
@@ -85,11 +89,22 @@ export class AdminConsoleComponent implements OnInit {
     { label: 'Tourism', value: 'tourism', selected: false }
   ];
 
-  constructor(private adminService: AdminService) {}
+  constructor(private adminService: AdminService, private sectorService: SectorService) {}
 
   ngOnInit(): void {
     // Initialize with empty data - practices will be loaded via search in best-practices-tab
     this.processData([]);
+
+    // Keep search textbox synced when other components clear the search.
+    this.subscriptions.add(
+      this.sectorService.bestPracticesSearch$.subscribe((q: string) => {
+        this.bestPracticesSearchQuery = q ?? '';
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   processData(rs: any) {
@@ -309,10 +324,14 @@ export class AdminConsoleComponent implements OnInit {
 
   onApplyFilters(filterPayload: any): void {
     console.log('Applied filters:', filterPayload);
-    
-    // Pass filters to best-practices-tab to apply in search
-    if (this.bestPracticesTab) {
-      // this.bestPracticesTab.applyFiltersToSearch(filterPayload);
-    }
+    this.sectorService.applyBestPracticesFilters(filterPayload);
+  }
+
+  onBestPracticesSearchEnter(): void {
+    this.sectorService.publishBestPracticesSearch(this.bestPracticesSearchQuery);
+  }
+
+  onBestPracticesUploadClicked(): void {
+    this.sectorService.triggerBestPracticesUpload();
   }
 }

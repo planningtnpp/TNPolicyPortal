@@ -206,7 +206,7 @@ export class BestPracticesComponent implements OnInit {
 
   loadBestPractices() {
     // Fetch best practices data to get total records count
-    this.sectorService.searchBestPractices('', undefined, 1, 100).then((results: any) => {
+    this.sectorService.searchBestPractices('', 1, 100).then((results: any) => {
       if (results && results.data) {
         const bestPracticesStat = this.stats.find(stat => stat.label === 'Best Practices');
         if (bestPracticesStat) {

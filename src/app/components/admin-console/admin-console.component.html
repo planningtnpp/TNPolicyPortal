@@ -50,7 +50,28 @@
     <div class="tab-content-wrapper">
       <!-- Best Practices Tab -->
       <div class="tab-pane" *ngIf="activeTab === 0" [@slideIn]>
-        <app-best-practices-tab></app-best-practices-tab>
+        <div class="admin-best-practices-header">
+          <div class="practices-header">
+            <div class="search-container">
+              <i class="pi pi-search"></i>
+              <input
+                type="text"
+                class="search-input"
+                placeholder="Search practices"
+                [(ngModel)]="bestPracticesSearchQuery"
+                (keydown.enter)="$event.preventDefault(); onBestPracticesSearchEnter()"
+              >
+            </div>
+            <app-action-buttons
+              type="Best Practice"
+              [isEditDisabled]="true"
+              [isDeleteDisabled]="true"
+              (uploadClicked)="onBestPracticesUploadClicked()"
+            ></app-action-buttons>
+          </div>
+        </div>
+
+        <app-best-practices-tab [hideActionButtons]="true"></app-best-practices-tab>
       </div>
 
       <!-- Policies Tab -->

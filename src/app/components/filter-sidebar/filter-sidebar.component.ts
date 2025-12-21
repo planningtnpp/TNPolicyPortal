@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { FILTER_OPTIONS } from './filter-options.constants';
 import { State, City } from 'country-state-city';
 import { NAVBAR_ITEMS } from '../navbar/navbar.model';
+import { EllipsisTooltipDirective } from '../../directives/ellipsis-tooltip.directive';
+import { SectorService } from '../../services/sector.service';
 
 @Component({
   selector: 'app-filter-sidebar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, EllipsisTooltipDirective],
   templateUrl: './filter-sidebar.component.html',
   styleUrls: ['./filter-sidebar.component.scss']
 })
@@ -89,7 +91,7 @@ export class FilterSidebarComponent implements OnInit {
   enableDistrictFilter = FILTER_OPTIONS.enableDistrictFilter;
   tamilNaduDistrictsOnly = FILTER_OPTIONS.tamilNaduDistrictsOnly;
   
-  // Nested sector structure
+  // Nested sector structure (kept for subsectors in future)
   nestedSectors: any[] = [];
   expandedSectors: { [key: string]: boolean } = {};
 
@@ -124,12 +126,35 @@ export class FilterSidebarComponent implements OnInit {
   // Template references for focus management
   searchInputRefs: { [key: string]: any } = {};
 
+  constructor(private sectorService: SectorService) {}
+
   ngOnInit() {
     this.fetchCountries();
     this.fetchStates();
     this.initializeSectors();
     this.generateYearOptions();
     this.initializeFilteredOptions();
+  }
+
+  private updateIndiaSelectedState(): void {
+    // In domestic mode, India is implicitly selected and states should be enabled.
+    if (this.selectedImplementationLevel === 'domestic') {
+      this.isIndiaSelected = true;
+      return;
+    }
+
+    const selectedCountries = (this.countriesOptions || []).filter((opt: any) => opt.selected);
+    const indiaSelected = selectedCountries.some((opt: any) => opt?.label === 'India' || opt?.value === 'india');
+    const enableStates = indiaSelected && selectedCountries.length === 1;
+
+    this.isIndiaSelected = enableStates;
+
+    // If states are disabled, clear dependent selections.
+    if (!enableStates) {
+      this.stateOptions?.forEach((opt: any) => (opt.selected = false));
+      this.districtOptions?.forEach((opt: any) => (opt.selected = false));
+      this.selectedStateCode = null;
+    }
   }
 
   initializeSectors() {
@@ -142,6 +167,13 @@ export class FilterSidebarComponent implements OnInit {
       subsectors: (FILTER_OPTIONS.subSectors as any)[sector.value] ? 
         [...(FILTER_OPTIONS.subSectors as any)[sector.value]] : 
         []
+    }));
+
+    // Flat sector list for checkbox UI (same UX as themes)
+    this.sectorOptions = FILTER_OPTIONS.sectors.map((sector: any) => ({
+      label: sector.label,
+      value: sector.value,
+      selected: false
     }));
   }
 
@@ -216,6 +248,16 @@ export class FilterSidebarComponent implements OnInit {
               value: country.country.toLowerCase().replace(/\s+/g, '_'),
               selected: false
             }));
+
+            // If domestic implementation is selected, force-select India.
+            if (this.selectedImplementationLevel === 'domestic') {
+              const indiaOption = this.countriesOptions.find(opt => opt.label === 'India' || opt.value === 'india');
+              if (indiaOption) {
+                indiaOption.selected = true;
+              }
+              this.updateIndiaSelectedState();
+            }
+
             this.filteredCountriesOptions = [...this.countriesOptions];
           }
         })
@@ -301,18 +343,27 @@ export class FilterSidebarComponent implements OnInit {
       if (selectedOption.value === 'domestic') {
         // Auto-select India for domestic implementation
         this.countriesOptions.forEach(opt => opt.selected = false);
-        const indiaOption = this.countriesOptions.find(opt => opt.label === 'India');
+        const indiaOption = this.countriesOptions.find(opt => opt.label === 'India' || opt.value === 'india');
         if (indiaOption) {
           indiaOption.selected = true;
         }
+        this.updateIndiaSelectedState();
+
+        // Ensure states are available (they may have been cleared in international mode)
+        if (!this.stateOptions || this.stateOptions.length === 0) {
+          this.fetchStates();
+        }
       } else {
-        // For international: clear countries, states, and districts
+        // For international: clear selections and disable dependent filters
         this.countriesOptions.forEach(opt => opt.selected = false);
         this.stateOptions.forEach(opt => opt.selected = false);
         this.districtOptions.forEach(opt => opt.selected = false);
         this.selectedStateCode = null;
-        this.stateOptions = [];
-        this.districtOptions = [];
+        this.isIndiaSelected = false;
+
+        // Keep option arrays intact so switching back to domestic works without a refresh
+        this.filteredStateOptions = [...this.stateOptions];
+        this.filteredDistrictOptions = [...this.districtOptions];
       }
     }
 
@@ -341,15 +392,8 @@ export class FilterSidebarComponent implements OnInit {
 
   // Handle country selection to enable/disable states
   handleCountryMultiSelect(selectedOption: any) {
-    // Check if India is selected
-    this.isIndiaSelected = this.countriesOptions.some((opt: any) => opt.label === 'India' && opt.selected);
-    
-    // If India is not selected, clear states and districts
-    if (!this.isIndiaSelected) {
-      this.stateOptions.forEach((opt: any) => opt.selected = false);
-      this.districtOptions.forEach((opt: any) => opt.selected = false);
-      this.selectedStateCode = null;
-    }
+    // Enable states offer ONLY if India is the sole selected country.
+    this.updateIndiaSelectedState();
   }
 
   // Handle state selection in multiselect mode
@@ -466,6 +510,8 @@ export class FilterSidebarComponent implements OnInit {
 
   clearAllFilters() {
     this.implementationOptions?.forEach((opt: any) => opt.selected = false);
+    this.selectedImplementationLevel = null;
+    this.countriesOptions?.forEach((opt: any) => opt.selected = false);
     this.stateOptions?.forEach((opt: any) => opt.selected = false);
     this.districtOptions = [...FILTER_OPTIONS.districts];
     this.districtOptions?.forEach((opt: any) => opt.selected = false);
@@ -495,31 +541,40 @@ export class FilterSidebarComponent implements OnInit {
     
     // Reinitialize filtered options
     this.initializeFilteredOptions();
+
+    // Clear the applied payload and trigger API refresh.
+    if (this.pageSelected === 'Best Practice') {
+      this.sectorService.clearBestPracticesPayload();
+    } else {
+      this.clearFiltersEvent.emit();
+    }
   }
 
   applyFilters() {
     // Collect selected filters
-    const selectedImplementation = this.implementationOptions?.find((opt: any) => opt.selected);
+    const selectedImplementation = this.implementationOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     const selectedCountries = this.countriesOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
-    const selectedState = this.stateOptions?.find((opt: any) => opt.selected);
-    const selectedDistrict = this.districtOptions?.find((opt: any) => opt.selected);
+    // Send full state name (label) instead of shorthand code (value)
+    const selectedState = this.stateOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.label) || [];
+    const selectedDistrict = this.districtOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     
-    // Collect selected sectors and subsectors from nested structure
-    const selectedSectors = this.nestedSectors?.filter((sector: any) => sector.selected).map((sector: any) => sector.value) || [];
-    const selectedSubSectors = this.nestedSectors
-      ?.flatMap((sector: any) => sector.subsectors?.filter((sub: any) => sub.selected).map((sub: any) => sub.value) || []) || [];
+    // Sectors come from checkbox list (same UX as themes)
+    const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+    const selectedSubSectors: string[] = [];
     
-    const selectedTheme = this.themeOptions?.find((opt: any) => opt.selected);
+    const selectedThemes = this.themeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
 
     // Build filter payload
     const filterPayload = {
-      levelOfImplementation: selectedImplementation?.value || null,
-      countries: selectedCountries?.length ? selectedCountries : null,
-      state: selectedState?.value || null,
-      district: selectedDistrict?.value || null,
-      sectors: selectedSectors?.length ? selectedSectors : null,
-      subSectors: selectedSubSectors?.length ? selectedSubSectors : null,
-      theme: selectedTheme?.value || null
+      // Backend expects arrays for filters (name is handled separately by search input)
+      levelOfImplementation: selectedImplementation,
+      countries: selectedCountries,
+      state: selectedState,
+      district: selectedDistrict,
+      sectors: selectedSectors,
+      crossCuttingThemes: selectedThemes,
+      page: 1,
+      count: 10
     };
 
     // Emit the filters event

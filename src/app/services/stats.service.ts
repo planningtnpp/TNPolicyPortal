@@ -26,7 +26,7 @@ export class StatsService {
   async initializeStats(): Promise<void> {
     try {
       // Fetch best practices data to get total records count
-      const results = await this.sectorService.searchBestPractices('', undefined, 1, 100);
+      const results = await this.sectorService.searchBestPractices('', 1, 100);
       
       if (results && results.data) {
         const currentStats = this.stats$.value;

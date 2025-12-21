@@ -33,7 +33,13 @@ export interface BestPractice {
 
 export interface SearchBestPracticesRequest {
   name?: string;
-  district?: string;
+  district?: string[];
+  sectors?: string[];
+  subSectors?: string[];
+  state?: string[];
+  countries?: string[];
+  levelOfImplementation?: string[];
+  crossCuttingThemes?: string[];
   page: number;
   count: number;
 }
@@ -44,9 +50,23 @@ export interface SearchBestPracticesRequest {
 export class SectorService {
   private apiUrl = environment.apiUrl;
   private searchApiUrl = environment.searchApiUrl;
+
+  // Stores the latest applied Best Practice filters globally.
+  bestPracticeFilters: any = {};
   
   // Subject to notify components when best practices data should be refreshed
   bestPracticesRefresh$ = new Subject<void>();
+
+  // Subject to publish applied filters for best practices (e.g., from FilterSidebar)
+  bestPracticesFilters$ = new Subject<any>();
+
+  // Best Practices search text (published by AdminConsole search box)
+  bestPracticesSearch$ = new Subject<string>();
+
+  // Best Practices upload trigger (published by AdminConsole action button)
+  bestPracticesUpload$ = new Subject<void>();
+  // Search query stored as an object so it can be merged via spread (e.g., { name: 'foo' })
+  bestPracticeQuery: { name?: string } = {};
 
   constructor(private http: HttpClient) { }
 
@@ -163,19 +183,17 @@ export class SectorService {
    * @param count - Number of records per page (required)
    * @returns Promise with array of best practice results
    */
-  async searchBestPractices(name?: string, district?: string, page: number = 1, count: number = 10): Promise<any> {
+  async searchBestPractices(filters: any, page: number = 1, count: number = 10): Promise<any> {
+    const normalizedFilters =
+      typeof filters === 'string'
+        ? (filters.trim() ? { name: filters.trim() } : {})
+        : (filters ?? {});
+
     const request: SearchBestPracticesRequest = {
+      ...(normalizedFilters as any),
       page,
       count
     };
-    
-    if (name) {
-      request.name = name;
-    }
-    if (district) {
-      request.district = district;
-    }
-    
     return await firstValueFrom(this.http.post<any[]>(`${this.searchApiUrl}/searchBestPractices`, request));
   }
 
@@ -227,6 +245,55 @@ export class SectorService {
    */
   refreshBestPractices(): void {
     this.bestPracticesRefresh$.next();
+  }
+
+  /**
+   * Publish applied best-practice filters to subscribers.
+   * Components like BestPracticesTabComponent can subscribe and trigger a new search.
+   */
+  applyBestPracticesFilters(filters: any): void {
+    this.bestPracticeFilters = {
+      ...(filters ?? {}),
+      ...(this.bestPracticeQuery ?? {})
+    };
+    this.bestPracticesFilters$.next(this.bestPracticeFilters);
+  }
+
+  clearBestPracticesPayload(): void {
+    // Clear both filters and query, then publish a single "empty payload" refresh.
+    this.bestPracticeQuery = {};
+    this.bestPracticeFilters = {};
+
+    // Let any search text subscribers clear their UI.
+    this.bestPracticesSearch$.next('');
+
+    // Trigger BestPracticesTab to re-run search with empty payload.
+    this.bestPracticesFilters$.next(this.bestPracticeFilters);
+  }
+
+  publishBestPracticesSearch(query: string): void {
+    const normalized = (query ?? '').toString().trim();
+    this.bestPracticeQuery = normalized ? { name: normalized } : {};
+
+    // Emit search text for any direct subscribers
+    this.bestPracticesSearch$.next(normalized);
+
+    // Also publish merged filters so BestPracticesTab can re-search with both.
+    this.bestPracticeFilters = {
+      ...(this.bestPracticeFilters ?? {}),
+      ...(this.bestPracticeQuery ?? {})
+    };
+
+    // Ensure `name` is removed when search is cleared
+    if (!normalized && Object.prototype.hasOwnProperty.call(this.bestPracticeFilters, 'name')) {
+      delete this.bestPracticeFilters.name;
+    }
+
+    this.bestPracticesFilters$.next(this.bestPracticeFilters);
+  }
+
+  triggerBestPracticesUpload(): void {
+    this.bestPracticesUpload$.next();
   }
 
   /**

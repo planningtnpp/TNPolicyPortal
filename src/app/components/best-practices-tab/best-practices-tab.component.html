@@ -10,26 +10,6 @@
 
   <!-- Main Content - Show after API call completes -->
   <div class="best-practices-container" *ngIf="dataLoaded">
-    <div class="practices-header">
-      <div class="search-container">
-        <i class="pi pi-search"></i>
-        <input 
-          type="text" 
-          class="search-input" 
-          placeholder="Search practices" 
-          [(ngModel)]="searchQuery"
-          (input)="searchPractices(searchQuery)"
-        >
-      </div>
-      <app-action-buttons
-        *ngIf="!hideActionButtons"
-        type="Best Practice"
-        [isEditDisabled]="true"
-        [isDeleteDisabled]="true"
-        (uploadClicked)="openUploadForm()"
-      ></app-action-buttons>
-    </div>
-
     <div class="practices-grid">
       <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice)" [class.has-file]="practice.fileUrl">
         <div class="practice-card-actions">

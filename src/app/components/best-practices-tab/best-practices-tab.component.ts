@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { CommonFormComponent } from '../common-form/common-form.component';
 import { BestPractice } from '../../services/sector.service';
 import { AdminService } from '../../services/admin.service';
@@ -15,7 +14,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-best-practices-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, ActionButtonsComponent, CommonFormComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, CommonFormComponent],
   templateUrl: './best-practices-tab.component.html',
   styleUrls: ['./best-practices-tab.component.scss'],
   providers: [ConfirmationService]
@@ -33,6 +32,10 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   isLoading: boolean = false;
   dataLoaded: boolean = false;
   private refreshSubscription: Subscription | null = null;
+  private filtersSubscription: Subscription | null = null;
+  private searchSubscription: Subscription | null = null;
+  private uploadSubscription: Subscription | null = null;
+  private appliedFilters: any = {};
 
   @Input() hideActionButtons: boolean = false;
   @Output() filteredPracticesChanged = new EventEmitter<BestPractice[]>();
@@ -54,12 +57,41 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     this.refreshSubscription = this.sectorService.bestPracticesRefresh$.subscribe(() => {
       this.searchPractices(this.searchQuery);
     });
+
+    // Subscribe to applied filters from the service (published by FilterSidebar host components)
+    this.filtersSubscription = this.sectorService.bestPracticesFilters$.subscribe((filters) => {
+      this.appliedFilters = filters ?? {};
+      this.searchPractices(this.searchQuery);
+    });
+
+    // Subscribe to AdminConsole search box
+    this.searchSubscription = this.sectorService.bestPracticesSearch$.subscribe((query) => {
+      this.searchQuery = query ?? '';
+      this.searchPractices(this.searchQuery);
+    });
+
+    // Subscribe to AdminConsole upload action
+    this.uploadSubscription = this.sectorService.bestPracticesUpload$.subscribe(() => {
+      this.openUploadForm();
+    });
   }
 
   ngOnDestroy(): void {
     // Unsubscribe from refresh events
     if (this.refreshSubscription) {
       this.refreshSubscription.unsubscribe();
+    }
+
+    if (this.filtersSubscription) {
+      this.filtersSubscription.unsubscribe();
+    }
+
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+
+    if (this.uploadSubscription) {
+      this.uploadSubscription.unsubscribe();
     }
   }
 
@@ -113,9 +145,20 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     this.searchQuery = query;
     this.isLoading = true;
     this.dataLoaded = false;
+
+    const requestFilters: any = {
+      ...(this.appliedFilters ?? {})
+    };
+
+    // Name comes from the search input; backend expects this as a string
+    if (query && query.trim()) {
+      requestFilters.name = query.trim();
+    } else {
+      delete requestFilters.name;
+    }
     
     // Call API to search best practices
-    await this.sectorService.searchBestPractices(query, undefined, 1, 100).then((results: any) => {
+    await this.sectorService.searchBestPractices(requestFilters, 1, 100).then((results: any) => {
       // Handle response structure: { status, message, data: { bestPracticesData: [] } }
       if (results && results.data && Array.isArray(results.data.bestPracticesData)) {
         this.filteredPractices = results.data.bestPracticesData;
