@@ -41,7 +41,7 @@ interface PolicyFormData {
   policyLabel: string;
   department: string;
   sectors: string;
-  year: number;
+  year: string;
   description: string;
   image: File | null;
   file: File | null;
@@ -68,7 +68,7 @@ interface PolicyFormData {
   providers: [MessageService]
 })
 export class CommonFormComponent implements OnInit, OnChanges {
-  @Input() editData?: BestPractice;
+  @Input() editData?: any;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() formSubmitted = new EventEmitter<FormData>();
   @Output() formClosed = new EventEmitter<void>();
@@ -95,7 +95,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     policyLabel: '',
     department: '',
     sectors: '',
-    year: new Date().getFullYear(),
+    year: `${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`,
     description: '',
     image: null,
     file: null,
@@ -111,7 +111,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
   subSectors: Array<{ label: string; value: string }> = [];
   themes: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
-  yearOptions: Array<{ label: string; value: number }> = [];
+  yearOptions: Array<{ label: string; value: string }> = [];
   ministryOptions: Array<{ label: string; value: string }> = [
     { label: 'Ministry of Agriculture & Farmers Welfare', value: 'agriculture' },
     { label: 'Ministry of Education', value: 'education' },
@@ -244,9 +244,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
     
     // Generate years in descending order (current year first) with range format
     for (let year = currentYear; year >= startYear; year--) {
+      const yearRange = `${year} - ${year + 1}`;
       this.yearOptions.push({
-        label: `${year} - ${year + 1}`,
-        value: year
+        label: yearRange,
+        value: yearRange
       });
     }
   }
@@ -292,6 +293,49 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   populateFormWithEditData(): void {
     if (this.editData) {
+      if (this.pageSelected === 'policy') {
+        const d: any = this.editData as any;
+
+        this.policyFormData.documentId = d.documentId;
+        this.policyFormData.name = d.name || '';
+        this.policyFormData.policyLabel = d.policyLabel || '';
+        this.policyFormData.department = d.department || '';
+        this.policyFormData.sectors = d.sectors || '';
+
+        const yearValue = d.year as any;
+        if (typeof yearValue === 'string' && yearValue.includes('-')) {
+          this.policyFormData.year = yearValue.trim();
+        } else {
+          const normalizedYear = typeof yearValue === 'number' ? yearValue : Number(yearValue);
+          const yearNumber = Number.isFinite(normalizedYear) ? normalizedYear : new Date().getFullYear();
+          this.policyFormData.year = `${yearNumber} - ${yearNumber + 1}`;
+        }
+
+        this.policyFormData.description = d.description || '';
+
+        if (d.imageUrl) {
+          this.imagePreview = d.imageUrl;
+        }
+
+        if (d.fileUrl) {
+          this.uploadedFileName = String(d.fileUrl).split('/').pop() || 'document';
+        }
+
+        const policyBriefUrl =
+          d.policyBriefUrl ??
+          d.policyBriefURL ??
+          d.policyBriefFileUrl ??
+          d.briefUrl ??
+          d.policyBrief;
+
+        if (typeof policyBriefUrl === 'string' && policyBriefUrl.trim()) {
+          this.uploadedPolicyBriefFileName = policyBriefUrl.split('/').pop() || 'policy-brief.pdf';
+        }
+
+        this.cdr.markForCheck();
+        return;
+      }
+
       this.formData.name = this.editData.name || '';
       this.formData.levelOfImplementation = this.editData.levelOfImplementation || '';
       this.formData.countries = (this.editData.countries === 'IN' ? 'India' : (this.editData.countries || 'India'));
@@ -695,6 +739,25 @@ export class CommonFormComponent implements OnInit, OnChanges {
       formData.append('policyBrief', this.policyFormData.policyBrief);
     }
 
+    // Preserve existing file URLs when editing and user didn't re-upload
+    if (!this.policyFormData.image && this.editData?.imageUrl) {
+      formData.append('imageUrl', this.editData.imageUrl);
+    }
+    if (!this.policyFormData.file && this.editData?.fileUrl) {
+      formData.append('fileUrl', this.editData.fileUrl);
+    }
+
+    const existingPolicyBriefUrl =
+      this.editData?.policyBriefUrl ??
+      this.editData?.policyBriefURL ??
+      this.editData?.policyBriefFileUrl ??
+      this.editData?.briefUrl ??
+      this.editData?.policyBrief;
+
+    if (!this.policyFormData.policyBrief && typeof existingPolicyBriefUrl === 'string' && existingPolicyBriefUrl.trim()) {
+      formData.append('policyBriefUrl', existingPolicyBriefUrl);
+    }
+
     try {
       // Direct API call - addPolicy now returns a Promise
       const response = await this.sectorService.addPolicy(formData, this.editData);
@@ -753,7 +816,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       policyLabel: '',
       department: '',
       sectors: '',
-      year: new Date().getFullYear(),
+      year: `${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`,
       description: '',
       image: null,
       file: null,

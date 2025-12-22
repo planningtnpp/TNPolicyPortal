@@ -1,4 +1,5 @@
 <div>
+  <p-confirmDialog></p-confirmDialog>
   <!-- Loader - Show while API is loading -->
   <div class="loader-container" *ngIf="isLoading">
     <div class="loader">
@@ -10,16 +11,6 @@
   <!-- Main Content - Show after API call completes -->
   <div class="best-practices-container" *ngIf="dataLoaded">
     <div class="practices-header" *ngIf="!hideActionButtons">
-      <div class="search-container">
-        <i class="pi pi-search"></i>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Search policies..."
-          [(ngModel)]="searchQuery"
-          (keyup)="searchPolicies(searchQuery)"
-        >
-      </div>
       <app-action-buttons
         type="policy"
         [isEditDisabled]="!isEditEnabled()"
@@ -31,14 +22,14 @@
     </div>
 
     <div class="practices-grid">
-      <div *ngFor="let policy of filteredPolicies" class="practice-card" [class.selected]="isPolicySelected(policy)">
-        <div class="policy-card-checkbox" (click)="$event.stopPropagation()">
-          <p-checkbox
-            [binary]="true"
-            [ngModel]="isPolicySelected(policy)"
-            (ngModelChange)="onCheckboxChange(policy)"
-            class="card-checkbox"
-          ></p-checkbox>
+      <div *ngFor="let policy of filteredPolicies" class="practice-card">
+        <div class="practice-card-actions">
+          <button class="card-action-btn" type="button" title="Edit" (click)="onEditPractice(policy, $event)">
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button class="card-action-btn" type="button" title="Delete" (click)="onDeletePractice(policy, $event)">
+            <i class="pi pi-trash"></i>
+          </button>
         </div>
 
         <div class="practice-card-image">
@@ -71,3 +62,24 @@
     </div>
   </div>
 </div>
+
+<!-- Edit Policy Modal -->
+<p-dialog
+  [(visible)]="showEditDialog"
+  [modal]="true"
+  [header]="'Edit Policy'"
+  [style]="{ width: '500px' }"
+  [showHeader]="true"
+  [closable]="true"
+  [draggable]="false"
+  [blockScroll]="true"
+  (onHide)="closeEditDialog()"
+  styleClass="upload-dialog"
+>
+  <app-common-form
+    [pageSelected]="'policy'"
+    [editData]="editingPolicy || undefined"
+    (formSubmitted)="onEditFormSubmitted($event)"
+    (formClosed)="closeEditDialog()"
+  ></app-common-form>
+</p-dialog>

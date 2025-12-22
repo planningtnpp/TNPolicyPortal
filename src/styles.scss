@@ -13,10 +13,28 @@ html, body {
 	letter-spacing: 0.3px;
 }
 
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+img,
+video,
+canvas,
+svg {
+	max-width: 100%;
+	height: auto;
+}
+
 /* Ensure app-root fills the viewport */
 app-root, .app-container { min-height: 100vh; }
 
 :root { --navbar-height: 72px; }
+
+@media (max-width: 768px) {
+	:root { --navbar-height: 64px; }
+}
 
 /* Make room for fixed navbar */
 .app-container { padding-top: var(--navbar-height); }
@@ -78,6 +96,7 @@ app-root, .app-container { min-height: 100vh; }
 body {
 	background: var(--tn-bg);
 	color: var(--tn-text);
+	overflow-x: hidden;
 }
 
 /* Light default for app containers */

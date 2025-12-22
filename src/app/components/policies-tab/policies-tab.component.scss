@@ -40,7 +40,7 @@
 
   .practices-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-bottom: 2rem;
     gap: 1.5rem;
@@ -100,35 +100,35 @@
       position: relative;
       border: 1px solid rgba(102, 126, 234, 0.1);
 
-      &.selected {
-        border: 2px solid rgba(102, 126, 234, 0.35);
-      }
-
-      .policy-card-checkbox {
+      .practice-card-actions {
         position: absolute;
         top: 1rem;
-        left: 1rem;
+        right: 1rem;
         z-index: 50;
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        border: 1px solid rgba(102, 126, 234, 0.25);
-        background: #ffffff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        display: flex;
+        gap: 0.5rem;
 
-        ::ng-deep .p-checkbox {
-          .p-checkbox-box {
-            border: 2px solid #ddd;
-            background: white;
-            transition: all 0.3s ease;
+        .card-action-btn {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          border: 1px solid rgba(102, 126, 234, 0.25);
+          background: #ffffff;
+          color: var(--tn-primary);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
 
-            &.p-highlight {
-              background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
-              border-color: var(--tn-primary);
-            }
+          &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+          }
+
+          &:active {
+            transform: translateY(0);
           }
         }
       }

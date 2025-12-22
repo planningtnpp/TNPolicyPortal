@@ -210,15 +210,32 @@ export class SectorService {
    * @returns Promise with array of policy results
    */
   async searchPolicies(name?: string, page: number = 1, count: number = 10): Promise<any> {
+    return this.searchPolicy(name ?? '', page, count);
+  }
+
+  /**
+   * Search policies with server-side filters (payload-based, like searchBestPractices)
+   * @param filters - Filter payload object or a string (treated as name)
+   * @param page - Page number
+   * @param count - Page size
+   */
+  async searchPolicy(filters: any, page: number = 1, count: number = 10): Promise<any> {
+    const normalizedFilters =
+      typeof filters === 'string'
+        ? (filters.trim() ? { name: filters.trim() } : {})
+        : (filters ?? {});
+
     const request: any = {
+      ...(normalizedFilters as any),
       page,
       count
     };
-    
-    if (name) {
-      request.name = name;
+
+    // Ensure name is a string if present
+    if (Array.isArray(request.name)) {
+      request.name = request.name.length ? String(request.name[0]) : '';
     }
-    
+
     return await firstValueFrom(this.http.post<any[]>(`${this.searchApiUrl}/searchPolicy`, request));
   }
 
@@ -237,7 +254,7 @@ export class SectorService {
   }
 
 
-    async addPolicy(record: any, editData?: BestPractice): Promise<any> {
+    async addPolicy(record: any, editData?: any): Promise<any> {
     if (editData) {
       return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updatePolicy`, record));
     } else {
@@ -349,6 +366,27 @@ export class SectorService {
     }
 
     return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteBestPractices`, null, { params }));
+  }
+
+  /**
+   * Delete one or more policies
+   * @param payload - Object containing a documentId or documentIds
+   * @returns Promise with response
+   */
+  async deletePolicy(payload: { documentId?: string; documentIds?: string[] }): Promise<any> {
+    let params = new HttpParams();
+
+    if (payload?.documentId) {
+      params = params.set('documentId', payload.documentId);
+    }
+
+    if (payload?.documentIds?.length) {
+      for (const id of payload.documentIds) {
+        params = params.append('documentId', id);
+      }
+    }
+
+    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deletePolicy`, null, { params }));
   }
 
   /**

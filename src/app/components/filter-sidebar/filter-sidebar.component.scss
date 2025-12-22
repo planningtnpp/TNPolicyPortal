@@ -415,6 +415,35 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .programmes-sidebar {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .programmes-sidebar .filter-container {
+    padding-bottom: 88px;
+  }
+
+  .programmes-sidebar .filter-section {
+    margin: 0.75rem 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .programmes-sidebar {
+    border-radius: 16px;
+  }
+
+  .programmes-sidebar .sidebar-header {
+    padding: 0.85rem 1rem 1rem;
+  }
+
+  .programmes-sidebar .filter-footer {
+    padding: 0.85rem 1rem 1rem;
+  }
+}
+
 /* Scrollbar styling */
 .programmes-sidebar::-webkit-scrollbar {
   width: 8px;

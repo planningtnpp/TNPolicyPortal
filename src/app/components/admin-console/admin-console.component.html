@@ -77,9 +77,23 @@
 
       <!-- Policies Tab -->
       <div class="tab-pane" *ngIf="activeTab === 1" [@slideIn]>
+        <div class="admin-best-practices-header">
+          <div class="practices-header">
+            <div class="search-container">
+              <i class="pi pi-search"></i>
+              <input
+                type="text"
+                class="search-input"
+                placeholder="Search policies"
+                [(ngModel)]="policiesSearchInput"
+                (keydown.enter)="$event.preventDefault(); onPoliciesSearchEnter()"
+              >
+            </div>
+          </div>
+        </div>
+
         <app-policies-tab
-          [searchQueryInput]="searchQuery"
-          (togglePolicySelectionEvent)="togglePolicySelection($event.policy, $event.event)"
+          [searchQueryInput]="policiesSearchQuery"
           (openUploadFormEvent)="openUploadForm($event)"
           (onEditPolicyEvent)="onEditPolicy()"
           (onDeletePolicyEvent)="onDeletePolicy()"

@@ -12,6 +12,8 @@
   gap: 32px;
   position: relative;
   align-items: start;
+  padding: 0 24px;
+  box-sizing: border-box;
 }
 
 /* Best Practices header (moved from BestPracticesTab) */
@@ -1649,6 +1651,23 @@
       width: 36px;
       height: 36px;
     }
+  }
+}
+
+@media (max-width: 1024px) {
+  .programmes-wrapper {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 0 16px;
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .programmes-sidebar {
+    position: static;
+    top: auto;
   }
 }
 

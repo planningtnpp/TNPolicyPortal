@@ -2,9 +2,12 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { CheckboxModule } from 'primeng/checkbox';
+import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { SectorService } from '../../services/sector.service';
+import { CommonFormComponent } from '../common-form/common-form.component';
 
 interface Policy {
   documentId: string;
@@ -21,16 +24,17 @@ interface Policy {
 @Component({
   selector: 'app-policies-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, CheckboxModule, ActionButtonsComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, CommonFormComponent, ActionButtonsComponent],
   templateUrl: './policies-tab.component.html',
-  styleUrls: ['./policies-tab.component.scss']
+  styleUrls: ['./policies-tab.component.scss'],
+  providers: [ConfirmationService]
 })
 export class PoliciesTabComponent implements OnInit, OnDestroy {
   // Data properties with @Input decorators
   @Input() hideActionButtons: boolean = false;
   @Input() policies: Policy[] = [];
   @Input() policyImages: { [key: string]: string } = {};
-  @Input() selectedPolicies: Policy[] = [];
+  selectedPolicies: Policy[] = [];
   @Input() searchQuery: string = '';
   
   // Internal state properties
@@ -40,21 +44,23 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
   private appliedPolicyFilters: any = {};
   showUploadForm: boolean = false;
   currentFormType: 'practice' | 'policy' | 'data' = 'policy';
+  showEditDialog: boolean = false;
+  editingPolicy: Policy | null = null;
   isLoading: boolean = false;
   dataLoaded: boolean = false;
 
   @Input() set searchQueryInput(value: string) {
     this.searchQuery = value;
-    if (value) {
-      this.searchPolicies(value);
-    }
+    this.searchPolicies(value ?? '');
   }
-  @Output() togglePolicySelectionEvent = new EventEmitter<{ policy: string; event: Event }>();
   @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
   @Output() onEditPolicyEvent = new EventEmitter<void>();
   @Output() onDeletePolicyEvent = new EventEmitter<void>();
 
-  constructor(private sectorService: SectorService) {
+  constructor(
+    private sectorService: SectorService,
+    private confirmationService: ConfirmationService
+  ) {
     // Initialize loading flags
     this.isLoading = true;
     this.dataLoaded = false;
@@ -65,7 +71,8 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.sectorService.policyFilters$.subscribe((filters: any) => {
         this.appliedPolicyFilters = filters ?? {};
-        this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
+        // Apply on sidebar should trigger server-side filtering
+        this.searchPolicies(this.searchQuery);
       })
     );
   }
@@ -78,9 +85,19 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
     this.searchQuery = query;
     this.isLoading = true;
     this.dataLoaded = false;
+
+    const requestFilters: any = {
+      ...(this.appliedPolicyFilters ?? {})
+    };
+
+    if (query && query.trim()) {
+      requestFilters.name = query.trim();
+    } else {
+      delete requestFilters.name;
+    }
     
     // Call API to search policies
-    await this.sectorService.searchPolicies(query, 1, 100).then((results: any) => {
+    await this.sectorService.searchPolicy(requestFilters, 1, 100).then((results: any) => {
       // Handle response structure
       if (results && results.data && Array.isArray(results.data.policyData)) {
         this.policiesFromApi = results.data.policyData;
@@ -90,7 +107,8 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
         this.policiesFromApi = [];
       }
 
-      this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
+      // Server already filtered; keep list as-is
+      this.filteredPolicies = this.policiesFromApi;
       this.isLoading = false;
       this.dataLoaded = true;
     }).catch((err) => {
@@ -102,55 +120,10 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
         policy.policyLabel?.toLowerCase().includes(lowerQuery) ||
         policy.department.toLowerCase().includes(lowerQuery)
       );
-      this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
+      this.filteredPolicies = this.policiesFromApi;
       this.isLoading = false;
       this.dataLoaded = true;
     });
-  }
-
-  private applyPolicyFiltersToList(list: Policy[]): Policy[] {
-    const filters = this.appliedPolicyFilters ?? {};
-
-    const years: any[] = Array.isArray(filters.year) ? filters.year : [];
-    const departments: any[] = Array.isArray(filters.department) ? filters.department : [];
-    const sectors: any[] = Array.isArray(filters.sectors) ? filters.sectors : [];
-    const policyLabels: any[] = Array.isArray(filters.policyLabel) ? filters.policyLabel : [];
-
-    return (list ?? []).filter((p: Policy) => {
-      if (years.length > 0) {
-        const py = (p.year as any);
-        if (!years.includes(py) && !years.includes(Number(py))) {
-          return false;
-        }
-      }
-
-      if (departments.length > 0) {
-        const dep = (p.department ?? '').toString().toLowerCase();
-        if (!departments.some(d => dep === (d ?? '').toString().toLowerCase())) {
-          return false;
-        }
-      }
-
-      if (policyLabels.length > 0) {
-        const pl = (p.policyLabel ?? '').toString().toLowerCase();
-        if (!policyLabels.some(v => pl === (v ?? '').toString().toLowerCase())) {
-          return false;
-        }
-      }
-
-      if (sectors.length > 0) {
-        const ps = (p.sectors ?? '').toString().toLowerCase();
-        if (!sectors.some(s => ps.includes((s ?? '').toString().toLowerCase()))) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }
-
-  isPolicySelected(policy: Policy): boolean {
-    return this.selectedPolicies.some(p => p.documentId === policy.documentId);
   }
 
   isEditEnabled(): boolean {
@@ -159,24 +132,6 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
 
   isDeleteEnabled(): boolean {
     return this.selectedPolicies.length > 0;
-  }
-
-  onCheckboxChange(policy: Policy): void {
-    if (this.selectedPolicies.length === 0) {
-      this.selectedPolicies.push(policy);
-      return;
-    }
-
-    const index = this.selectedPolicies.findIndex(p => p.documentId === policy.documentId);
-    if (index > -1) {
-      this.selectedPolicies.splice(index, 1);
-    } else {
-      this.selectedPolicies.push(policy);
-    }
-  }
-
-  getSelectedPoliciesCount(): number {
-    return this.selectedPolicies.length;
   }
 
   getPolicyImage(policy: Policy | string): string {
@@ -203,19 +158,92 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
     return 'Policy';
   }
 
-  togglePolicySelection(policy: string, event: Event) {
-    this.togglePolicySelectionEvent.emit({ policy, event });
-  }
-
   openUploadForm() {
     this.openUploadFormEvent.emit('policy');
   }
 
   onEditPolicy() {
-    this.onEditPolicyEvent.emit();
+    if (this.selectedPolicies.length !== 1) {
+      return;
+    }
+    this.editingPolicy = this.selectedPolicies[0];
+    this.showEditDialog = true;
   }
 
-  onDeletePolicy() {
-    this.onDeletePolicyEvent.emit();
+  async onDeletePolicy() {
+    if (!this.selectedPolicies.length) {
+      return;
+    }
+
+    const documentIds = this.selectedPolicies
+      .map(p => p?.documentId)
+      .filter((id): id is string => !!id);
+
+    if (!documentIds.length) {
+      console.warn('Cannot delete policy without documentId');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      header: 'Confirm Delete',
+      message: documentIds.length === 1
+        ? `Delete "${this.selectedPolicies[0]?.name}"?`
+        : `Delete ${documentIds.length} policies?`,
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        try {
+          if (documentIds.length === 1) {
+            await this.sectorService.deletePolicy({ documentId: documentIds[0] });
+          } else {
+            await this.sectorService.deletePolicy({ documentIds });
+          }
+          this.selectedPolicies = [];
+          await this.searchPolicies(this.searchQuery);
+        } catch (error) {
+          console.error('Error deleting policy:', error);
+        }
+      }
+    });
+  }
+
+  onEditPractice(policy: Policy, event?: Event) {
+    event?.stopPropagation();
+    this.selectedPolicies.splice(0, this.selectedPolicies.length, policy);
+    this.editingPolicy = policy;
+    this.showEditDialog = true;
+  }
+
+  onEditFormSubmitted(_: any): void {
+    this.closeEditDialog();
+    this.searchPolicies(this.searchQuery);
+  }
+
+  closeEditDialog(): void {
+    this.showEditDialog = false;
+    this.editingPolicy = null;
+  }
+
+  async onDeletePractice(policy: Policy, event?: Event) {
+    event?.stopPropagation();
+
+    if (!policy?.documentId) {
+      console.warn('Cannot delete policy without documentId');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      header: 'Confirm Delete',
+      message: `Delete "${policy.name}"?`,
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        try {
+          await this.sectorService.deletePolicy({ documentId: policy.documentId });
+          this.selectedPolicies = [];
+          await this.searchPolicies(this.searchQuery);
+        } catch (error) {
+          console.error('Error deleting policy:', error);
+        }
+      }
+    });
   }
 }

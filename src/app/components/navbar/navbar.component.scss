@@ -865,3 +865,62 @@
     }
   }
 }
+
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 10px 20px;
+  }
+
+  .navbar-left {
+    gap: 16px;
+  }
+
+  .navbar-right {
+    gap: 10px;
+  }
+
+  .menu {
+    gap: 6px;
+  }
+
+  .dropdown-panel {
+    min-width: 0;
+    width: min(92vw, 900px);
+    max-height: calc(100vh - var(--navbar-height) - 24px);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 10px 14px;
+  }
+
+  .navbar-title-section {
+    max-width: 45vw;
+  }
+
+  .govt-title,
+  .portal-title,
+  .site-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .menu {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .menu li {
+    padding: 8px 12px;
+  }
+
+  .dropdown-panel {
+    padding: 16px;
+    width: 92vw;
+  }
+}

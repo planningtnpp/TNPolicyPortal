@@ -44,42 +44,42 @@ export class FilterSidebarComponent implements OnInit {
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   yearOptions: any[] = [];
   ministryOptions: any[] = [
-    { label: 'Ministry of Agriculture & Farmers Welfare', value: 'agriculture' },
-    { label: 'Ministry of Education', value: 'education' },
-    { label: 'Ministry of Health & Family Welfare', value: 'health' },
-    { label: 'Ministry of Industry & Commerce', value: 'industry' },
-    { label: 'Ministry of Urban Development', value: 'urban' },
-    { label: 'Ministry of Finance', value: 'finance' },
-    { label: 'Ministry of Rural Development', value: 'rural' },
-    { label: 'Ministry of Information Technology', value: 'it' },
-    { label: 'Ministry of Water Resources', value: 'water' },
-    { label: 'Ministry of Environment & Forests', value: 'environment' },
-    { label: 'Ministry of Transport', value: 'transport' },
-    { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
+    { label: 'Ministry of Agriculture & Farmers Welfare', value: 'Ministry of Agriculture & Farmers Welfare' },
+    { label: 'Ministry of Education', value: 'Ministry of Education' },
+    { label: 'Ministry of Health & Family Welfare', value: 'Ministry of Health & Family Welfare' },
+    { label: 'Ministry of Industry & Commerce', value: 'Ministry of Industry & Commerce' },
+    { label: 'Ministry of Urban Development', value: 'Ministry of Urban Development' },
+    { label: 'Ministry of Finance', value: 'Ministry of Finance' },
+    { label: 'Ministry of Rural Development', value: 'Ministry of Rural Development' },
+    { label: 'Ministry of Information Technology', value: 'Ministry of Information Technology' },
+    { label: 'Ministry of Water Resources', value: 'Ministry of Water Resources' },
+    { label: 'Ministry of Environment & Forests', value: 'Ministry of Environment & Forests' },
+    { label: 'Ministry of Transport', value: 'Ministry of Transport' },
+    { label: 'Ministry of Social Justice & Empowerment', value: 'Ministry of Social Justice & Empowerment' }
   ];
   departmentOptions: any[] = [
-    { label: 'Department of Agriculture & Cooperation', value: 'dac' },
-    { label: 'Department of School Education', value: 'dse' },
-    { label: 'Department of Higher Education', value: 'dhe' },
-    { label: 'Department of Health Services', value: 'dhs' },
-    { label: 'Department of Public Health Engineering', value: 'dphe' },
-    { label: 'Department of Industrial Policy & Promotion', value: 'dipp' },
-    { label: 'Department of Commerce', value: 'commerce' },
-    { label: 'Department of Urban Development', value: 'dud' },
-    { label: 'Department of Municipal Administration', value: 'dma' },
-    { label: 'Department of Economic Affairs', value: 'dea' },
-    { label: 'Department of Expenditure', value: 'doe' },
-    { label: 'Department of Rural Development', value: 'drd' },
-    { label: 'Department of Land Resources', value: 'dlr' },
-    { label: 'Department of IT', value: 'dit' },
-    { label: 'Department of Telecommunications', value: 'dot' },
-    { label: 'Department of Forests & Wildlife', value: 'dfw' },
-    { label: 'Department of Pollution Control', value: 'dpc' },
-    { label: 'Department of Roads & Highways', value: 'drh' },
-    { label: 'Department of Shipping', value: 'dos' },
-    { label: 'Department of Railways', value: 'dor' },
-    { label: 'Department of Social Welfare', value: 'dsw' },
-    { label: 'Department of Persons with Disabilities', value: 'dpd' }
+    { label: 'Department of Agriculture & Cooperation', value: 'Department of Agriculture & Cooperation' },
+    { label: 'Department of School Education', value: 'Department of School Education' },
+    { label: 'Department of Higher Education', value: 'Department of Higher Education' },
+    { label: 'Department of Health Services', value: 'Department of Health Services' },
+    { label: 'Department of Public Health Engineering', value: 'Department of Public Health Engineering' },
+    { label: 'Department of Industrial Policy & Promotion', value: 'Department of Industrial Policy & Promotion' },
+    { label: 'Department of Commerce', value: 'Department of Commerce' },
+    { label: 'Department of Urban Development', value: 'Department of Urban Development' },
+    { label: 'Department of Municipal Administration', value: 'Department of Municipal Administration' },
+    { label: 'Department of Economic Affairs', value: 'Department of Economic Affairs' },
+    { label: 'Department of Expenditure', value: 'Department of Expenditure' },
+    { label: 'Department of Rural Development', value: 'Department of Rural Development' },
+    { label: 'Department of Land Resources', value: 'Department of Land Resources' },
+    { label: 'Department of IT', value: 'Department of IT' },
+    { label: 'Department of Telecommunications', value: 'Department of Telecommunications' },
+    { label: 'Department of Forests & Wildlife', value: 'Department of Forests & Wildlife' },
+    { label: 'Department of Pollution Control', value: 'Department of Pollution Control' },
+    { label: 'Department of Roads & Highways', value: 'Department of Roads & Highways' },
+    { label: 'Department of Shipping', value: 'Department of Shipping' },
+    { label: 'Department of Railways', value: 'Department of Railways' },
+    { label: 'Department of Social Welfare', value: 'Department of Social Welfare' },
+    { label: 'Department of Persons with Disabilities', value: 'Department of Persons with Disabilities' }
   ];
   scopeOptions: any[] = [
     { label: 'National', value: 'national', selected: false },
@@ -189,9 +189,10 @@ export class FilterSidebarComponent implements OnInit {
     const startYear = 1980;
     this.yearOptions = [];
     for (let year = currentYear; year >= startYear; year--) {
+      const yearRange = `${year} - ${year + 1}`;
       this.yearOptions.push({
-        label: year.toString(),
-        value: year,
+        label: yearRange,
+        value: yearRange,
         selected: false
       });
     }
@@ -585,14 +586,12 @@ export class FilterSidebarComponent implements OnInit {
     if (this.pageSelected === 'policy') {
       const selectedYears = this.yearOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
       const selectedDepartments = this.departmentOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
-      const selectedScopes = this.scopeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
       const selectedPolicyTypes = this.policyTypeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
       const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
 
       const filterPayload = {
         year: selectedYears,
         department: selectedDepartments,
-        scope: selectedScopes,
         policyLabel: selectedPolicyTypes,
         sectors: selectedSectors,
         page: 1,

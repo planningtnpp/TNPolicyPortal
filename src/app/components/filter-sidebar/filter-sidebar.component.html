@@ -242,25 +242,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Scope Filter -->
-    <div class="filter-section">
-      <h4 class="filter-title" (click)="toggleFilter('scope')">
-        <span>Scope</span>
-        <i class="pi pi-fw" [ngClass]="expandedFilters['scope'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-      </h4>
-      <div class="filter-content" *ngIf="expandedFilters['scope']">
-        <div class="filter-search">
-          <input #scopeInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="scopeSearch" (input)="onSearchChange('scope', scopeSearch)" (focus)="registerSearchInput('scope', scopeInput)">
-        </div>
-        <div class="filter-options">
-          <label *ngFor="let option of filteredScopeOptions" class="filter-option">
-            <input type="checkbox" name="scope" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('scope', option)">
-            <span appEllipsisTooltip>{{ option.label }}</span>
-          </label>
-        </div>
-      </div>
-    </div>
     <div class="filter-footer">
       <div class="footer-buttons">
         <button class="apply-btn" (click)="applyFilters()">Apply</button>

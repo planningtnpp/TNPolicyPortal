@@ -32,7 +32,8 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   dataCatalog: Array<{ id: string; title: string; description: string; tags: string[]; owner: string; dataType: string; frequency: string; granularity: string; link: string }> = [];
   filteredDataCatalog: Array<any> = [];
   dataSearchQuery: string = '';
-  searchQuery: string = ''; // For policies tab
+  policiesSearchInput: string = '';
+  policiesSearchQuery: string = '';
   bestPracticesSearchQuery: string = '';
   activeTab: number = 1;
   sidebarCollapsed: boolean = false;
@@ -105,6 +106,10 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+  }
+
+  onPoliciesSearchEnter(): void {
+    this.policiesSearchQuery = this.policiesSearchInput ?? '';
   }
 
   processData(rs: any) {
