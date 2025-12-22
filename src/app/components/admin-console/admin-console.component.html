@@ -89,10 +89,17 @@
                 (keydown.enter)="$event.preventDefault(); onPoliciesSearchEnter()"
               >
             </div>
+            <app-action-buttons
+              type="policy"
+              [isEditDisabled]="true"
+              [isDeleteDisabled]="true"
+              (uploadClicked)="openUploadForm('policy')"
+            ></app-action-buttons>
           </div>
         </div>
 
         <app-policies-tab
+          [hideActionButtons]="true"
           [searchQueryInput]="policiesSearchQuery"
           (openUploadFormEvent)="openUploadForm($event)"
           (onEditPolicyEvent)="onEditPolicy()"
