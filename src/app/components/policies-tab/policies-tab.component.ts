@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -59,7 +60,8 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private sectorService: SectorService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    private router: Router
   ) {
     // Initialize loading flags
     this.isLoading = true;
@@ -156,6 +158,12 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
       }
     }
     return 'Policy';
+  }
+
+  openPolicy(policy: Policy): void {
+    this.router.navigate(['/individual-policy'], {
+      state: { policy }
+    });
   }
 
   openUploadForm() {

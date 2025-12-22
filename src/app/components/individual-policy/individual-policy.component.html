@@ -1,0 +1,51 @@
+<div class="individual-policy-container">
+  <div class="policy-header">
+    <button class="back-btn" (click)="goBack()">
+      <i class="pi pi-arrow-left"></i>
+      Back
+    </button>
+    <h1 class="title">{{ policy?.name }}</h1>
+  </div>
+
+  <div class="policy-files-grid">
+    <div class="file-panel">
+      <div class="file-panel-title">
+        <span>Document</span>
+        <div class="file-panel-actions">
+          <button class="icon-btn" type="button" title="Open in new tab" (click)="$event.stopPropagation(); openLeftInNewTab()">
+            <i class="pi pi-external-link"></i>
+          </button>
+          <button class="icon-btn" type="button" title="Download" (click)="$event.stopPropagation(); downloadLeft()">
+            <i class="pi pi-download"></i>
+          </button>
+        </div>
+      </div>
+      <ng-container *ngIf="leftUrl; else noLeft">
+        <iframe class="file-frame" [src]="leftUrl" title="Policy Document"></iframe>
+      </ng-container>
+      <ng-template #noLeft>
+        <div class="file-empty">No document available.</div>
+      </ng-template>
+    </div>
+
+    <div class="file-panel">
+      <div class="file-panel-title">
+        <span>Policy Brief</span>
+        <div class="file-panel-actions">
+          <button class="icon-btn" type="button" title="Open in new tab" (click)="$event.stopPropagation(); openRightInNewTab()">
+            <i class="pi pi-external-link"></i>
+          </button>
+          <button class="icon-btn" type="button" title="Download" (click)="$event.stopPropagation(); downloadRight()">
+            <i class="pi pi-download"></i>
+          </button>
+        </div>
+      </div>
+      <ng-container *ngIf="rightUrl; else noRight">
+        <iframe class="file-frame" [src]="rightUrl" title="Policy Brief"></iframe>
+      </ng-container>
+      <ng-template #noRight>
+        <div class="file-empty">No policy brief available.</div>
+      </ng-template>
+    </div>
+  </div>
+</div>

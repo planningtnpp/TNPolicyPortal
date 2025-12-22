@@ -22,7 +22,7 @@
     </div>
 
     <div class="practices-grid">
-      <div *ngFor="let policy of filteredPolicies" class="practice-card">
+      <div *ngFor="let policy of filteredPolicies" class="practice-card" (click)="openPolicy(policy)">
         <div class="practice-card-actions">
           <button class="card-action-btn" type="button" title="Edit" (click)="onEditPractice(policy, $event)">
             <i class="pi pi-pencil"></i>

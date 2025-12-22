@@ -67,6 +67,12 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
     void this.downloadViaFetch(fileUrl, downloadName);
   }
 
+  openPdfInNewTab(): void {
+    const fileUrl = this.practice?.fileUrl;
+    if (!fileUrl) return;
+    window.open(fileUrl, '_blank', 'noopener');
+  }
+
   private async loadPdf(fileUrl: string): Promise<void> {
     try {
       const response = await fetch(fileUrl, { credentials: 'include' });
@@ -78,11 +84,19 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
       this.pdfBlob = pdfBlob;
 
       this.pdfObjectUrl = URL.createObjectURL(pdfBlob);
-      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfObjectUrl);
+      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.toEmbeddedViewerUrl(this.pdfObjectUrl));
     } catch {
       // Fallback: try direct embed (works when server allows inline rendering)
-      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(fileUrl);
+      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.toEmbeddedViewerUrl(fileUrl));
     }
+  }
+
+  private toEmbeddedViewerUrl(url: string): string {
+    const flags = 'toolbar=0&navpanes=0&scrollbar=0';
+    if (url.includes('#')) {
+      return `${url}&${flags}`;
+    }
+    return `${url}#${flags}`;
   }
 
   private async downloadViaFetch(fileUrl: string, downloadName: string): Promise<void> {
@@ -103,7 +117,8 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
     } catch {
       // No direct-URL fallback here: browsers may open the PDF instead of downloading.
       // If fetch is blocked (CORS/auth), we cannot force a download safely from the client.
-      console.warn('PDF download failed (fetch blocked).');
+      console.warn('PDF download failed (fetch blocked). Falling back to opening in new tab.');
+      window.open(fileUrl, '_blank', 'noopener');
     }
   }
 
