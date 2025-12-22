@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { SectorService } from '../../services/sector.service';
@@ -34,6 +35,9 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
   
   // Internal state properties
   filteredPolicies: Policy[] = [];
+  private policiesFromApi: Policy[] = [];
+  private subscriptions = new Subscription();
+  private appliedPolicyFilters: any = {};
   showUploadForm: boolean = false;
   currentFormType: 'practice' | 'policy' | 'data' = 'policy';
   isLoading: boolean = false;
@@ -58,11 +62,16 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Initialization handled in constructor
+    this.subscriptions.add(
+      this.sectorService.policyFilters$.subscribe((filters: any) => {
+        this.appliedPolicyFilters = filters ?? {};
+        this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
+      })
+    );
   }
 
   ngOnDestroy(): void {
-    // Cleanup if needed
+    this.subscriptions.unsubscribe();
   }
 
   async searchPolicies(query: string) {
@@ -73,26 +82,70 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
     // Call API to search policies
     await this.sectorService.searchPolicies(query, 1, 100).then((results: any) => {
       // Handle response structure
-      if (results && results.data && Array.isArray(results.data.policiesData)) {
-        this.filteredPolicies = results.data.policyData;
+      if (results && results.data && Array.isArray(results.data.policyData)) {
+        this.policiesFromApi = results.data.policyData;
       } else if (Array.isArray(results)) {
-        this.filteredPolicies = results;
+        this.policiesFromApi = results;
       } else {
-        this.filteredPolicies = [];
+        this.policiesFromApi = [];
       }
+
+      this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
       this.isLoading = false;
       this.dataLoaded = true;
     }).catch((err) => {
       console.error('Search error:', err);
       // Fallback to local filtering if API fails
       const lowerQuery = query.toLowerCase();
-      this.filteredPolicies = this.policies.filter(policy =>
+      this.policiesFromApi = this.policies.filter(policy =>
         policy.name.toLowerCase().includes(lowerQuery) ||
         policy.policyLabel?.toLowerCase().includes(lowerQuery) ||
         policy.department.toLowerCase().includes(lowerQuery)
       );
+      this.filteredPolicies = this.applyPolicyFiltersToList(this.policiesFromApi);
       this.isLoading = false;
       this.dataLoaded = true;
+    });
+  }
+
+  private applyPolicyFiltersToList(list: Policy[]): Policy[] {
+    const filters = this.appliedPolicyFilters ?? {};
+
+    const years: any[] = Array.isArray(filters.year) ? filters.year : [];
+    const departments: any[] = Array.isArray(filters.department) ? filters.department : [];
+    const sectors: any[] = Array.isArray(filters.sectors) ? filters.sectors : [];
+    const policyLabels: any[] = Array.isArray(filters.policyLabel) ? filters.policyLabel : [];
+
+    return (list ?? []).filter((p: Policy) => {
+      if (years.length > 0) {
+        const py = (p.year as any);
+        if (!years.includes(py) && !years.includes(Number(py))) {
+          return false;
+        }
+      }
+
+      if (departments.length > 0) {
+        const dep = (p.department ?? '').toString().toLowerCase();
+        if (!departments.some(d => dep === (d ?? '').toString().toLowerCase())) {
+          return false;
+        }
+      }
+
+      if (policyLabels.length > 0) {
+        const pl = (p.policyLabel ?? '').toString().toLowerCase();
+        if (!policyLabels.some(v => pl === (v ?? '').toString().toLowerCase())) {
+          return false;
+        }
+      }
+
+      if (sectors.length > 0) {
+        const ps = (p.sectors ?? '').toString().toLowerCase();
+        if (!sectors.some(s => ps.includes((s ?? '').toString().toLowerCase()))) {
+          return false;
+        }
+      }
+
+      return true;
     });
   }
 

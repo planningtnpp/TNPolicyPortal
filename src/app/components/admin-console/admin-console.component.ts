@@ -24,7 +24,7 @@ import { ActionButtonsComponent } from '../action-buttons/action-buttons.compone
   templateUrl: './admin-console.component.html',
   styleUrls: ['./admin-console.component.scss']
 })
-export class AdminConsoleComponent implements OnInit {
+export class AdminConsoleComponent implements OnInit, OnDestroy {
   records: BestPractice[] = [];
 
   policies: Array<{ policy: string; count: number }> = [];
@@ -34,7 +34,7 @@ export class AdminConsoleComponent implements OnInit {
   dataSearchQuery: string = '';
   searchQuery: string = ''; // For policies tab
   bestPracticesSearchQuery: string = '';
-  activeTab: number = 0;
+  activeTab: number = 1;
   sidebarCollapsed: boolean = false;
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();
@@ -324,7 +324,15 @@ export class AdminConsoleComponent implements OnInit {
 
   onApplyFilters(filterPayload: any): void {
     console.log('Applied filters:', filterPayload);
-    this.sectorService.applyBestPracticesFilters(filterPayload);
+    if (this.activeTab === 0) {
+      this.sectorService.applyBestPracticesFilters(filterPayload);
+      return;
+    }
+
+    if (this.activeTab === 1) {
+      this.sectorService.applyPolicyFilters(filterPayload);
+      return;
+    }
   }
 
   onBestPracticesSearchEnter(): void {

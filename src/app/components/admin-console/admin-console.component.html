@@ -25,6 +25,7 @@
     <app-filter-sidebar
       *ngIf="activeTab !== 3"
       [sidebarCollapsed]="sidebarCollapsed"
+      [pageSelected]="activeTab === 0 ? 'Best Practice' : (activeTab === 1 ? 'policy' : 'data')"
       (applyFiltersEvent)="onApplyFilters($event)"
     ></app-filter-sidebar>
 
@@ -84,7 +85,7 @@
           (onDeletePolicyEvent)="onDeletePolicy()"
         ></app-policies-tab>
 
-        <!-- Policies Upload Form Modal -->
+        <!-- Policies Upload Form uploadModal -->
         <div class="modal-backdrop" *ngIf="showUploadForm && currentFormType === 'policy'">
           <div class="modal-dialog">
             <app-policies-form

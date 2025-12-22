@@ -1,60 +1,73 @@
-<div class="best-practices-container">
-  <div class="practices-header">
-    <div class="search-container">
-      <i class="pi pi-search"></i>
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Search policies..." 
-        [(ngModel)]="searchQuery"
-        (keyup)="searchPolicies(searchQuery)"
-      >
+<div>
+  <!-- Loader - Show while API is loading -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Loading policies...</p>
     </div>
-    <app-action-buttons
-      type="policy"
-      [isEditDisabled]="!isEditEnabled()"
-      [isDeleteDisabled]="!isDeleteEnabled()"
-      (uploadClicked)="openUploadForm()"
-      (editClicked)="onEditPolicy()"
-      (deleteClicked)="onDeletePolicy()"
-    ></app-action-buttons>
   </div>
 
-  <div class="tab-content">
-    <p class="tab-description">Linked policies and regulatory frameworks</p>
-    
-    <div class="policies-grid" *ngIf="!isLoading">
-      <div *ngFor="let policy of filteredPolicies" class="policy-card" [class.selected]="isPolicySelected(policy)">
-        <div class="policy-card-checkbox">
-          <p-checkbox 
+  <!-- Main Content - Show after API call completes -->
+  <div class="best-practices-container" *ngIf="dataLoaded">
+    <div class="practices-header" *ngIf="!hideActionButtons">
+      <div class="search-container">
+        <i class="pi pi-search"></i>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search policies..."
+          [(ngModel)]="searchQuery"
+          (keyup)="searchPolicies(searchQuery)"
+        >
+      </div>
+      <app-action-buttons
+        type="policy"
+        [isEditDisabled]="!isEditEnabled()"
+        [isDeleteDisabled]="!isDeleteEnabled()"
+        (uploadClicked)="openUploadForm()"
+        (editClicked)="onEditPolicy()"
+        (deleteClicked)="onDeletePolicy()"
+      ></app-action-buttons>
+    </div>
+
+    <div class="practices-grid">
+      <div *ngFor="let policy of filteredPolicies" class="practice-card" [class.selected]="isPolicySelected(policy)">
+        <div class="policy-card-checkbox" (click)="$event.stopPropagation()">
+          <p-checkbox
             [binary]="true"
             [ngModel]="isPolicySelected(policy)"
             (ngModelChange)="onCheckboxChange(policy)"
             class="card-checkbox"
           ></p-checkbox>
         </div>
-        <div class="policy-card-image">
+
+        <div class="practice-card-image">
           <img [src]="getPolicyImage(policy)" [alt]="policy.name" (error)="onImageError($event)">
-          <div class="policy-overlay">
-            <span class="policy-badge">{{ getPolicyType(policy.name) }}</span>
+          <div class="practice-overlay">
+            <span class="practice-badge">{{ getPolicyType(policy.name) }}</span>
           </div>
         </div>
-        <div class="policy-card-content">
+
+        <div class="practice-card-content">
           <h3>{{ policy.name }}</h3>
-          <div class="policy-meta">
-            <span class="meta-label">{{ policy.department }}</span>
-            <span class="meta-label">{{ policy.year }}</span>
+          <div class="practice-footer">
+            <div class="practice-meta">
+              <span class="meta-item">
+                <i class="pi pi-briefcase"></i>
+                {{ policy.department }}
+              </span>
+              <span class="meta-item">
+                <i class="pi pi-calendar"></i>
+                {{ policy.year }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div *ngIf="isLoading" class="loading">
-      <p>Loading policies...</p>
-    </div>
-
-    <div *ngIf="!isLoading && filteredPolicies.length === 0" class="no-data">
-      <p>📭 No policies available</p>
+      <div *ngIf="filteredPolicies.length === 0" class="no-data">
+        <p>No policies available</p>
+      </div>
     </div>
   </div>
 </div>

@@ -68,6 +68,11 @@ export class SectorService {
   // Search query stored as an object so it can be merged via spread (e.g., { name: 'foo' })
   bestPracticeQuery: { name?: string } = {};
 
+  // Stores the latest applied Policy filters globally.
+  policyFilters: any = {};
+  // Subject to publish applied filters for policies (e.g., from FilterSidebar)
+  policyFilters$ = new Subject<any>();
+
   constructor(private http: HttpClient) { }
 
   /**
@@ -236,7 +241,7 @@ export class SectorService {
     if (editData) {
       return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updatePolicy`, record));
     } else {
-      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertBestPractices`, record));
+      return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/insertPolicy`, record));
     }
   }
 
@@ -269,6 +274,16 @@ export class SectorService {
 
     // Trigger BestPracticesTab to re-run search with empty payload.
     this.bestPracticesFilters$.next(this.bestPracticeFilters);
+  }
+
+  applyPolicyFilters(filters: any): void {
+    this.policyFilters = { ...(filters ?? {}) };
+    this.policyFilters$.next(this.policyFilters);
+  }
+
+  clearPolicyFilters(): void {
+    this.policyFilters = {};
+    this.policyFilters$.next(this.policyFilters);
   }
 
   publishBestPracticesSearch(query: string): void {

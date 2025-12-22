@@ -38,14 +38,14 @@ interface FormData {
 interface PolicyFormData {
   documentId?: string;
   name: string;
-  image: File | null;
-  file: File | null;
-  policyBrief: File | null;
   policyLabel: string;
   department: string;
   sectors: string;
   year: number;
   description: string;
+  image: File | null;
+  file: File | null;
+  policyBrief: File | null;
 }
 
 @Component({
@@ -92,14 +92,14 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   policyFormData: PolicyFormData = {
     name: '',
-    image: null,
-    file: null,
-    policyBrief: null,
     policyLabel: '',
     department: '',
     sectors: '',
     year: new Date().getFullYear(),
-    description: ''
+    description: '',
+    image: null,
+    file: null,
+    policyBrief: null
   };
 
   // Dropdown options - Using centralized FILTER_OPTIONS
@@ -350,7 +350,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
     const file = event.target.files[0];
     if (file) {
       // Check if an image is already attached
-      if (this.formData.image) {
+      const existingImage = this.pageSelected === 'policy' ? this.policyFormData.image : this.formData.image;
+      if (existingImage) {
         this.messageService.add({
           severity: 'warn',
           summary: 'Image Already Attached',
@@ -373,7 +374,11 @@ export class CommonFormComponent implements OnInit, OnChanges {
         return;
       }
       
-      this.formData.image = file;
+      if (this.pageSelected === 'policy') {
+        this.policyFormData.image = file;
+      } else {
+        this.formData.image = file;
+      }
       const reader = new FileReader();
       reader.onload = (e: any) => (this.imagePreview = e.target.result);
       reader.readAsDataURL(file);
@@ -412,13 +417,21 @@ export class CommonFormComponent implements OnInit, OnChanges {
         return;
       }
       
-      this.formData.file = file;
+      if (this.pageSelected === 'policy') {
+        this.policyFormData.file = file;
+      } else {
+        this.formData.file = file;
+      }
       this.uploadedFileName = file.name;
     }
   }
 
   removeImage(): void {
-    this.formData.image = null;
+    if (this.pageSelected === 'policy') {
+      this.policyFormData.image = null;
+    } else {
+      this.formData.image = null;
+    }
     this.imagePreview = null;
     if (this.imageInputRef) {
       this.imageInputRef.value = '';
@@ -427,7 +440,11 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   removeFile(): void {
-    this.formData.file = null;
+    if (this.pageSelected === 'policy') {
+      this.policyFormData.file = null;
+    } else {
+      this.formData.file = null;
+    }
     this.uploadedFileName = null;
     this.cdr.markForCheck();
   }
@@ -733,14 +750,14 @@ export class CommonFormComponent implements OnInit, OnChanges {
     };
     this.policyFormData = {
       name: '',
-      image: null,
-      file: null,
-      policyBrief: null,
       policyLabel: '',
       department: '',
       sectors: '',
       year: new Date().getFullYear(),
-      description: ''
+      description: '',
+      image: null,
+      file: null,
+      policyBrief: null
     };
     this.subSectors = [];
     this.imagePreview = null;

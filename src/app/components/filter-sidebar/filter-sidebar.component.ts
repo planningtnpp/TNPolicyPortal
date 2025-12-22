@@ -85,6 +85,11 @@ export class FilterSidebarComponent implements OnInit {
     { label: 'National', value: 'national', selected: false },
     { label: 'State', value: 'state', selected: false }
   ];
+
+  policyTypeOptions: any[] = [
+    { label: 'Policy', value: 'policy', selected: false },
+    { label: 'Policy Note', value: 'policy-note', selected: false }
+  ];
   selectedStateCode: string | null = null;
   selectedImplementationLevel: string | null = null;
   isIndiaSelected: boolean = false;
@@ -108,6 +113,7 @@ export class FilterSidebarComponent implements OnInit {
   ministrySearch = '';
   departmentSearch = '';
   scopeSearch = '';
+  policyTypeSearch = '';
 
   // Filtered options for display
   filteredImplementationOptions: any[] = [];
@@ -122,6 +128,7 @@ export class FilterSidebarComponent implements OnInit {
   filteredMinistryOptions: any[] = [];
   filteredDepartmentOptions: any[] = [];
   filteredScopeOptions: any[] = [];
+  filteredPolicyTypeOptions: any[] = [];
 
   // Template references for focus management
   searchInputRefs: { [key: string]: any } = {};
@@ -203,6 +210,7 @@ export class FilterSidebarComponent implements OnInit {
     this.filteredMinistryOptions = [...this.ministryOptions];
     this.filteredDepartmentOptions = [...this.departmentOptions];
     this.filteredScopeOptions = [...this.scopeOptions];
+    this.filteredPolicyTypeOptions = [...this.policyTypeOptions];
   }
 
   filterOptions(searchTerm: string, options: any[]): any[] {
@@ -227,7 +235,8 @@ export class FilterSidebarComponent implements OnInit {
       year: { options: this.yearOptions, filteredKey: 'filteredYearOptions' },
       ministry: { options: this.ministryOptions, filteredKey: 'filteredMinistryOptions' },
       department: { options: this.departmentOptions, filteredKey: 'filteredDepartmentOptions' },
-      scope: { options: this.scopeOptions, filteredKey: 'filteredScopeOptions' }
+      scope: { options: this.scopeOptions, filteredKey: 'filteredScopeOptions' },
+      policyType: { options: this.policyTypeOptions, filteredKey: 'filteredPolicyTypeOptions' }
     };
 
     if (optionMap[filterKey]) {
@@ -418,7 +427,12 @@ export class FilterSidebarComponent implements OnInit {
       districts: this.districtOptions,
       sectors: this.sectorOptions,
       themes: this.themeOptions,
-      contentType: this.contentTypeOptions
+      contentType: this.contentTypeOptions,
+      year: this.yearOptions,
+      ministry: this.ministryOptions,
+      department: this.departmentOptions,
+      scope: this.scopeOptions,
+      policyType: this.policyTypeOptions
     };
 
     const options = filterMap[filterKey];
@@ -448,7 +462,12 @@ export class FilterSidebarComponent implements OnInit {
       districts: 'filteredDistrictOptions',
       sectors: 'filteredSectorOptions',
       themes: 'filteredThemeOptions',
-      contentType: 'filteredContentTypeOptions'
+      contentType: 'filteredContentTypeOptions',
+      year: 'filteredYearOptions',
+      ministry: 'filteredMinistryOptions',
+      department: 'filteredDepartmentOptions',
+      scope: 'filteredScopeOptions',
+      policyType: 'filteredPolicyTypeOptions'
     };
 
     if (filteredMap[filterKey]) {
@@ -523,6 +542,11 @@ export class FilterSidebarComponent implements OnInit {
     });
     this.themeOptions?.forEach((opt: any) => opt.selected = false);
     this.contentTypeOptions?.forEach((opt: any) => opt.selected = false);
+    this.yearOptions?.forEach((opt: any) => (opt.selected = false));
+    this.ministryOptions?.forEach((opt: any) => (opt.selected = false));
+    this.departmentOptions?.forEach((opt: any) => (opt.selected = false));
+    this.scopeOptions?.forEach((opt: any) => (opt.selected = false));
+    this.policyTypeOptions?.forEach((opt: any) => (opt.selected = false));
     this.selectedStateCode = null;
     this.isIndiaSelected = false;
     
@@ -535,6 +559,11 @@ export class FilterSidebarComponent implements OnInit {
     this.subSectorsSearch = '';
     this.themesSearch = '';
     this.contentTypeSearch = '';
+    this.yearSearch = '';
+    this.ministrySearch = '';
+    this.departmentSearch = '';
+    this.scopeSearch = '';
+    this.policyTypeSearch = '';
     
     // Clear expanded sectors
     this.expandedSectors = {};
@@ -545,12 +574,35 @@ export class FilterSidebarComponent implements OnInit {
     // Clear the applied payload and trigger API refresh.
     if (this.pageSelected === 'Best Practice') {
       this.sectorService.clearBestPracticesPayload();
+    } else if (this.pageSelected === 'policy') {
+      this.sectorService.clearPolicyFilters();
     } else {
       this.clearFiltersEvent.emit();
     }
   }
 
   applyFilters() {
+    if (this.pageSelected === 'policy') {
+      const selectedYears = this.yearOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+      const selectedDepartments = this.departmentOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+      const selectedScopes = this.scopeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+      const selectedPolicyTypes = this.policyTypeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+      const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+
+      const filterPayload = {
+        year: selectedYears,
+        department: selectedDepartments,
+        scope: selectedScopes,
+        policyLabel: selectedPolicyTypes,
+        sectors: selectedSectors,
+        page: 1,
+        count: 100
+      };
+
+      this.applyFiltersEvent.emit(filterPayload);
+      return;
+    }
+
     // Collect selected filters
     const selectedImplementation = this.implementationOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     const selectedCountries = this.countriesOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];

@@ -1,3 +1,37 @@
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+  min-height: 400px;
+
+  .loader {
+    text-align: center;
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    p {
+      color: #666;
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 .best-practices-container {
   padding: 2rem;
   background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
@@ -22,7 +56,7 @@
       i {
         position: absolute;
         left: 1rem;
-        color: #667eea;
+        color: var(--tn-primary);
         font-size: 1.1rem;
       }
 
@@ -37,7 +71,7 @@
 
         &:focus {
           outline: none;
-          border-color: #667eea;
+          border-color: var(--tn-primary);
           box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
 
@@ -48,51 +82,42 @@
     }
   }
 
-  .tab-content {
-    .tab-description {
-      font-size: 0.95rem;
-      color: #666;
-      margin-bottom: 1.5rem;
-      font-weight: 500;
-    }
-  }
-
-  .policies-grid {
+  .practices-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
     margin-bottom: 2rem;
 
-    .policy-card {
+    .practice-card {
       background: white;
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       position: relative;
-      border: 2px solid transparent;
-
-      &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
-      }
+      border: 1px solid rgba(102, 126, 234, 0.1);
 
       &.selected {
-        border-color: #667eea;
+        border: 2px solid rgba(102, 126, 234, 0.35);
       }
 
       .policy-card-checkbox {
         position: absolute;
         top: 1rem;
         left: 1rem;
-        z-index: 10;
-        background: white;
-        padding: 0.25rem;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 50;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid rgba(102, 126, 234, 0.25);
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
 
         ::ng-deep .p-checkbox {
           .p-checkbox-box {
@@ -101,91 +126,144 @@
             transition: all 0.3s ease;
 
             &.p-highlight {
-              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-              border-color: #667eea;
+              background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+              border-color: var(--tn-primary);
             }
           }
         }
       }
 
-      .policy-card-image {
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: 1;
+      }
+
+      &:hover {
+        transform: translateY(-8px) translateX(-2px);
+        box-shadow: 0 16px 40px rgba(102, 126, 234, 0.25);
+        border-color: rgba(102, 126, 234, 0.3);
+
+        &::before {
+          transform: scaleX(1);
+        }
+
+        .practice-card-image img {
+          transform: scale(1.1);
+        }
+      }
+
+      .practice-card-image {
         position: relative;
-        height: 200px;
+        height: 160px;
         overflow: hidden;
+        z-index: 1;
 
         img {
           width: 100%;
           height: 100%;
           object-fit: cover;
           transition: transform 0.3s ease;
+
+          &.image-failed {
+            opacity: 0.8;
+            background-color: #f5f5f5;
+          }
         }
 
         &:hover img {
           transform: scale(1.05);
         }
 
-        .policy-overlay {
+        .practice-overlay {
           position: absolute;
           bottom: 0;
           left: 0;
           right: 0;
+          z-index: 2;
+          pointer-events: none;
           background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
           padding: 1rem;
           display: flex;
           align-items: flex-end;
           height: 100%;
           justify-content: flex-end;
-
-          .policy-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-          }
         }
       }
 
-      .policy-card-content {
-        padding: 1.5rem;
+      .practice-card-content {
+        padding: 1rem;
         flex: 1;
         display: flex;
         flex-direction: column;
+        background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
+
+        .practice-badge {
+          background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);
+          color: white;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          align-self: flex-start;
+          margin-bottom: 0.75rem;
+        }
 
         h3 {
-          font-size: 1.1rem;
+          font-size: 1.15rem;
           margin: 0 0 1rem 0;
-          color: #333;
-          font-weight: 600;
-          line-height: 1.4;
+          color: #2d3748;
+          font-weight: 700;
+          line-height: 1.5;
           overflow: hidden;
           text-overflow: ellipsis;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           line-clamp: 2;
           -webkit-box-orient: vertical;
+          letter-spacing: -0.3px;
         }
 
-        .policy-meta {
+        .practice-meta {
           display: flex;
-          align-items: center;
-          gap: 0.5rem;
+          flex-direction: column;
+          gap: 0.75rem;
+          margin-bottom: auto;
 
-          .meta-label {
+          .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
             font-size: 0.9rem;
-            color: #666;
-            display: inline-block;
-            background: #f5f5f5;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
+            color: var(--tn-primary);
+            font-weight: 500;
+            padding: 0.5rem 0;
+
+            i {
+              color: var(--tn-primary);
+              font-size: 1.1rem;
+              min-width: 18px;
+            }
           }
+        }
+
+        .practice-footer {
+          border-top: 1px solid rgba(102, 126, 234, 0.1);
         }
       }
     }
   }
 
   .no-data {
+    grid-column: 1 / -1;
     text-align: center;
     padding: 3rem 2rem;
     color: #999;
@@ -193,6 +271,14 @@
 
     p {
       margin: 0;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .best-practices-container {
+    .practices-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 }
@@ -210,7 +296,7 @@
       }
     }
 
-    .policies-grid {
+    .practices-grid {
       grid-template-columns: 1fr;
     }
   }
