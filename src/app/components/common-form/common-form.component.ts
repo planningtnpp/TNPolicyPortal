@@ -396,7 +396,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
       (isStateEnabled && !this.formData.state) || // State mandatory only when enabled (domestic)
       (isDistrictEnabled && !this.formData.district) || // District mandatory only when enabled
       !this.formData.sectors ||
+      (this.formData.sectors && !this.formData.subSectors) || // Sub-Sectors mandatory when sector is selected
       !this.formData.crossCuttingThemes ||
+      !this.formData.sdg || this.formData.sdg.length === 0 || // SDG mandatory
       !this.formData.description ||
       (!this.formData.image && !(isEditMode && hasExistingImage)) ||
       (!this.formData.file && !(isEditMode && hasExistingFile))
@@ -807,13 +809,13 @@ export class CommonFormComponent implements OnInit, OnChanges {
     const hasExistingFile = !!this.editData?.fileUrl;
     
     // Check if countries dropdown is enabled (when level of implementation is 'international')
-    const isCountriesEnabled = this.formData.levelOfImplementation === 'international';
+    const isCountriesEnabled = this.formData.levelOfImplementation?.toLowerCase() === 'international';
     
     // Check if state dropdown is enabled (when level of implementation is 'domestic')
-    const isStateEnabled = this.formData.levelOfImplementation === 'domestic';
+    const isStateEnabled = this.formData.levelOfImplementation?.toLowerCase() === 'domestic';
     
     // Check if district dropdown is enabled (when state is 'Tamil Nadu' and not international)
-    const isDistrictEnabled = this.formData.state === 'Tamil Nadu' && this.formData.levelOfImplementation !== 'international';
+    const isDistrictEnabled = this.formData.state === 'Tamil Nadu' && this.formData.levelOfImplementation?.toLowerCase() !== 'international';
     
     // Validate Name
     if (!this.formData.name) {
@@ -845,9 +847,19 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.validationErrors.set('sectors', 'Sector is required');
     }
     
+    // Validate Sub-Sectors (only if a sector is selected)
+    if (this.formData.sectors && !this.formData.subSectors) {
+      this.validationErrors.set('subSectors', 'Sub-Sectors is required');
+    }
+    
     // Validate Cross-cutting Themes
     if (!this.formData.crossCuttingThemes) {
       this.validationErrors.set('crossCuttingThemes', 'Cross-cutting Themes is required');
+    }
+    
+    // Validate SDG
+    if (!this.formData.sdg || this.formData.sdg.length === 0) {
+      this.validationErrors.set('sdg', 'SDG is required');
     }
     
     // Validate Description

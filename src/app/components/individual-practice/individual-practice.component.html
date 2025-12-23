@@ -46,14 +46,14 @@
     <!-- Details Card (Right) -->
     <div class="practice-metadata-sidebar">
       <div class="metadata-card">
-        <div class="metadata-group" *ngIf="getLocationDisplay(practice)">
-          <label>Location</label>
-          <div class="metadata-value">{{ getLocationDisplay(practice) }}</div>
+        <div class="metadata-group" *ngIf="practice.levelOfImplementation">
+          <label>Level of Implementation</label>
+          <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
         </div>
 
-        <div class="metadata-group" *ngIf="practice.district">
-          <label>District</label>
-          <div class="metadata-value">{{ practice.district }}</div>
+        <div class="metadata-group" *ngIf="practice.countries">
+          <label>Country</label>
+          <div class="metadata-value">{{ practice.countries }}</div>
         </div>
 
         <div class="metadata-group" *ngIf="practice.state">
@@ -61,9 +61,9 @@
           <div class="metadata-value">{{ practice.state }}</div>
         </div>
 
-        <div class="metadata-group" *ngIf="practice.country">
-          <label>Country</label>
-          <div class="metadata-value">{{ practice.country }}</div>
+        <div class="metadata-group" *ngIf="practice.district">
+          <label>District</label>
+          <div class="metadata-value">{{ practice.district }}</div>
         </div>
 
         <div class="metadata-group" *ngIf="practice.sectors">
@@ -76,9 +76,16 @@
           <div class="metadata-value">{{ practice.subSectors }}</div>
         </div>
 
-        <div class="metadata-group" *ngIf="practice.levelOfImplementation">
-          <label>Level of Implementation</label>
-          <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
+        <div class="metadata-group" *ngIf="practice.crossCuttingThemes">
+          <label>Cross-cutting Themes</label>
+          <div class="metadata-value">{{ practice.crossCuttingThemes }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="practice.sdg && practice.sdg.length > 0">
+          <label>SDG</label>
+          <div class="metadata-value">
+            <div *ngFor="let sdg of practice.sdg" class="sdg-item">{{ sdg }}</div>
+          </div>
         </div>
       </div>
     </div>

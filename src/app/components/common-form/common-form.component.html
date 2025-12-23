@@ -35,7 +35,7 @@
       <div class="form-group">
         <label class="form-label">
           Countries
-          <span class="required" *ngIf="formData.levelOfImplementation === 'international' || formData.levelOfImplementation === 'International'">*</span>
+          <span class="required" *ngIf="formData.levelOfImplementation?.toLowerCase() === 'international'">*</span>
         </label>
         <p-select 
           [options]="countries" 
@@ -45,7 +45,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.levelOfImplementation !== 'international' && formData.levelOfImplementation !== 'International'"
+          [disabled]="formData.levelOfImplementation.toLowerCase() !== 'international'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search countries...'"
@@ -55,7 +55,7 @@
       <div class="form-group">
         <label class="form-label">
           State 
-          <span class="required" *ngIf="formData.levelOfImplementation === 'domestic' && formData.countries === 'India'">*</span>
+          <span class="required" *ngIf="formData.levelOfImplementation.toLowerCase() === 'domestic' && formData.countries === 'India'">*</span>
         </label>
         <p-select 
           [options]="states" 
@@ -65,7 +65,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.levelOfImplementation === 'international' || formData.countries !== 'India'"
+          [disabled]="formData.levelOfImplementation.toLowerCase() !== 'domestic' || formData.countries !== 'India'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search states...'"
@@ -75,7 +75,7 @@
       <div class="form-group">
         <label class="form-label">
           Districts 
-          <span class="required" *ngIf="formData.state === 'Tamil Nadu' && formData.levelOfImplementation !== 'international'">*</span>
+          <span class="required" *ngIf="formData.state === 'Tamil Nadu' && formData.levelOfImplementation.toLowerCase() !== 'international'">*</span>
         </label>
         <p-select 
           [options]="districts" 
@@ -85,7 +85,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.state !== 'Tamil Nadu' || formData.levelOfImplementation === 'international'"
+          [disabled]="formData.state !== 'Tamil Nadu' || formData.levelOfImplementation.toLowerCase() === 'international'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search districts...'"
@@ -108,7 +108,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Sub-Sectors</label>
+        <label class="form-label">Sub-Sectors <span class="required" *ngIf="formData.sectors">*</span></label>
         <p-select 
           [options]="subSectors" 
           [(ngModel)]="formData.subSectors"
@@ -124,7 +124,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Cross-cutting Themes</label>
+        <label class="form-label">Cross-cutting Themes <span class="required">*</span></label>
         <p-select 
           [options]="themes" 
           [(ngModel)]="formData.crossCuttingThemes"
@@ -140,14 +140,14 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">SDG</label>
+        <label class="form-label">SDG <span class="required">*</span></label>
         <p-multiselect
           [options]="sdgGoalOptions"
           [(ngModel)]="formData.sdg"
           name="sdg"
           placeholder="Select SDG"
           optionLabel="label"
-          optionValue="value"
+          optionValue="label"
           [styleClass]="'w-full'"
           [filter]="true"
           filterBy="label"
