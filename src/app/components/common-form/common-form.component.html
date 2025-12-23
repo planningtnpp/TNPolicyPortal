@@ -35,7 +35,7 @@
       <div class="form-group">
         <label class="form-label">
           Countries
-          <span class="required" *ngIf="formData.levelOfImplementation === 'international'">*</span>
+          <span class="required" *ngIf="formData.levelOfImplementation === 'international' || formData.levelOfImplementation === 'International'">*</span>
         </label>
         <p-select 
           [options]="countries" 
@@ -45,7 +45,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.levelOfImplementation === 'domestic'"
+          [disabled]="formData.levelOfImplementation !== 'international' && formData.levelOfImplementation !== 'International'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search countries...'"
@@ -55,7 +55,7 @@
       <div class="form-group">
         <label class="form-label">
           State 
-          <span class="required" *ngIf="formData.levelOfImplementation === 'domestic'">*</span>
+          <span class="required" *ngIf="formData.levelOfImplementation === 'domestic' && formData.countries === 'India'">*</span>
         </label>
         <p-select 
           [options]="states" 
@@ -65,7 +65,7 @@
           optionLabel="label"
           optionValue="value"
           [styleClass]="'w-full'"
-          [disabled]="formData.levelOfImplementation === 'international'"
+          [disabled]="formData.levelOfImplementation === 'international' || formData.countries !== 'India'"
           [filter]="true"
           filterBy="label"
           [filterPlaceholder]="'Search states...'"
@@ -143,8 +143,8 @@
         <label class="form-label">SDG</label>
         <p-multiselect
           [options]="sdgGoalOptions"
-          [(ngModel)]="formData.sdgGoals"
-          name="sdgGoals"
+          [(ngModel)]="formData.sdg"
+          name="sdg"
           placeholder="Select SDG"
           optionLabel="label"
           optionValue="value"

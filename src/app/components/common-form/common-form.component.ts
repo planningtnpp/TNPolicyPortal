@@ -27,7 +27,7 @@ interface FormData {
   sectors: string;
   subSectors: string;
   crossCuttingThemes: string;
-  sdgGoals: string[];
+  sdg: string[];
   description: string;
   isPrivate: boolean;
   scope?: string;
@@ -121,7 +121,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     sectors: '',
     subSectors: '',
     crossCuttingThemes: '',
-    sdgGoals: [],
+    sdg: [],
     description: '',
     isPrivate: false,
     scope: 'national',
@@ -476,7 +476,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
 
-      const sdgValue = (this.editData as any)?.sdgGoals ?? (this.editData as any)?.sdg ?? (this.editData as any)?.sdgs;
+      const sdgValue = (this.editData as any)?.sdg ?? (this.editData as any)?.sdgGoals ?? (this.editData as any)?.sdgs;
       const normalizedSdgGoals: string[] = [];
 
       const pushCode = (value: any) => {
@@ -514,7 +514,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
                 }
               }
             } else if (parsed && typeof parsed === 'object') {
-              const arr = parsed.sdgGoals ?? parsed.sdgs ?? parsed.sdg;
+              const arr = parsed.sdg ?? parsed.sdgGoals ?? parsed.sdgs;
               if (Array.isArray(arr)) {
                 for (const item of arr) {
                   if (item && typeof item === 'object') {
@@ -536,7 +536,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
           }
         }
       } else if (sdgValue && typeof sdgValue === 'object') {
-        const arr = (sdgValue as any).sdgGoals ?? (sdgValue as any).sdgs ?? (sdgValue as any).sdg;
+        const arr = (sdgValue as any).sdg ?? (sdgValue as any).sdgGoals ?? (sdgValue as any).sdgs;
         if (Array.isArray(arr)) {
           for (const item of arr) {
             if (item && typeof item === 'object') {
@@ -550,7 +550,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
         }
       }
 
-      this.formData.sdgGoals = Array.from(new Set(normalizedSdgGoals));
+      this.formData.sdg = Array.from(new Set(normalizedSdgGoals));
  
       
       if(this.editData.documentId )
@@ -785,13 +785,15 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
   // ========= LEVEL OF IMPLEMENTATION CHANGE ========= //
   onLevelOfImplementationChange(): void {
-    if (this.formData.levelOfImplementation === 'international') {
+    if (this.formData.levelOfImplementation?.toLowerCase() === 'international') {
       // Clear state and district when International is selected
       this.formData.state = '';
       this.formData.district = '';
-    } else if (this.formData.levelOfImplementation === 'domestic') {
-      // Set India as selected when Domestic is selected
+    } else if (this.formData.levelOfImplementation?.toLowerCase() === 'domestic') {
+      // Set India as selected and clear state/district when Domestic is selected
       this.formData.countries = 'India';
+      this.formData.state = '';
+      this.formData.district = '';
     }
     this.cdr.markForCheck();
   }
@@ -904,8 +906,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
     formData.append('sectors', this.formData.sectors);
     formData.append('subSectors', this.formData.subSectors);
     formData.append('crossCuttingThemes',this.formData.crossCuttingThemes);
-    if (Array.isArray(this.formData.sdgGoals) && this.formData.sdgGoals.length > 0) {
-      formData.append('sdgGoals', JSON.stringify(this.formData.sdgGoals));
+    if (Array.isArray(this.formData.sdg) && this.formData.sdg.length > 0) {
+      formData.append('sdg', this.formData.sdg.join(','));
     }
     formData.append('description', this.formData.description);
     
@@ -1119,7 +1121,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       sectors: '',
       subSectors: '',
       crossCuttingThemes: '',
-      sdgGoals: [],
+      sdg: [],
       description: '',
       isPrivate: false
     };
