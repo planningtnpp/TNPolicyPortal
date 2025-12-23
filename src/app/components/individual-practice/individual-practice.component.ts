@@ -55,8 +55,8 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
     const fileUrl = this.practice?.fileUrl;
     if (!fileUrl) return;
 
-    if (this.pdfObjectUrl) {
-      window.open(this.pdfObjectUrl, '_blank', 'noopener');
+    if (fileUrl) {
+      window.open(fileUrl, '_blank', 'noopener');
       return;
     }
 

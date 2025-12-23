@@ -1,5 +1,5 @@
 <!-- Filter Sidebar -->
-<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected !== 'policy'">
+<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected === 'Best Practice'">
   <div class="filter-container">
   <div class="sidebar-header">
     <h3>Filters</h3>
@@ -256,6 +256,41 @@
         </div>
       </div>
     </div>
+    <div class="filter-footer">
+      <div class="footer-buttons">
+        <button class="apply-btn" (click)="applyFilters()">Apply</button>
+        <button class="clear-btn" (click)="clearAllFilters()">Clear All</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Data Filter Sidebar -->
+<aside class="programmes-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="pageSelected === 'data'">
+  <div class="filter-container">
+    <div class="sidebar-header">
+      <h3>Filters</h3>
+    </div>
+
+    <!-- Sector Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('sectors')">
+        <span>Sector</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['sectors']">
+        <div class="filter-search">
+          <input #sectorsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sectors', sectorsSearch)" (focus)="registerSearchInput('sectors', sectorsInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredSectorOptions" class="filter-option">
+            <input type="checkbox" name="sectors" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('sectors', option)">
+              <span appEllipsisTooltip>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
     <div class="filter-footer">
       <div class="footer-buttons">
         <button class="apply-btn" (click)="applyFilters()">Apply</button>

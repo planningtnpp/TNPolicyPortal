@@ -1,72 +1,79 @@
 <div class="individual-policy-container">
-  <div class="policy-header">
-    <button class="back-btn" (click)="goBack()">
-      <i class="pi pi-arrow-left"></i>
-      Back
-    </button>
-    <h1 class="title">{{ policy?.name }}</h1>
+  <!-- Header Section -->
+  <div class="policy-header-section">
+    <!-- Title and Buttons -->
+    <div class="title-and-buttons">
+      <h1>{{ policy?.name }}</h1>
+      <div class="left-actions">
+        <button class="back-btn" (click)="goBack()">
+          <i class="pi pi-arrow-left"></i>
+          Back
+        </button>
+        <button class="btn-download" (click)="downloadLeft()" *ngIf="leftUrl">
+          <i class="pi pi-download"></i>
+          Download
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div class="policy-layout">
-    <!-- Left: Policy document viewer -->
-    <div class="file-panel">
-      <div class="file-panel-title">
-        <span>Policy</span>
-        <div class="file-panel-actions">
-          <button class="icon-btn" type="button" title="Open in new tab" (click)="$event.stopPropagation(); openLeftInNewTab()">
-            <i class="pi pi-external-link"></i>
-          </button>
-          <button class="icon-btn" type="button" title="Download" (click)="$event.stopPropagation(); downloadLeft()">
-            <i class="pi pi-download"></i>
-          </button>
+  <!-- Description Section at Top -->
+  <div class="description-section" *ngIf="policy?.description">
+    <div class="description-card">
+      <div class="metadata-group">
+        <label>Description</label>
+        <div class="metadata-value description-text">
+          <span>{{ policy.description }}</span>
         </div>
       </div>
-      <ng-container *ngIf="leftUrl; else noLeft">
-        <iframe class="file-frame" [src]="leftUrl" title="Policy Document"></iframe>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="policy-content-section">
+    <!-- PDF/Document Viewer (Left) -->
+    <div class="policy-document-container">
+      <ng-container *ngIf="leftUrl; else noDocument">
+        <iframe class="policy-document" [src]="leftUrl" title="Policy Document"></iframe>
       </ng-container>
-      <ng-template #noLeft>
-        <div class="file-empty">No document available.</div>
+      <ng-template #noDocument>
+        <div class="policy-document-empty">
+          No document available.
+        </div>
       </ng-template>
     </div>
 
-    <!-- Right: Metadata (includes description) -->
-    <div class="metadata-panel">
-      <div class="metadata-header">About</div>
-
-      <div class="metadata-body">
-        <div class="metadata-row" *ngIf="policy?.policyLabel">
-          <div class="metadata-key">Policy Type</div>
+    <!-- Details Card (Right) -->
+    <div class="policy-metadata-sidebar">
+      <div class="metadata-card">
+        <div class="metadata-group" *ngIf="policy?.policyLabel">
+          <label>Policy Type</label>
           <div class="metadata-value">{{ policy.policyLabel }}</div>
         </div>
 
-        <div class="metadata-row" *ngIf="policy?.department">
-          <div class="metadata-key">Department</div>
+        <div class="metadata-group" *ngIf="policy?.department">
+          <label>Department</label>
           <div class="metadata-value">{{ policy.department }}</div>
         </div>
 
-        <div class="metadata-row" *ngIf="policy?.sectors">
-          <div class="metadata-key">Sectors</div>
+        <div class="metadata-group" *ngIf="policy?.sectors">
+          <label>Sectors</label>
           <div class="metadata-value">{{ policy.sectors }}</div>
         </div>
 
-        <div class="metadata-row" *ngIf="policy?.year">
-          <div class="metadata-key">Year</div>
+        <div class="metadata-group" *ngIf="policy?.year">
+          <label>Year</label>
           <div class="metadata-value">{{ policy.year }}</div>
         </div>
 
-        <div class="metadata-row" *ngIf="rightSourceUrl">
-          <div class="metadata-key">Policy Brief</div>
-          <div class="metadata-value">
-            <button class="meta-action" type="button" (click)="openRightInNewTab()">Open</button>
-            <button class="meta-action" type="button" (click)="downloadRight()">Download</button>
+        <div class="metadata-group" *ngIf="rightSourceUrl">
+          <label>Policy Brief</label>
+          <div class="metadata-value brief-actions">
+            <button type="button" class="action-btn" (click)="openRightInNewTab()">
+              <i class="pi pi-eye"></i>
+              View
+            </button>
           </div>
-        </div>
-
-        <div class="metadata-divider" *ngIf="policy?.description"></div>
-
-        <div class="metadata-description" *ngIf="policy?.description">
-          <div class="metadata-key">Description</div>
-          <div class="metadata-value description">{{ policy.description }}</div>
         </div>
       </div>
     </div>

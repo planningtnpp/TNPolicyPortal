@@ -621,9 +621,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      // Allowed file types
-      const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-      const allowedExtensions = ['.pdf', '.doc', '.docx'];
+      // Allowed file types - PDF only
+      const allowedTypes = ['application/pdf'];
+      const allowedExtensions = ['.pdf'];
       
       // Check file type
       const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
@@ -631,7 +631,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.messageService.add({
           severity: 'error',
           summary: 'Invalid File Type',
-          detail: 'Only PDF and Document files (PDF, DOC, DOCX) are allowed.'
+          detail: 'Only PDF files are allowed.'
         });
         event.target.value = ''; // Clear the input
         return;

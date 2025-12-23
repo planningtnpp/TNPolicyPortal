@@ -173,16 +173,6 @@
         ></textarea>
       </div>
 
-      <!-- <div class="form-group">
-        <label class="form-label">
-          <input
-            type="checkbox"
-            [(ngModel)]="formData.isPrivate"
-            name="isPrivate"
-          />
-          Private
-        </label>
-      </div> -->
 
       <div class="form-group">
         <label class="form-label">Attach Image <span class="required">*</span></label>
@@ -214,12 +204,12 @@
           <div *ngIf="!uploadedFileName" class="upload-placeholder">
             <i class="pi pi-file"></i>
             <p>Click to upload document</p>
-            <small>PDF, DOC, DOCX up to 50MB</small>
+            <small>PDF up to 50MB</small>
             <input 
               type="file" 
               #fileInput
               (change)="onFileSelect($event)"
-              accept=".pdf,.doc,.docx"
+              accept=".pdf"
               class="file-input"
             >
           </div>
@@ -391,12 +381,12 @@
           <div *ngIf="!uploadedFileName" class="upload-placeholder">
             <i class="pi pi-file"></i>
             <p>Click to upload document</p>
-            <small>PDF, DOC, DOCX up to 50MB</small>
+            <small>PDF up to 50MB</small>
             <input 
               type="file" 
               #fileInput
               (change)="onFileSelect($event)"
-              accept=".pdf,.doc,.docx"
+              accept=".pdf"
               class="file-input"
             >
           </div>

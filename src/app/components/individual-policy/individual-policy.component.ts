@@ -85,11 +85,18 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
     void this.openSlotInNewTab('left');
   }
 
-  openRightInNewTab(): void {
-    if (!this.rightSourceUrl) return;
-    this.rightTab = window.open('about:blank', '_blank', 'noopener');
-    void this.openSlotInNewTab('right');
-  }
+    openRightInNewTab(): void {
+        const fileUrl = this.policy?.policyBriefUrl;
+        if (!this.rightSourceUrl) return;
+        if (fileUrl) {
+            window.open(fileUrl, '_blank', 'noopener');
+            return;
+        }
+        else {
+            this.rightTab = window.open('about:blank', '_blank', 'noopener');
+            void this.openSlotInNewTab('right');
+        }
+    }
 
   private async openSlotInNewTab(slot: 'left' | 'right'): Promise<void> {
     const tab = slot === 'left' ? this.leftTab : this.rightTab;
