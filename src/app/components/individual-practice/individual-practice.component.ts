@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-individual-practice',
@@ -12,14 +11,12 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 })
 export class IndividualPracticeComponent implements OnInit, OnDestroy {
   practice: any;
-  pdfUrl: SafeResourceUrl | null = null;
-  private pdfBlob: Blob | null = null;
   private pdfObjectUrl: string | null = null;
 
   constructor(
     private router: Router,
     private location: Location,
-    private sanitizer: DomSanitizer
+    
   ) {
     const navigation = this.router.getCurrentNavigation();
     const navigationPractice = navigation?.extras?.state?.['practice'];
@@ -32,10 +29,6 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
       this.router.navigate(['/admin-console']);
       return;
     }
-
-    if (this.practice.fileUrl) {
-      void this.loadPdf(this.practice.fileUrl);
-    }
   }
 
   ngOnDestroy(): void {
@@ -43,7 +36,6 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.pdfObjectUrl);
       this.pdfObjectUrl = null;
     }
-    this.pdfBlob = null;
   }
 
   goBack(): void {
@@ -56,24 +48,23 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
 
     const downloadName = this.getPdfDownloadName();
 
-    // If we already loaded the PDF as a blob for preview, reuse it for download.
-    if (this.pdfBlob) {
-      const objectUrl = URL.createObjectURL(this.pdfBlob);
-      this.triggerBrowserDownload(objectUrl, downloadName);
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
-      return;
-    }
-
     void this.downloadViaFetch(fileUrl, downloadName);
   }
 
   openPdfInNewTab(): void {
     const fileUrl = this.practice?.fileUrl;
     if (!fileUrl) return;
-    window.open(fileUrl, '_blank', 'noopener');
+
+    if (this.pdfObjectUrl) {
+      window.open(this.pdfObjectUrl, '_blank', 'noopener');
+      return;
+    }
+
+    const newTab = window.open('about:blank', '_blank', 'noopener');
+    void this.openPdfViaFetchInNewTab(fileUrl, newTab);
   }
 
-  private async loadPdf(fileUrl: string): Promise<void> {
+  private async openPdfViaFetchInNewTab(fileUrl: string, newTab: Window | null): Promise<void> {
     try {
       const response = await fetch(fileUrl, { credentials: 'include' });
       if (!response.ok) throw new Error(`Failed to load PDF: ${response.status}`);
@@ -81,22 +72,33 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
       const blob = await response.blob();
       const pdfBlob = blob.type ? blob : new Blob([blob], { type: 'application/pdf' });
 
-      this.pdfBlob = pdfBlob;
-
       this.pdfObjectUrl = URL.createObjectURL(pdfBlob);
-      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.toEmbeddedViewerUrl(this.pdfObjectUrl));
-    } catch {
-      // Fallback: try direct embed (works when server allows inline rendering)
-      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.toEmbeddedViewerUrl(fileUrl));
-    }
-  }
 
-  private toEmbeddedViewerUrl(url: string): string {
-    const flags = 'toolbar=0&navpanes=0&scrollbar=0';
-    if (url.includes('#')) {
-      return `${url}&${flags}`;
+      if (newTab && !newTab.closed) {
+        newTab.location.href = this.pdfObjectUrl;
+      } else {
+        window.open(this.pdfObjectUrl, '_blank', 'noopener');
+      }
+    } catch {
+      // If the server forces downloads (Content-Disposition: attachment) and fetch is blocked,
+      // we cannot guarantee in-browser viewing. Intentionally avoid falling back to direct URL.
+      console.warn('Open in new tab failed (fetch blocked or unavailable).');
+
+      if (newTab && !newTab.closed) {
+        try {
+          newTab.document.title = 'Unable to open document';
+          newTab.document.body.innerHTML = `
+            <div style="font-family: Arial, sans-serif; padding: 16px; line-height: 1.5;">
+              <h2 style="margin: 0 0 12px;">Unable to open the document</h2>
+              <p style="margin: 0 0 8px;">The document could not be opened in a new tab (it may require authentication or be blocked by browser/network rules).</p>
+              <p style="margin: 0;">Use the <strong>Download</strong> button to get the file.</p>
+            </div>
+          `;
+        } catch {
+          // Ignore if we can't write to the tab for any reason.
+        }
+      }
     }
-    return `${url}#${flags}`;
   }
 
   private async downloadViaFetch(fileUrl: string, downloadName: string): Promise<void> {
@@ -106,9 +108,6 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
 
       const blob = await response.blob();
       const pdfBlob = blob.type ? blob : new Blob([blob], { type: 'application/pdf' });
-
-      // Cache for future downloads.
-      this.pdfBlob = pdfBlob;
 
       const objectUrl = URL.createObjectURL(pdfBlob);
       this.triggerBrowserDownload(objectUrl, downloadName);

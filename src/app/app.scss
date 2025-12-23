@@ -4,6 +4,12 @@
   min-height: 100vh;
 }
 
+.app-router-view {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+}
+
 app-header {
   flex-shrink: 0;
 }

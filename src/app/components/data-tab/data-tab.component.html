@@ -1,40 +1,45 @@
 <div class="best-practices-container">
-  <div class="practices-header">
-    <div class="search-container">
-      <i class="pi pi-search"></i>
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Search Data Catalogue by sector and content" 
-        [(ngModel)]="dataSearchQuery"
-        (input)="searchDataCatalog(dataSearchQuery)"
-      >
+  <!-- Loader - Show while API is loading -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Loading data catalog...</p>
     </div>
-    <app-action-buttons
-      type="data"
-      [isEditDisabled]="!isEditEnabledData()"
-      [isDeleteDisabled]="!isDeleteEnabledData()"
-      (uploadClicked)="openUploadForm()"
-      (editClicked)="onEditData()"
-      (deleteClicked)="onDeleteData()"
-    ></app-action-buttons>
   </div>
 
-  <div class="data-results-info">
-    <p>Showing 1 to {{ filteredDataCatalog.length }} out of {{ dataCatalog.length }} results found</p>
-  </div>
+  <!-- Main Content - Show after API call completes -->
+  <div *ngIf="dataLoaded">
+    <div class="practices-header">
+      <div class="search-container">
+        <i class="pi pi-search"></i>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search Data Catalogue by sector and content"
+          [(ngModel)]="dataSearchQuery"
+          (input)="searchData(dataSearchQuery)"
+        >
+      </div>
+      <app-action-buttons
+        type="data"
+        [isEditDisabled]="!isEditEnabledData()"
+        [isDeleteDisabled]="!isDeleteEnabledData()"
+        (uploadClicked)="openUploadForm()"
+        (editClicked)="onEditData()"
+        (deleteClicked)="onDeleteData()"
+        (uploadFormSubmitted)="onDataUploaded($event)"
+      ></app-action-buttons>
+    </div>
 
-  <div class="data-catalog-list">
-    <div *ngFor="let item of filteredDataCatalog" class="data-item" [class.selected]="isDataSelected(item.id)">
+    <div class="data-results-info">
+      <p>Showing 1 to {{ filteredDataCatalogFromApi.length }} out of {{ dataCatalogFromApi.length }} results found</p>
+    </div>
+
+    <div class="data-catalog-list">
+      <div *ngFor="let item of filteredDataCatalogFromApi" class="data-item">
 
       <div class="data-item-header">
         <div class="header-content">
-          <p-checkbox 
-            [binary]="true"
-            [ngModel]="isDataSelected(item.id)"
-            (ngModelChange)="toggleDataSelection(item.id, $event)"
-            class="card-checkbox"
-          ></p-checkbox>
           <h3>{{ item.title }}</h3>
         </div>
       </div>
@@ -79,8 +84,9 @@
       </div>
     </div>
 
-    <div *ngIf="filteredDataCatalog.length === 0" class="no-data">
-      <p>📭 No data resources found matching your search</p>
+      <div *ngIf="filteredDataCatalogFromApi.length === 0" class="no-data">
+        <p>📭 No data resources found matching your search</p>
+      </div>
     </div>
   </div>
 </div>

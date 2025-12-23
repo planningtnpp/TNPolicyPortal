@@ -38,7 +38,7 @@
         <!-- Tab Navigation -->
         <div class="tab-navigation">
       <button 
-        *ngFor="let tab of ['Best Practices', 'Policies']; let i = index"
+        *ngFor="let tab of adminTabs; let i = index"
         [class.active]="activeTab === i"
         class="tab-button"
         (click)="activeTab = i"
@@ -129,6 +129,7 @@
           (openUploadFormEvent)="openUploadForm($event)"
           (onEditDataEvent)="onEditData()"
           (onDeleteDataEvent)="onDeleteData()"
+          (dataUploadedEvent)="onDataUploaded($event)"
         ></app-data-tab>
       </div>
 

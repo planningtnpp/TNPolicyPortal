@@ -16,6 +16,7 @@ import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.compone
 import { PoliciesFormComponent } from '../policies-form/policies-form.component';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 // import { CommonFormComponent } from '../common-form/common-form.component';
+import { ADMIN_CONSOLE_TABS } from './admin-console.model';
 
 @Component({
   selector: 'app-admin-console',
@@ -25,6 +26,7 @@ import { ActionButtonsComponent } from '../action-buttons/action-buttons.compone
   styleUrls: ['./admin-console.component.scss']
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
+  readonly adminTabs = ADMIN_CONSOLE_TABS;
   records: BestPractice[] = [];
 
   policies: Array<{ policy: string; count: number }> = [];
@@ -35,7 +37,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   policiesSearchInput: string = '';
   policiesSearchQuery: string = '';
   bestPracticesSearchQuery: string = '';
-  activeTab: number = 1;
+  activeTab: number = 0;
   sidebarCollapsed: boolean = false;
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();
@@ -295,6 +297,53 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
         console.log('Uploading data:', formData);
         break;
     }
+  }
+
+  onDataUploaded(payload: any): void {
+    // Prefer server response if it contains the updated catalog.
+    const response = payload?.response;
+
+    const normalizeItem = (r: any) => {
+      const fallbackId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const id = String(r?.documentId ?? r?.id ?? r?.dataId ?? fallbackId);
+      const title = String(r?.title ?? r?.name ?? payload?.name ?? '');
+      const description = String(r?.description ?? payload?.description ?? '');
+
+      const rawTags = r?.tags ?? r?.sectors ?? payload?.sectors;
+      const tags: string[] = Array.isArray(rawTags)
+        ? rawTags.map((t: any) => String(t)).filter(Boolean)
+        : (rawTags ? [String(rawTags)] : []);
+
+      return {
+        id,
+        title,
+        description,
+        tags,
+        owner: String(r?.owner ?? r?.dataOwner ?? 'Admin'),
+        dataType: String(r?.dataType ?? r?.type ?? ''),
+        frequency: String(r?.frequency ?? ''),
+        granularity: String(r?.granularity ?? ''),
+        link: String(r?.link ?? r?.url ?? '')
+      };
+    };
+
+    let nextCatalog: Array<{ id: string; title: string; description: string; tags: string[]; owner: string; dataType: string; frequency: string; granularity: string; link: string }> = [];
+
+    if (Array.isArray(response)) {
+      nextCatalog = response.map(normalizeItem);
+    } else if (Array.isArray(response?.data)) {
+      nextCatalog = response.data.map(normalizeItem);
+    } else if (response && typeof response === 'object' && (response.documentId || response.id || response.dataId)) {
+      // Single inserted record returned
+      nextCatalog = [normalizeItem(response), ...this.dataCatalog];
+    } else {
+      // Fallback: create a local item from submitted form values
+      nextCatalog = [normalizeItem({}), ...this.dataCatalog];
+    }
+
+    this.dataCatalog = nextCatalog;
+    this.selectedData.clear();
+    this.searchDataCatalog(this.dataSearchQuery);
   }
 
   onEditPolicy(): void {

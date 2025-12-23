@@ -27,6 +27,7 @@ export class FilterSidebarComponent implements OnInit {
     districts: false,
     sectors: false,
     themes: false,
+    sdg: false,
     contentType: false,
     year: false,
     ministry: false,
@@ -41,6 +42,7 @@ export class FilterSidebarComponent implements OnInit {
   sectorOptions: any[] = [];
   subSectorOptions: any[] = [];
   themeOptions = [...FILTER_OPTIONS.themes];
+  sdgOptions: any[] = [];
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   yearOptions: any[] = [];
   ministryOptions: any[] = [
@@ -58,28 +60,47 @@ export class FilterSidebarComponent implements OnInit {
     { label: 'Ministry of Social Justice & Empowerment', value: 'Ministry of Social Justice & Empowerment' }
   ];
   departmentOptions: any[] = [
-    { label: 'Department of Agriculture & Cooperation', value: 'Department of Agriculture & Cooperation' },
-    { label: 'Department of School Education', value: 'Department of School Education' },
-    { label: 'Department of Higher Education', value: 'Department of Higher Education' },
-    { label: 'Department of Health Services', value: 'Department of Health Services' },
-    { label: 'Department of Public Health Engineering', value: 'Department of Public Health Engineering' },
-    { label: 'Department of Industrial Policy & Promotion', value: 'Department of Industrial Policy & Promotion' },
-    { label: 'Department of Commerce', value: 'Department of Commerce' },
-    { label: 'Department of Urban Development', value: 'Department of Urban Development' },
-    { label: 'Department of Municipal Administration', value: 'Department of Municipal Administration' },
-    { label: 'Department of Economic Affairs', value: 'Department of Economic Affairs' },
-    { label: 'Department of Expenditure', value: 'Department of Expenditure' },
-    { label: 'Department of Rural Development', value: 'Department of Rural Development' },
-    { label: 'Department of Land Resources', value: 'Department of Land Resources' },
-    { label: 'Department of IT', value: 'Department of IT' },
-    { label: 'Department of Telecommunications', value: 'Department of Telecommunications' },
-    { label: 'Department of Forests & Wildlife', value: 'Department of Forests & Wildlife' },
-    { label: 'Department of Pollution Control', value: 'Department of Pollution Control' },
-    { label: 'Department of Roads & Highways', value: 'Department of Roads & Highways' },
-    { label: 'Department of Shipping', value: 'Department of Shipping' },
-    { label: 'Department of Railways', value: 'Department of Railways' },
-    { label: 'Department of Social Welfare', value: 'Department of Social Welfare' },
-    { label: 'Department of Persons with Disabilities', value: 'Department of Persons with Disabilities' }
+    { label: 'Adi Dravidar and Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
+    { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
+    { label: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department', value: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department' },
+    { label: 'BC, MBC & Minorities Welfare Department', value: 'BC, MBC & Minorities Welfare Department' },
+    { label: 'Commercial Taxes and Registration Department', value: 'Commercial Taxes and Registration Department' },
+    { label: 'Co-operation, Food and Consumer Protection Department', value: 'Co-operation, Food and Consumer Protection Department' },
+    { label: 'Energy Department', value: 'Energy Department' },
+    { label: 'Environment, Climate Change and Forests Department', value: 'Environment, Climate Change and Forests Department' },
+    { label: 'Finance Department', value: 'Finance Department' },
+    { label: 'Handlooms, Handicrafts, Textiles and Khadi Department', value: 'Handlooms, Handicrafts, Textiles and Khadi Department' },
+    { label: 'Health and Family Welfare Department', value: 'Health and Family Welfare Department' },
+    { label: 'Higher Education Department', value: 'Higher Education Department' },
+    { label: 'Highways and Minor Ports Department', value: 'Highways and Minor Ports Department' },
+    { label: 'Home, Prohibition and Excise Department', value: 'Home, Prohibition and Excise Department' },
+    { label: 'Housing and Urban Development Department', value: 'Housing and Urban Development Department' },
+    { label: 'Human Resources Management Department', value: 'Human Resources Management Department' },
+    { label: 'Industries, Investment Promotion & Commerce Department', value: 'Industries, Investment Promotion & Commerce Department' },
+    { label: 'Information Technology and Digital Services Department', value: 'Information Technology and Digital Services Department' },
+    { label: 'Labour Welfare and Skill Development Department', value: 'Labour Welfare and Skill Development Department' },
+    { label: 'Law Department', value: 'Law Department' },
+    { label: 'Legislative Assembly Department', value: 'Legislative Assembly Department' },
+    { label: 'Micro, Small and Medium Enterprises Department', value: 'Micro, Small and Medium Enterprises Department' },
+    { label: 'Mudalvarin Mugavari Department', value: 'Mudalvarin Mugavari Department' },
+    { label: 'Municipal Administration and Water Supply Department', value: 'Municipal Administration and Water Supply Department' },
+    { label: 'Natural Resources Department', value: 'Natural Resources Department' },
+    { label: 'Planning, Development and Special Initiatives Department', value: 'Planning, Development and Special Initiatives Department' },
+    { label: 'Public Department', value: 'Public Department' },
+    { label: 'Public (Elections) Department', value: 'Public (Elections) Department' },
+    { label: 'Public Works Department', value: 'Public Works Department' },
+    { label: 'Revenue and Disaster Management Department', value: 'Revenue and Disaster Management Department' },
+    { label: 'Rural Development and Panchayat Raj Department', value: 'Rural Development and Panchayat Raj Department' },
+    { label: 'School Education Department', value: 'School Education Department' },
+    { label: 'Social Reforms Department', value: 'Social Reforms Department' },
+    { label: 'Social Welfare and Women Empowerment Department', value: 'Social Welfare and Women Empowerment Department' },
+    { label: 'Special Programme Implementation Department', value: 'Special Programme Implementation Department' },
+    { label: 'Tamil Development and Information Department', value: 'Tamil Development and Information Department' },
+    { label: 'Tourism, Culture and Religious Endowments Department', value: 'Tourism, Culture and Religious Endowments Department' },
+    { label: 'Transport Department', value: 'Transport Department' },
+    { label: 'Water Resources Department', value: 'Water Resources Department' },
+    { label: 'Welfare of Differently Abled Persons Department', value: 'Welfare of Differently Abled Persons Department' },
+    { label: 'Youth Welfare and Sports Development Department', value: 'Youth Welfare and Sports Development Department' }
   ];
   scopeOptions: any[] = [
     { label: 'National', value: 'national', selected: false },
@@ -108,6 +129,7 @@ export class FilterSidebarComponent implements OnInit {
   sectorsSearch = '';
   subSectorsSearch = '';
   themesSearch = '';
+  sdgSearch = '';
   contentTypeSearch = '';
   yearSearch = '';
   ministrySearch = '';
@@ -123,6 +145,7 @@ export class FilterSidebarComponent implements OnInit {
   filteredSectorOptions: any[] = [];
   filteredSubSectorOptions: any[] = [];
   filteredThemeOptions: any[] = [];
+  filteredSdgOptions: any[] = [];
   filteredContentTypeOptions: any[] = [];
   filteredYearOptions: any[] = [];
   filteredMinistryOptions: any[] = [];
@@ -140,7 +163,71 @@ export class FilterSidebarComponent implements OnInit {
     this.fetchStates();
     this.initializeSectors();
     this.generateYearOptions();
+    this.fetchSdgGoals();
     this.initializeFilteredOptions();
+  }
+
+  private readonly SDG_SHORT_TITLES: Record<string, string> = {
+    '1': 'No Poverty',
+    '2': 'Zero Hunger',
+    '3': 'Good Health and Well-being',
+    '4': 'Quality Education',
+    '5': 'Gender Equality',
+    '6': 'Clean Water and Sanitation',
+    '7': 'Affordable and Clean Energy',
+    '8': 'Decent Work and Economic Growth',
+    '9': 'Industry, Innovation and Infrastructure',
+    '10': 'Reduced Inequalities',
+    '11': 'Sustainable Cities and Communities',
+    '12': 'Responsible Consumption and Production',
+    '13': 'Climate Action',
+    '14': 'Life Below Water',
+    '15': 'Life on Land',
+    '16': 'Peace, Justice and Strong Institutions',
+    '17': 'Partnerships for the Goals'
+  };
+
+  fetchSdgGoals() {
+    const directUrl = 'https://unstats.un.org/SDGAPI/v1/sdg/Goal/List';
+    const proxyUrl = '/sdgapi/SDGAPI/v1/sdg/Goal/List';
+
+    const mapToOptions = (items: any[]) => {
+      this.sdgOptions = (items || [])
+        .filter((g: any) => !!g?.code)
+        .map((g: any) => {
+          const code = String(g.code);
+          const title = this.SDG_SHORT_TITLES[code] ?? g.title ?? '';
+          return {
+            label: `Goal ${code}: ${title}`,
+            value: code,
+            selected: false
+          };
+        })
+        .sort((a: any, b: any) => Number(a.value) - Number(b.value));
+
+      this.filteredSdgOptions = [...this.sdgOptions];
+    };
+
+    try {
+      fetch(directUrl)
+        .then((r) => r.json())
+        .then((data) => mapToOptions(data))
+        .catch((err) => {
+          console.error('Error fetching SDG goals (direct):', err);
+          fetch(proxyUrl)
+            .then((r) => r.json())
+            .then((data) => mapToOptions(data))
+            .catch((proxyErr) => {
+              console.error('Error fetching SDG goals (proxy):', proxyErr);
+              this.sdgOptions = [];
+              this.filteredSdgOptions = [];
+            });
+        });
+    } catch (error) {
+      console.error('Error fetching SDG goals:', error);
+      this.sdgOptions = [];
+      this.filteredSdgOptions = [];
+    }
   }
 
   private updateIndiaSelectedState(): void {
@@ -206,6 +293,7 @@ export class FilterSidebarComponent implements OnInit {
     this.filteredSectorOptions = [...this.sectorOptions];
     this.filteredSubSectorOptions = [...this.subSectorOptions];
     this.filteredThemeOptions = [...this.themeOptions];
+    this.filteredSdgOptions = [...this.sdgOptions];
     this.filteredContentTypeOptions = [...this.contentTypeOptions];
     this.filteredYearOptions = [...this.yearOptions];
     this.filteredMinistryOptions = [...this.ministryOptions];
@@ -232,6 +320,7 @@ export class FilterSidebarComponent implements OnInit {
       districts: { options: this.districtOptions, filteredKey: 'filteredDistrictOptions' },
       sectors: { options: this.sectorOptions, filteredKey: 'filteredSectorOptions' },
       themes: { options: this.themeOptions, filteredKey: 'filteredThemeOptions' },
+      sdg: { options: this.sdgOptions, filteredKey: 'filteredSdgOptions' },
       contentType: { options: this.contentTypeOptions, filteredKey: 'filteredContentTypeOptions' },
       year: { options: this.yearOptions, filteredKey: 'filteredYearOptions' },
       ministry: { options: this.ministryOptions, filteredKey: 'filteredMinistryOptions' },
@@ -306,7 +395,15 @@ export class FilterSidebarComponent implements OnInit {
     } catch (error) {
       console.error('Error fetching states:', error);
       // Fallback to default states if library fails
-      this.stateOptions = [...FILTER_OPTIONS.states];
+      this.stateOptions = [...FILTER_OPTIONS.states].map((state: any) => {
+        const name = state?.name ?? '';
+        const value = name === 'Tamil Nadu' ? 'TN' : String(name).toLowerCase().replace(/\s+/g, '_');
+        return {
+          label: name,
+          value,
+          selected: false
+        };
+      });
       this.filteredStateOptions = [...this.stateOptions];
     }
   }
@@ -428,6 +525,7 @@ export class FilterSidebarComponent implements OnInit {
       districts: this.districtOptions,
       sectors: this.sectorOptions,
       themes: this.themeOptions,
+      sdg: this.sdgOptions,
       contentType: this.contentTypeOptions,
       year: this.yearOptions,
       ministry: this.ministryOptions,
@@ -463,6 +561,7 @@ export class FilterSidebarComponent implements OnInit {
       districts: 'filteredDistrictOptions',
       sectors: 'filteredSectorOptions',
       themes: 'filteredThemeOptions',
+      sdg: 'filteredSdgOptions',
       contentType: 'filteredContentTypeOptions',
       year: 'filteredYearOptions',
       ministry: 'filteredMinistryOptions',
@@ -542,6 +641,7 @@ export class FilterSidebarComponent implements OnInit {
       sector.subsectors?.forEach((sub: any) => sub.selected = false);
     });
     this.themeOptions?.forEach((opt: any) => opt.selected = false);
+    this.sdgOptions?.forEach((opt: any) => (opt.selected = false));
     this.contentTypeOptions?.forEach((opt: any) => opt.selected = false);
     this.yearOptions?.forEach((opt: any) => (opt.selected = false));
     this.ministryOptions?.forEach((opt: any) => (opt.selected = false));
@@ -559,6 +659,7 @@ export class FilterSidebarComponent implements OnInit {
     this.sectorsSearch = '';
     this.subSectorsSearch = '';
     this.themesSearch = '';
+    this.sdgSearch = '';
     this.contentTypeSearch = '';
     this.yearSearch = '';
     this.ministrySearch = '';
@@ -614,9 +715,10 @@ export class FilterSidebarComponent implements OnInit {
     const selectedSubSectors: string[] = [];
     
     const selectedThemes = this.themeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+    const selectedSdgGoals = this.sdgOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
 
     // Build filter payload
-    const filterPayload = {
+    const filterPayload: any = {
       // Backend expects arrays for filters (name is handled separately by search input)
       levelOfImplementation: selectedImplementation,
       countries: selectedCountries,
@@ -627,6 +729,11 @@ export class FilterSidebarComponent implements OnInit {
       page: 1,
       count: 10
     };
+
+    // Only Best Practices should receive SDG filters.
+    if (this.pageSelected === 'Best Practice') {
+      filterPayload.sdgGoals = selectedSdgGoals;
+    }
 
     // Emit the filters event
     this.applyFiltersEvent.emit(filterPayload);

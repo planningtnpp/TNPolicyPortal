@@ -16,8 +16,10 @@ app-section {
 
 .section-container {
   background: linear-gradient(150deg, #91d1dc 0%, #e8f0f6 40%, #e0e8f2 100%);  min-height: auto;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
@@ -49,6 +51,14 @@ app-section {
   @media (max-width: 768px) {
     padding: 40px 12px;
   }
+}
+
+// Ensure these routed/home child components occupy full row width
+.section-container > app-overview,
+.section-container > app-explore-sector {
+  display: block;
+  width: 100%;
+  max-width: 100%;
 }
 
 // Animated background with floating shapes

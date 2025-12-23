@@ -22,8 +22,11 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
   private leftBlob: Blob | null = null;
   private rightBlob: Blob | null = null;
 
-  private leftSourceUrl: string | null = null;
-  private rightSourceUrl: string | null = null;
+  leftSourceUrl: string | null = null;
+  rightSourceUrl: string | null = null;
+
+  private leftTab: Window | null = null;
+  private rightTab: Window | null = null;
 
   constructor(
     private router: Router,
@@ -77,14 +80,75 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
   }
 
   openLeftInNewTab(): void {
-    if (this.leftSourceUrl) {
-      window.open(this.leftSourceUrl, '_blank', 'noopener');
-    }
+    if (!this.leftSourceUrl) return;
+    this.leftTab = window.open('about:blank', '_blank', 'noopener');
+    void this.openSlotInNewTab('left');
   }
 
   openRightInNewTab(): void {
-    if (this.rightSourceUrl) {
-      window.open(this.rightSourceUrl, '_blank', 'noopener');
+    if (!this.rightSourceUrl) return;
+    this.rightTab = window.open('about:blank', '_blank', 'noopener');
+    void this.openSlotInNewTab('right');
+  }
+
+  private async openSlotInNewTab(slot: 'left' | 'right'): Promise<void> {
+    const tab = slot === 'left' ? this.leftTab : this.rightTab;
+    const objectUrl = slot === 'left' ? this.leftObjectUrl : this.rightObjectUrl;
+    const sourceUrl = slot === 'left' ? this.leftSourceUrl : this.rightSourceUrl;
+
+    if (objectUrl) {
+      if (tab && !tab.closed) {
+        tab.location.href = objectUrl;
+      } else {
+        window.open(objectUrl, '_blank', 'noopener');
+      }
+      return;
+    }
+
+    if (!sourceUrl) return;
+
+    try {
+      const response = await fetch(sourceUrl, { credentials: 'include' });
+      if (!response.ok) throw new Error(`Failed to load file: ${response.status}`);
+
+      const blob = await response.blob();
+      const newObjectUrl = URL.createObjectURL(blob);
+
+      const safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.toEmbeddedViewerUrl(newObjectUrl));
+
+      if (slot === 'left') {
+        this.leftBlob = blob;
+        if (this.leftObjectUrl) URL.revokeObjectURL(this.leftObjectUrl);
+        this.leftObjectUrl = newObjectUrl;
+        this.leftUrl = safeUrl;
+      } else {
+        this.rightBlob = blob;
+        if (this.rightObjectUrl) URL.revokeObjectURL(this.rightObjectUrl);
+        this.rightObjectUrl = newObjectUrl;
+        this.rightUrl = safeUrl;
+      }
+
+      if (tab && !tab.closed) {
+        tab.location.href = newObjectUrl;
+      } else {
+        window.open(newObjectUrl, '_blank', 'noopener');
+      }
+    } catch {
+      // Avoid falling back to direct URL because some servers force download via Content-Disposition.
+      if (tab && !tab.closed) {
+        try {
+          tab.document.title = 'Unable to open document';
+          tab.document.body.innerHTML = `
+            <div style="font-family: Arial, sans-serif; padding: 16px; line-height: 1.5;">
+              <h2 style="margin: 0 0 12px;">Unable to open the document</h2>
+              <p style="margin: 0 0 8px;">The document could not be opened in a new tab (it may require authentication or be blocked by browser/network rules).</p>
+              <p style="margin: 0;">Use the <strong>Download</strong> button to get the file.</p>
+            </div>
+          `;
+        } catch {
+          // ignore
+        }
+      }
     }
   }
 
@@ -210,10 +274,7 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
   }
 
   private toEmbeddedViewerUrl(url: string): string {
-    const flags = 'toolbar=0&navpanes=0&scrollbar=0';
-    if (url.includes('#')) {
-      return `${url}&${flags}`;
-    }
-    return `${url}#${flags}`;
+    // Keep default browser PDF viewer UI (toolbar visible).
+    return url;
   }
 }

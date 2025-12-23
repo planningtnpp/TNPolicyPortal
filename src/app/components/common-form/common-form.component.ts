@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChange
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 /* PrimeNG v20 Components */
 import { ButtonModule } from 'primeng/button';
@@ -26,6 +27,7 @@ interface FormData {
   sectors: string;
   subSectors: string;
   crossCuttingThemes: string;
+  sdgGoals: string[];
   description: string;
   isPrivate: boolean;
   scope?: string;
@@ -34,6 +36,33 @@ interface FormData {
   ministry?: string;
   department?: string;
 }
+
+interface SdgGoalApiItem {
+  code: string;
+  title: string;
+  description?: string;
+  uri?: string;
+}
+
+const SDG_SHORT_TITLES: Record<string, string> = {
+  '1': 'No Poverty',
+  '2': 'Zero Hunger',
+  '3': 'Good Health and Well-being',
+  '4': 'Quality Education',
+  '5': 'Gender Equality',
+  '6': 'Clean Water and Sanitation',
+  '7': 'Affordable and Clean Energy',
+  '8': 'Decent Work and Economic Growth',
+  '9': 'Industry, Innovation and Infrastructure',
+  '10': 'Reduced Inequalities',
+  '11': 'Sustainable Cities and Communities',
+  '12': 'Responsible Consumption and Production',
+  '13': 'Climate Action',
+  '14': 'Life Below Water',
+  '15': 'Life on Land',
+  '16': 'Peace, Justice and Strong Institutions',
+  '17': 'Partnerships for the Goals'
+};
 
 interface PolicyFormData {
   documentId?: string;
@@ -46,6 +75,14 @@ interface PolicyFormData {
   image: File | null;
   file: File | null;
   policyBrief: File | null;
+}
+
+interface DataUploadFormData {
+  documentId?: string;
+  name: string;
+  sectors: string;
+  description: string;
+  file: File | null;
 }
 
 @Component({
@@ -70,7 +107,7 @@ interface PolicyFormData {
 export class CommonFormComponent implements OnInit, OnChanges {
   @Input() editData?: any;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
-  @Output() formSubmitted = new EventEmitter<FormData>();
+  @Output() formSubmitted = new EventEmitter<any>();
   @Output() formClosed = new EventEmitter<void>();
 
   formData: FormData = {
@@ -84,6 +121,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     sectors: '',
     subSectors: '',
     crossCuttingThemes: '',
+    sdgGoals: [],
     description: '',
     isPrivate: false,
     scope: 'national',
@@ -102,6 +140,13 @@ export class CommonFormComponent implements OnInit, OnChanges {
     policyBrief: null
   };
 
+  dataFormData: DataUploadFormData = {
+    name: '',
+    sectors: '',
+    description: '',
+    file: null
+  };
+
   // Dropdown options - Using centralized FILTER_OPTIONS
   implementationLevels: Array<{ label: string; value: string }> = [];
   countries: Array<{ label: string; value: string }> = [];
@@ -110,6 +155,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
   sectors: Array<{ label: string; value: string }> = [];
   subSectors: Array<{ label: string; value: string }> = [];
   themes: Array<{ label: string; value: string }> = [];
+  sdgGoalOptions: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
   yearOptions: Array<{ label: string; value: string }> = [];
   ministryOptions: Array<{ label: string; value: string }> = [
@@ -127,34 +173,54 @@ export class CommonFormComponent implements OnInit, OnChanges {
     { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
   ];
   departmentOptions: Array<{ label: string; value: string }> = [
-    { label: 'Department of Agriculture & Cooperation', value: 'dac' },
-    { label: 'Department of School Education', value: 'dse' },
-    { label: 'Department of Higher Education', value: 'dhe' },
-    { label: 'Department of Health Services', value: 'dhs' },
-    { label: 'Department of Public Health Engineering', value: 'dphe' },
-    { label: 'Department of Industrial Policy & Promotion', value: 'dipp' },
-    { label: 'Department of Commerce', value: 'commerce' },
-    { label: 'Department of Urban Development', value: 'dud' },
-    { label: 'Department of Municipal Administration', value: 'dma' },
-    { label: 'Department of Economic Affairs', value: 'dea' },
-    { label: 'Department of Expenditure', value: 'doe' },
-    { label: 'Department of Rural Development', value: 'drd' },
-    { label: 'Department of Land Resources', value: 'dlr' },
-    { label: 'Department of IT', value: 'dit' },
-    { label: 'Department of Telecommunications', value: 'dot' },
-    { label: 'Department of Forests & Wildlife', value: 'dfw' },
-    { label: 'Department of Pollution Control', value: 'dpc' },
-    { label: 'Department of Roads & Highways', value: 'drh' },
-    { label: 'Department of Shipping', value: 'dos' },
-    { label: 'Department of Railways', value: 'dor' },
-    { label: 'Department of Social Welfare', value: 'dsw' },
-    { label: 'Department of Persons with Disabilities', value: 'dpd' }
+    { label: 'Adi Dravidar and Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
+    { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
+    { label: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department', value: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department' },
+    { label: 'BC, MBC & Minorities Welfare Department', value: 'BC, MBC & Minorities Welfare Department' },
+    { label: 'Commercial Taxes and Registration Department', value: 'Commercial Taxes and Registration Department' },
+    { label: 'Co-operation, Food and Consumer Protection Department', value: 'Co-operation, Food and Consumer Protection Department' },
+    { label: 'Energy Department', value: 'Energy Department' },
+    { label: 'Environment, Climate Change and Forests Department', value: 'Environment, Climate Change and Forests Department' },
+    { label: 'Finance Department', value: 'Finance Department' },
+    { label: 'Handlooms, Handicrafts, Textiles and Khadi Department', value: 'Handlooms, Handicrafts, Textiles and Khadi Department' },
+    { label: 'Health and Family Welfare Department', value: 'Health and Family Welfare Department' },
+    { label: 'Higher Education Department', value: 'Higher Education Department' },
+    { label: 'Highways and Minor Ports Department', value: 'Highways and Minor Ports Department' },
+    { label: 'Home, Prohibition and Excise Department', value: 'Home, Prohibition and Excise Department' },
+    { label: 'Housing and Urban Development Department', value: 'Housing and Urban Development Department' },
+    { label: 'Human Resources Management Department', value: 'Human Resources Management Department' },
+    { label: 'Industries, Investment Promotion & Commerce Department', value: 'Industries, Investment Promotion & Commerce Department' },
+    { label: 'Information Technology and Digital Services Department', value: 'Information Technology and Digital Services Department' },
+    { label: 'Labour Welfare and Skill Development Department', value: 'Labour Welfare and Skill Development Department' },
+    { label: 'Law Department', value: 'Law Department' },
+    { label: 'Legislative Assembly Department', value: 'Legislative Assembly Department' },
+    { label: 'Micro, Small and Medium Enterprises Department', value: 'Micro, Small and Medium Enterprises Department' },
+    { label: 'Mudalvarin Mugavari Department', value: 'Mudalvarin Mugavari Department' },
+    { label: 'Municipal Administration and Water Supply Department', value: 'Municipal Administration and Water Supply Department' },
+    { label: 'Natural Resources Department', value: 'Natural Resources Department' },
+    { label: 'Planning, Development and Special Initiatives Department', value: 'Planning, Development and Special Initiatives Department' },
+    { label: 'Public Department', value: 'Public Department' },
+    { label: 'Public (Elections) Department', value: 'Public (Elections) Department' },
+    { label: 'Public Works Department', value: 'Public Works Department' },
+    { label: 'Revenue and Disaster Management Department', value: 'Revenue and Disaster Management Department' },
+    { label: 'Rural Development and Panchayat Raj Department', value: 'Rural Development and Panchayat Raj Department' },
+    { label: 'School Education Department', value: 'School Education Department' },
+    { label: 'Social Reforms Department', value: 'Social Reforms Department' },
+    { label: 'Social Welfare and Women Empowerment Department', value: 'Social Welfare and Women Empowerment Department' },
+    { label: 'Special Programme Implementation Department', value: 'Special Programme Implementation Department' },
+    { label: 'Tamil Development and Information Department', value: 'Tamil Development and Information Department' },
+    { label: 'Tourism, Culture and Religious Endowments Department', value: 'Tourism, Culture and Religious Endowments Department' },
+    { label: 'Transport Department', value: 'Transport Department' },
+    { label: 'Water Resources Department', value: 'Water Resources Department' },
+    { label: 'Welfare of Differently Abled Persons Department', value: 'Welfare of Differently Abled Persons Department' },
+    { label: 'Youth Welfare and Sports Development Department', value: 'Youth Welfare and Sports Development Department' }
   ];
   private subSectorsMap: any = {};
 
   imagePreview: string | null = null;
   uploadedFileName: string | null = null;
   uploadedPolicyBriefFileName: string | null = null;
+  uploadedDataFileName: string | null = null;
   isCrossCuttingSector: boolean = false;
   imageInputRef: any; // Reference to image input element
   
@@ -172,6 +238,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
     
     // Fetch countries from REST Countries API
     this.fetchCountries();
+
+    // Fetch SDG goal list from UN Stats API
+    this.fetchSdgGoals();
     
     // If editData is provided, populate the form with existing data
     if (this.editData) {
@@ -232,6 +301,49 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.countries = [];
       }
     );
+  }
+
+  /**
+   * Fetch SDG goals from UN Stats API and map to PrimeNG MultiSelect options.
+   * Tries direct URL first, then falls back to dev proxy (if CORS blocks).
+   */
+  fetchSdgGoals(): void {
+    const directUrl = 'https://unstats.un.org/SDGAPI/v1/sdg/Goal/List';
+    const proxyUrl = '/sdgapi/SDGAPI/v1/sdg/Goal/List';
+
+    const mapToOptions = (items: SdgGoalApiItem[]) => {
+      this.sdgGoalOptions = (items || [])
+        .filter((g) => !!g?.code && !!g?.title)
+        .map((g) => ({
+          label: `Goal ${g.code}: ${SDG_SHORT_TITLES[String(g.code)] ?? g.title}`,
+          value: String(g.code)
+        }))
+        .sort((a, b) => {
+          const aNum = Number(a.value);
+          const bNum = Number(b.value);
+          if (Number.isFinite(aNum) && Number.isFinite(bNum)) {
+            return aNum - bNum;
+          }
+          return a.label.localeCompare(b.label);
+        });
+
+      // Ensure the multiselect re-renders selected items after options arrive.
+      this.cdr.markForCheck();
+    };
+
+    this.http.get<SdgGoalApiItem[]>(directUrl).subscribe({
+      next: (items) => mapToOptions(items),
+      error: (err) => {
+        console.error('Error fetching SDG goals (direct):', err);
+        this.http.get<SdgGoalApiItem[]>(proxyUrl).subscribe({
+          next: (items) => mapToOptions(items),
+          error: (proxyErr) => {
+            console.error('Error fetching SDG goals (proxy):', proxyErr);
+            this.sdgGoalOptions = [];
+          }
+        });
+      }
+    });
   }
 
   /**
@@ -363,6 +475,82 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
+
+      const sdgValue = (this.editData as any)?.sdgGoals ?? (this.editData as any)?.sdg ?? (this.editData as any)?.sdgs;
+      const normalizedSdgGoals: string[] = [];
+
+      const pushCode = (value: any) => {
+        if (value === null || value === undefined) {
+          return;
+        }
+        const str = String(value).trim();
+        if (!str) {
+          return;
+        }
+        normalizedSdgGoals.push(str);
+      };
+
+      if (Array.isArray(sdgValue)) {
+        for (const item of sdgValue) {
+          if (item && typeof item === 'object') {
+            pushCode((item as any).code ?? (item as any).value ?? (item as any).id);
+          } else {
+            pushCode(item);
+          }
+        }
+      } else if (typeof sdgValue === 'string') {
+        const raw = sdgValue.trim();
+
+        // Support JSON string payloads like "['1','2']" or "[{code:'1'}]".
+        if ((raw.startsWith('[') && raw.endsWith(']')) || (raw.startsWith('{') && raw.endsWith('}'))) {
+          try {
+            const parsed: any = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              for (const item of parsed) {
+                if (item && typeof item === 'object') {
+                  pushCode(item.code ?? item.value ?? item.id);
+                } else {
+                  pushCode(item);
+                }
+              }
+            } else if (parsed && typeof parsed === 'object') {
+              const arr = parsed.sdgGoals ?? parsed.sdgs ?? parsed.sdg;
+              if (Array.isArray(arr)) {
+                for (const item of arr) {
+                  if (item && typeof item === 'object') {
+                    pushCode(item.code ?? item.value ?? item.id);
+                  } else {
+                    pushCode(item);
+                  }
+                }
+              }
+            }
+          } catch {
+            // Fall back to comma parsing below.
+          }
+        }
+
+        if (normalizedSdgGoals.length === 0) {
+          for (const part of raw.split(',')) {
+            pushCode(part);
+          }
+        }
+      } else if (sdgValue && typeof sdgValue === 'object') {
+        const arr = (sdgValue as any).sdgGoals ?? (sdgValue as any).sdgs ?? (sdgValue as any).sdg;
+        if (Array.isArray(arr)) {
+          for (const item of arr) {
+            if (item && typeof item === 'object') {
+              pushCode((item as any).code ?? (item as any).value ?? (item as any).id);
+            } else {
+              pushCode(item);
+            }
+          }
+        } else {
+          pushCode((sdgValue as any).code ?? (sdgValue as any).value ?? (sdgValue as any).id);
+        }
+      }
+
+      this.formData.sdgGoals = Array.from(new Set(normalizedSdgGoals));
  
       
       if(this.editData.documentId )
@@ -470,6 +658,47 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
   }
 
+  onDataFileSelect(event: any): void {
+    const file = event.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    const allowedTypes = [
+      'text/csv',
+      'application/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    ];
+    const allowedExtensions = ['.csv', '.xls', '.xlsx'];
+
+    const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+    if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Invalid File Type',
+        detail: 'Only CSV and Excel files (CSV, XLS, XLSX) are allowed.'
+      });
+      event.target.value = '';
+      return;
+    }
+
+    const maxFileSize = 50 * 1024 * 1024; // 50 MB
+    if (file.size > maxFileSize) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'File Too Large',
+        detail: `File size exceeds 50 MB limit. Current size: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+      });
+      event.target.value = '';
+      return;
+    }
+
+    this.dataFormData.file = file;
+    this.uploadedDataFileName = file.name;
+    this.cdr.markForCheck();
+  }
+
   removeImage(): void {
     if (this.pageSelected === 'policy') {
       this.policyFormData.image = null;
@@ -490,6 +719,12 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.file = null;
     }
     this.uploadedFileName = null;
+    this.cdr.markForCheck();
+  }
+
+  removeDataFile(): void {
+    this.dataFormData.file = null;
+    this.uploadedDataFileName = null;
     this.cdr.markForCheck();
   }
 
@@ -669,6 +904,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
     formData.append('sectors', this.formData.sectors);
     formData.append('subSectors', this.formData.subSectors);
     formData.append('crossCuttingThemes',this.formData.crossCuttingThemes);
+    if (Array.isArray(this.formData.sdgGoals) && this.formData.sdgGoals.length > 0) {
+      formData.append('sdgGoals', JSON.stringify(this.formData.sdgGoals));
+    }
     formData.append('description', this.formData.description);
     
     // Add file fields (only if they exist)
@@ -780,6 +1018,79 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
   }
 
+  private validateDataForm(): boolean {
+    this.validationErrors.clear();
+
+    if (!this.dataFormData.name?.trim()) {
+      this.validationErrors.set('data-name', 'Name is required');
+    }
+
+    if (!this.dataFormData.sectors?.trim()) {
+      this.validationErrors.set('data-sectors', 'Sector is required');
+    }
+
+    if (!this.dataFormData.description?.trim()) {
+      this.validationErrors.set('data-description', 'Description is required');
+    }
+
+    if (!this.dataFormData.file) {
+      this.validationErrors.set('data-file', 'CSV/Excel upload is required');
+    }
+
+    if (this.validationErrors.size > 0) {
+      this.validationErrors.forEach((message) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: message
+        });
+      });
+      return false;
+    }
+
+    return true;
+  }
+
+  async submitDataForm(): Promise<void> {
+    if (!this.validateDataForm()) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', this.dataFormData.name);
+    // Keep payload format consistent with previous multi-select: JSON array of sectors
+    formData.append('sectors', this.dataFormData.sectors?? '');
+    formData.append('description', this.dataFormData.description);
+
+    if (this.dataFormData.file) {
+      // Use the standard 'file' field to match existing /uploadFile usage
+      formData.append('file', this.dataFormData.file);
+    }
+
+    try {
+      const response = await this.sectorService.uploadFile(formData);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Data uploaded successfully!'
+      });
+
+      this.formSubmitted.emit({
+        ...this.dataFormData,
+        response,
+        file: undefined
+      });
+      setTimeout(() => this.closeDialog(), 1500);
+    } catch (error) {
+      console.error('Error uploading data:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to upload data. Please try again.'
+      });
+    }
+  }
+
   private warn(msg: string) {
     this.messageService.add({ severity: 'warn', summary: 'Warning', detail: msg });
   }
@@ -808,6 +1119,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       sectors: '',
       subSectors: '',
       crossCuttingThemes: '',
+      sdgGoals: [],
       description: '',
       isPrivate: false
     };
@@ -822,10 +1134,17 @@ export class CommonFormComponent implements OnInit, OnChanges {
       file: null,
       policyBrief: null
     };
+    this.dataFormData = {
+      name: '',
+      sectors: '',
+      description: '',
+      file: null
+    };
     this.subSectors = [];
     this.imagePreview = null;
     this.uploadedFileName = null;
     this.uploadedPolicyBriefFileName = null;
+    this.uploadedDataFileName = null;
     this.isCrossCuttingSector = false;
     this.cdr.markForCheck();
   }

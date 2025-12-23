@@ -141,18 +141,19 @@
   padding: 0 2rem;
   max-width: 1400px;
   margin: 0 auto;
+  --practice-media-height: clamp(320px, 60vh, 640px);
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
   }
 }
 
-.practice-pdf-container {
+.practice-image-container {
   background: white;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  min-height: 80vh;
+  height: var(--practice-media-height);
   transform: translateZ(0);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
@@ -161,16 +162,22 @@
     box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
   }
 
-  .practice-pdf-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .practice-image {
     width: 100%;
     height: 100%;
     display: block;
-    border: 0;
+    object-fit: cover;
+    object-position: center;
   }
 
-  .practice-pdf-empty {
+  .practice-image-empty {
     padding: 2rem;
     color: #333;
+    width: 100%;
   }
 }
 
@@ -178,6 +185,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  height: var(--practice-media-height);
+  min-height: 0;
 
   .metadata-card {
     background: white;
@@ -187,6 +196,9 @@
     color: #333;
     transform: translateZ(0);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+    overflow: auto;
+    min-height: 0;
 
     &:hover {
       transform: translateY(-2px);
@@ -238,11 +250,23 @@
   }
 }
 
-/* The Description card is currently a direct child of .individual-practice-container.
-   Keep HTML unchanged, but make it align with the main grid and look intentional. */
-.individual-practice-container > .metadata-card {
-  max-width: 1400px;
-  margin: 1.5rem auto 0;
+@media (max-width: 1024px) {
+  .practice-content-section {
+    --practice-media-height: clamp(260px, 45vh, 520px);
+  }
+
+  .practice-metadata-sidebar {
+    height: auto;
+  }
+  .practice-metadata-sidebar .metadata-card {
+    height: auto;
+  }
+}
+
+/* Description card: sits inside the grid and spans both columns */
+.practice-content-section > .metadata-card {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
   background: white;
   border-radius: 12px;
   padding: 2rem;
@@ -250,12 +274,26 @@
   color: #333;
 }
 
-.individual-practice-container > .metadata-card .metadata-group {
+.practice-content-section > .metadata-card .metadata-group {
   margin-bottom: 0;
 }
 
-.individual-practice-container > .metadata-card .metadata-value.description-text {
+.practice-content-section > .metadata-card .metadata-value.description-text {
   white-space: pre-wrap;
+}
+
+.practice-content-section > .metadata-card .metadata-value.description-text {
+  .read-more {
+    margin-left: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tn-primary, #0d7a6e);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 768px) {
@@ -294,8 +332,8 @@
     }
   }
 
-  .individual-practice-container > .metadata-card {
-    margin: 1rem 1rem 0;
+  .practice-content-section > .metadata-card {
+    margin-top: 0;
     padding: 1.5rem;
   }
 

@@ -240,6 +240,31 @@ export class SectorService {
   }
 
   /**
+   * Search data catalog with pagination
+   * @param filters - Filter payload object or a string (treated as name)
+   * @param page - Page number
+   * @param count - Page size
+   */
+  async searchData(filters: any, page: number = 1, count: number = 100): Promise<any> {
+    const normalizedFilters =
+      typeof filters === 'string'
+        ? (filters.trim() ? { name: filters.trim() } : {})
+        : (filters ?? {});
+
+    const request: any = {
+      ...(normalizedFilters as any),
+      page,
+      count
+    };
+
+    if (Array.isArray(request.name)) {
+      request.name = request.name.length ? String(request.name[0]) : '';
+    }
+
+    return await firstValueFrom(this.http.post<any>(`${this.searchApiUrl}/searchData`, request));
+  }
+
+  /**
    * Add a new best practice or update existing one
    * @param record - Best practice record to add or update
    * @param editData - Existing best practice data for updates (if undefined, performs insert)
@@ -392,10 +417,10 @@ export class SectorService {
   /**
    * Upload a file
    * @param formData - FormData containing the file
-   * @returns Observable with response
+   * @returns Promise with response
    */
-  uploadFile(formData: FormData): Observable<any> {
-    return this.http.post(`${this.apiUrl}/uploadFile`, formData);
+  async uploadFile(formData: FormData): Promise<any> {
+    return await firstValueFrom(this.http.post(`${this.apiUrl}/insertData`, formData));
   }
 
   /**

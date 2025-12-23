@@ -35,32 +35,22 @@
 
   <!-- Main Content -->
   <div class="practice-content-section">
-    <!-- PDF Section (Left) -->
-    <div class="practice-pdf-container">
-      <ng-container *ngIf="pdfUrl; else noPdf">
-        <iframe
-          class="practice-pdf-frame"
-          [src]="pdfUrl"
-          title="{{ practice.name }} PDF"
-        ></iframe>
+    <!-- Image Section (Left) -->
+    <div class="practice-image-container">
+      <ng-container *ngIf="practice.imageUrl; else noImage">
+        <img class="practice-image" [src]="practice.imageUrl" [alt]="practice.name || 'Practice image'" />
       </ng-container>
 
-      <ng-template #noPdf>
-        <div class="practice-pdf-empty">
-          No document available.
+      <ng-template #noImage>
+        <div class="practice-image-empty">
+          No image available.
         </div>
       </ng-template>
-
-
     </div>
 
     <!-- Details Card (Right) -->
     <div class="practice-metadata-sidebar">
       <div class="metadata-card">
-        <div class="metadata-image" *ngIf="practice.imageUrl">
-          <img [src]="practice.imageUrl" [alt]="practice.name || 'Practice image'" />
-        </div>
-
         <div class="metadata-group" *ngIf="getLocationDisplay(practice)">
           <label>Location</label>
           <div class="metadata-value">{{ getLocationDisplay(practice) }}</div>
@@ -96,14 +86,23 @@
           <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
         </div>
       </div>
-
-
     </div>
-  </div>
-        <div class="metadata-card" *ngIf="practice.description">
-        <div class="metadata-group">
-          <label>Description</label>
-          <div class="metadata-value description-text">{{ practice.description }}</div>
+
+    <div class="metadata-card" *ngIf="practice.description">
+      <div class="metadata-group">
+        <label>Description</label>
+        <div class="metadata-value description-text">
+          <span>{{ practice.description }}</span>
+          <button
+            type="button"
+            class="read-more"
+            *ngIf="practice.fileUrl"
+            (click)="openPdfInNewTab()"
+          >
+            Read More
+          </button>
         </div>
       </div>
+    </div>
+  </div>
 </div>

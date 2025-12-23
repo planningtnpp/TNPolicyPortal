@@ -7,5 +7,14 @@
       "^/tnpp": "/tnpp"
     },
     "logLevel": "debug"
+  },
+  "/sdgapi": {
+    "target": "https://unstats.un.org",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/sdgapi": ""
+    },
+    "logLevel": "debug"
   }
 }
