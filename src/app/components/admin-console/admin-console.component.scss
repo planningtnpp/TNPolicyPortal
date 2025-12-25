@@ -1518,9 +1518,25 @@
   }
 }
 
+@media (max-width: 765px) {
+  .card-list, .cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .card, .best-practice-card {
+    min-width: 220px;
+    max-width: 90vw;
+    flex: 1 1 220px;
+    margin: 0.5rem 0;
+  }
+}
+
 @media (max-width: 768px) {
   .programmes-page {
-    padding: 40px 16px;
+    padding: 40px 0;
   }
 
   .programmes-wrapper {
@@ -1655,7 +1671,6 @@
 
 @media (max-width: 1024px) {
   .programmes-wrapper {
-    grid-template-columns: 1fr;
     gap: 20px;
     padding: 0 16px;
   }
@@ -1884,6 +1899,29 @@
       box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
       background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 110%, var(--bg) 0%), color-mix(in srgb, var(--primary) 90%, var(--accent) 10%));
     }
+  }
+}
+
+/* Further reduce base font size for admin console */
+html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .card, .table, .table th, .table td {
+  font-size: 0.75rem !important;
+}
+
+@media (max-width: 900px) {
+  html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .card, .table, .table th, .table td {
+    font-size: 0.7rem !important;
+  }
+}
+
+@media (max-width: 600px) {
+  html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .card, .table, .table th, .table td {
+    font-size: 0.65rem !important;
+  }
+}
+
+@media (max-width: 400px) {
+  html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .card, .table, .table th, .table td {
+    font-size: 0.6rem !important;
   }
 }
 

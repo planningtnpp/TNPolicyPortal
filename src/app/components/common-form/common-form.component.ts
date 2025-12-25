@@ -11,6 +11,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { SectorService, BestPractice } from '../../services/sector.service';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
@@ -98,7 +99,8 @@ interface DataUploadFormData {
     TextareaModule,
     SelectModule,
     MultiSelectModule,
-    ToastModule
+    ToastModule,
+    TooltipModule
   ],
   templateUrl: './common-form.component.html',
   styleUrl: './common-form.component.scss',

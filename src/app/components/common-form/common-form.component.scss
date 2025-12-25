@@ -331,6 +331,35 @@
   .p-multiselect-chip-remove-icon {
     color: white;
   }
+
+  // Make the dropdown panel wider and scrollable (vertical and horizontal)
+  .p-dropdown-panel, .p-multiselect-panel {
+    min-width: 400px !important;
+    max-width: 600px !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+  }
+
+  // Ensure dropdown panel is always positioned relative to its parent
+  .p-dropdown {
+    position: relative !important;
+  }
+  .p-dropdown-panel, .p-multiselect-panel {
+    position: absolute !important;
+    left: 0 !important;
+    top: 100% !important;
+    z-index: 9999 !important;
+  }
+
+  // Add gap for p-dialog on small screens
+  .p-dialog {
+    margin-left: 5px !important;
+    margin-right: 5px !important;
+    width: calc(50vw - 16px) !important;
+    max-width: 100vw !important;
+    box-sizing: border-box;
+  }
 }
 
 /* Character Count Display */
@@ -362,26 +391,177 @@ textarea.textarea-error {
   }
 }
 
-/* Responsive Design */
+/* Dropdown Option Truncation with Tooltip */
+:host ::ng-deep {
+  .p-select-label,
+  .p-select-item {
+    max-width: 100%;
+  }
+
+  // Style for dropdown items to show ellipsis
+  .p-select-items-wrapper .p-select-item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  // Style the item container with ellipsis
+  .dropdown-item-truncated {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    display: block;
+  }
+
+  // Tooltip styling
+  .p-tooltip {
+    max-width: 400px;
+  }
+
+  .p-tooltip-text {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  // Add max-width for p-dialog
+  .p-dialog {
+    max-width: 480px !important;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+  }
+}
+
 @media (max-width: 600px) {
+  :host ::ng-deep .p-dialog {
+    max-width: 96vw !important;
+    width: 92vw !important;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
   .form-container {
-    padding: 1rem;
+    padding: 0.5rem;
   }
-
   .content-form {
-    gap: 1rem;
+    gap: 0.75rem;
   }
-
+  .form-group {
+    gap: 0.25rem;
+  }
+  .form-label {
+    font-size: 0.9rem;
+  }
   .radio-group {
     grid-template-columns: 1fr;
+    gap: 0.5rem;
   }
-
   .form-actions {
     flex-direction: column;
-
+    gap: 0.5rem;
     button {
-      justify-content: center;
       width: 100%;
+      justify-content: center;
     }
+  }
+  .file-upload-area {
+    padding: 0.75rem;
+    min-height: 80px;
+  }
+  .image-preview {
+    height: 120px;
+  }
+  textarea, input[type="text"], input[type="file"] {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-container {
+    padding: 0.25rem;
+  }
+  .content-form {
+    gap: 0.5rem;
+  }
+  .form-label {
+    font-size: 0.85rem;
+  }
+  .form-group {
+    gap: 0.15rem;
+  }
+  .file-upload-area {
+    padding: 0.5rem;
+    min-height: 60px;
+  }
+  .image-preview {
+    height: 80px;
+  }
+  textarea, input[type="text"], input[type="file"] {
+    font-size: 0.9rem;
+  }
+
+  // Add responsive styles for p-dialog
+  :host ::ng-deep .p-dialog {
+    margin-left: 4vw !important;
+    margin-right: 4vw !important;
+    width: 92vw !important;
+    max-width: 96vw !important;
+  }
+}
+
+/* Ultra-responsive tweaks for very small devices */
+@media (max-width: 400px) {
+  .form-container {
+    padding: 0.05rem;
+    min-width: 0;
+    width: 100vw;
+    box-sizing: border-box;
+  }
+  .content-form {
+    gap: 0.2rem;
+    min-width: 0;
+    width: 100vw;
+  }
+  .form-group {
+    gap: 0.1rem;
+    min-width: 0;
+    width: 100vw;
+  }
+  .form-label {
+    font-size: 0.75rem;
+    word-break: break-word;
+  }
+  .p-dropdown, .p-multiselect {
+    min-width: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    box-sizing: border-box;
+  }
+  .p-dropdown-panel, .p-multiselect-panel {
+    min-width: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+  .dropdown-item-truncated {
+    max-width: 90vw;
+  }
+  textarea, input[type="text"], input[type="file"] {
+    font-size: 0.8rem;
+    width: 100vw;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .form-actions button {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.2rem;
+    width: 100vw;
+    min-width: 0;
+    box-sizing: border-box;
   }
 }

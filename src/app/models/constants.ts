@@ -3,6 +3,10 @@ export const GOVERNMENT_INFO = {
   portal: 'Policy Portal'
 };
 
+export const ENCRYPTION_CONFIG = {
+  aesKey: '6222d36857e909e8ee28fc9e25f1b58a' // 16-character key for AES/ECB/PKCS5Padding
+};
+
 export const HERO_CONTENT = {
   badge: '🌟 Transforming Tamil Nadu',
   title: {

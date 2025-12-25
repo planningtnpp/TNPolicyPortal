@@ -7,7 +7,7 @@ import { OverviewComponent } from '../overview/overview.component';
 @Component({
   selector: 'app-section',
   standalone: true,
-  imports: [CommonModule, OverviewComponent, ExploreSectorComponent],
+  imports: [CommonModule, OverviewComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })

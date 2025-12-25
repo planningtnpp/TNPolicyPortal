@@ -8,6 +8,7 @@ import { SectorDetailComponent } from './components/sector-detail/sector-detail.
 import { ChartComponent } from './components/chart/chart.component';
 import { IndividualPracticeComponent } from './components/individual-practice/individual-practice.component';
 import { IndividualPolicyComponent } from './components/individual-policy/individual-policy.component';
+import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -19,5 +20,5 @@ export const routes: Routes = [
 	{ path: 'analytics', component: AnalyticsComponent },
 	{ path: 'charts', component: ChartComponent },
 	{ path: 'dashboard/:sector', component: SectorDetailComponent },
-	{ path: 'admin', component: AdminConsoleComponent }
+	{ path: 'admin', component: AdminConsoleComponent, canActivate: [AuthGuard] }
 ];

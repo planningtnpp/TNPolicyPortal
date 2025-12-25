@@ -13,9 +13,10 @@ import { NavbarRightComponent } from '../navbar-right/navbar-right.component';
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent implements OnInit {
-
   hoveredDropdown: string | null = null;
   navItems: NavItem[] = NAVBAR_ITEMS;
+  isMobileMenuOpen = false;
+  mobileDropdownOpen: string | null = null;
 
   constructor(private router: Router, private auth: AuthService) {}
 
@@ -37,13 +38,13 @@ export class NavbarComponent implements OnInit {
     
     // If the item has no dropdown, treat click as navigation
     const itemLabel = (label || '').toLowerCase();
-    if (label === 'Home') {
+    if (label === 'home') {
       this.router.navigateByUrl('/');
       this.hoveredDropdown = null;
       return;
     }
 
-    if (label === 'Console') {
+    if (label === 'console') {
       if (!this.auth.isAuthenticated) {
         this.auth.open();
         return;
@@ -53,7 +54,7 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
-    if (label === 'Dashboard') {
+    if (label === 'dashboard') {
       this.router.navigateByUrl('/analytics');
       this.hoveredDropdown = null;
       return;
@@ -61,6 +62,14 @@ export class NavbarComponent implements OnInit {
 
     this.hoveredDropdown =
       this.hoveredDropdown === label ? null : label;
+  }
+
+  // Method to toggle mobile menu
+  toggleMobileMenu() {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+    if (!this.isMobileMenuOpen) {
+      this.mobileDropdownOpen = null;
+    }
   }
 
   // 🔍 Identify card panel

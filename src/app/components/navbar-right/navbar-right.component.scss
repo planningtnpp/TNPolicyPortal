@@ -63,10 +63,20 @@
 .login-btn.authenticated {
   background: var(--tn-accent);
   border-color: var(--tn-accent);
+  max-width: 200px;
   
   &:hover:not(:disabled) {
     border-color: var(--tn-accent-light);
   }
+}
+
+.user-email-text {
+  display: inline-block;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 
 .login-btn { 
@@ -480,6 +490,58 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Responsive styles for email ellipsis */
+@media (max-width: 1024px) {
+  .user-email-text {
+    max-width: 100px;
+  }
+
+  .login-btn.authenticated {
+    max-width: 160px;
+  }
+}
+
+@media (max-width: 768px) {
+  .user-email-text {
+    max-width: 80px;
+  }
+
+  .login-btn.authenticated {
+    max-width: 140px;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .user-email-text {
+    max-width: 60px;
+  }
+
+  .login-btn.authenticated {
+    max-width: 100px;
+    padding: 8px 12px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 400px) {
+  .user-email-text {
+    display: none;
+  }
+
+  .login-btn.authenticated {
+    max-width: 40px;
+    padding: 8px 10px;
+    justify-content: center;
+
+    &::after {
+      display: none;
+    }
   }
 }
 

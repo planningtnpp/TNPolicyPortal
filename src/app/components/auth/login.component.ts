@@ -1,37 +1,64 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { Router } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit, OnDestroy {
   show = false;
-  isSignIn = true; // Track which tab is active
+  isSignIn = true;
 
-  // form models
-  userId = '';
-  passWord = '';
-  confirmPassword = '';
-  name = '';
-
+  loginForm!: FormGroup;
+  otpForm!: FormGroup;
+  
   isLoading = false;
   errorMessage = '';
   success = false;
+  
+  // OTP flow state
+  isOtpSent = false;
+  userEmail = '';
+  
+  // Timer state
+  otpTimeRemaining: number = 0;
+  isOtpExpired: boolean = false;
+  timerSubscription?: Subscription;
+  
+  // JWT Token
+  Jwttoken: string = '';
+  
+  private readonly OTP_TIMEOUT = 120; // 2 minutes in seconds
 
   constructor(
+    private fb: FormBuilder,
     private auth: AuthService, 
     private toast: ToastService,
     private router: Router
   ) {
     this.auth.show$.subscribe(v => this.show = v);
+  }
+
+  ngOnInit() {
+    this.initializeForm();
+  }
+
+  initializeForm() {
+    this.loginForm = this.fb.group({
+      userId: ['', [Validators.required, Validators.email]]
+    });
+    
+    this.otpForm = this.fb.group({
+      otp: ['', [Validators.required, Validators.minLength(4)]]
+    });
   }
 
   close() { 
@@ -49,117 +76,216 @@ export class LoginComponent {
   }
 
   resetForm() {
-    this.userId = '';
-    this.passWord = '';
-    this.confirmPassword = '';
-    this.name = '';
+    this.loginForm.reset();
+    this.otpForm.reset();
+    this.isOtpSent = false;
+    this.userEmail = '';
+  }
+
+  goBackToEmail() {
+    this.isOtpSent = false;
+    this.userEmail = '';
+    this.otpForm.reset();
+    this.errorMessage = '';
+    this.stopTimer();
+  }
+
+  startTimer() {
+    this.otpTimeRemaining = this.OTP_TIMEOUT;
+    this.isOtpExpired = false;
+    
+    this.timerSubscription = interval(1000).subscribe(() => {
+      this.otpTimeRemaining--;
+      
+      if (this.otpTimeRemaining <= 0) {
+        this.isOtpExpired = true;
+        this.stopTimer();
+      }
+    });
+  }
+
+  stopTimer() {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+    }
+  }
+
+  getFormattedTime(): string {
+    const minutes = Math.floor(this.otpTimeRemaining / 60);
+    const seconds = this.otpTimeRemaining % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  ngOnDestroy() {
+    this.stopTimer();
+  }
+
+  addValidator(fieldName: string, validator: any) {
+    const control = this.loginForm.get(fieldName);
+    if (control) {
+      const currentValidators = control.validator ? [control.validator] : [];
+      control.setValidators([...currentValidators, validator]);
+      control.updateValueAndValidity();
+    }
+  }
+
+  removeValidator(fieldName: string) {
+    const control = this.loginForm.get(fieldName);
+    if (control) {
+      control.clearValidators();
+      control.updateValueAndValidity();
+    }
+  }
+
+  getControl(fieldName: string): AbstractControl | null {
+    return this.loginForm.get(fieldName);
+  }
+
+  /**
+   * Handle OTP input - only allow numbers
+   * @param event Input event
+   */
+  onOtpInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    // Remove any non-numeric characters
+    input.value = input.value.replace(/[^0-9]/g, '');
+    // Update form control value
+    this.otpForm.get('otp')?.setValue(input.value);
+  }
+
+  /**
+   * Handle OTP paste - filter out non-numeric characters
+   * @param event Paste event
+   */
+  onOtpPaste(event: ClipboardEvent): void {
+    event.preventDefault();
+    const pastedText = event.clipboardData?.getData('text') || '';
+    // Extract only numeric characters
+    const numericOnly = pastedText.replace(/[^0-9]/g, '').substring(0, 6);
+    // Update form control and input
+    this.otpForm.get('otp')?.setValue(numericOnly);
   }
 
   submit() {
-    console.log('Submit called - isSignIn:', this.isSignIn);
-    if (this.isSignIn) {
-      this.submitSignIn();
-    } else {
-      this.submitCreateUser();
+    if (!this.loginForm.valid) {
+      this.errorMessage = 'Please enter a valid email';
+      return;
     }
+    this.submitSignIn();
   }
 
   submitSignIn() {
-    console.log('submitSignIn called with userId:', this.userId);
-    // Validate form
-    if (!this.userId || !this.passWord) {
-      this.errorMessage = 'Please enter email and password';
+    if (!this.loginForm.valid) {
+      this.errorMessage = 'Please enter a valid email';
       return;
     }
 
+    const { userId } = this.loginForm.value;
+    this.userEmail = userId;
     this.isLoading = true;
     this.errorMessage = '';
-    this.success = false;
 
-    console.log('Calling auth.login...');
-    // Mock login - comment out API call for testing
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.success = false;
-
-    // TODO: Uncomment the actual API call when backend is ready
-    this.auth.login(this.userId, this.passWord).subscribe({
+    console.log('Calling verifyUser API with email:', userId);
+    this.auth.login(userId).subscribe({
       next: (httpResponse) => {
         console.log('Login response:', httpResponse);
         this.isLoading = false;
-        // Check for HTTP 200 status
-        if (httpResponse.status === 200 && httpResponse.body?.status) {
-          this.toast.success('Logged in successfully!', 'Welcome Back');
-          this.success = true;
-          setTimeout(() => {
-            this.auth.close();
-            this.resetForm();
-            this.router.navigateByUrl('/admin');
-          }, 1000);
+        const response = httpResponse.body;
+        
+        if (httpResponse.status === 200 && response?.status === 'SUCCESS') {
+          this.toast.success(response.message || 'OTP sent successfully!', 'Success');
+          this.isOtpSent = true;
+          this.startTimer();
         } else {
-          this.errorMessage = httpResponse.body?.message || 'Login failed';
+          this.errorMessage = response?.message || 'Failed to send OTP';
         }
       },
       error: (error) => {
         console.error('Login error:', error);
         this.isLoading = false;
-        this.toast.error('An error occurred during login. Please try again.', 'Login Failed');
-        this.errorMessage = error.error?.message || 'An error occurred during login. Please try again.';
+        this.toast.error('An error occurred. Please try again.', 'Error');
+        this.errorMessage = error.error?.message || 'An error occurred during verification. Please try again.';
       }
     });
-
-    // Mock data for testing
-    // setTimeout(() => {
-    //   this.isLoading = false;
-    //   const mockUser = {
-    //     id: 'user-' + Math.random().toString(36).substr(2, 9),
-    //     email: this.userId,
-    //     userId: this.userId,
-    //     name: 'Test User'
-    //   };
-      
-    //   localStorage.setItem('currentUser', JSON.stringify(mockUser));
-    //   localStorage.setItem('authToken', 'mock-token-' + Date.now());
-      
-    //   this.toast.success('Logged in successfully!', 'Welcome Back');
-    //   this.success = true;
-      
-    //   setTimeout(() => {
-    //     this.auth.close();
-    //     this.resetForm();
-    //     this.router.navigateByUrl('/admin');
-    //   }, 1000);
-    // }, 500);
   }
 
-  submitCreateUser() {
-    // Validate form
-    if (!this.userId || !this.passWord || !this.confirmPassword) {
-      this.errorMessage = 'Please fill in all fields';
+  submitOtp() {
+    if (!this.otpForm.valid) {
+      this.errorMessage = 'Please enter a valid OTP';
       return;
     }
 
-    if (this.passWord !== this.confirmPassword) {
-      this.errorMessage = 'Passwords do not match';
-      return;
-    }
+    const { otp } = this.otpForm.value;
+    this.isLoading = true;
+    this.errorMessage = '';
 
-    if (this.passWord.length < 6) {
-      this.errorMessage = 'Password must be at least 6 characters';
-      return;
-    }
-
-    // Close the login modal and pass user data to navbar for create user dialog
-    this.auth.close();
-    this.resetForm();
+    console.log('Verifying OTP for email:', this.userEmail);
     
-    // Emit the user data to be used in the navbar create user dialog
-    // Store temporarily in auth service or session storage
-    sessionStorage.setItem('pendingUserEmail', this.userId);
-    sessionStorage.setItem('pendingUserPassword', this.passWord);
-    
-    // Signal the navbar to open create user dialog
-    this.auth.openCreateUserDialog$.next(true);
+    // Call the OTP verification API with encrypted OTP (async/await)
+    this.auth.verifyOTP(this.userEmail, otp).then((httpResponse) => {
+      console.log('OTP verification response:', httpResponse);
+      this.isLoading = false;
+      const response = httpResponse.body;
+      
+      if (response?.message === 'OTP verified successfully') {
+        // Extract JWT token from response body
+        this.Jwttoken = response.token || '';
+        console.log('JWT Token from response:', this.Jwttoken ? 'Token retrieved' : 'No token in response');
+        
+        const userObject = {
+          email: this.userEmail,
+          id: this.userEmail,
+          userId: this.userEmail,
+          isPrimaryAdmin: response.isPrimaryAdmin || false
+        };
+        
+        // Use token from response body
+        this.success = true;
+        this.auth.setUserAuthenticated(userObject, this.Jwttoken);
+        this.stopTimer();
+        
+        setTimeout(() => {
+          this.auth.close();
+        this.toast.success('Logged in successfully!', 'Welcome Back');
+          this.resetForm();
+          this.router.navigateByUrl('/admin');
+        }, 1000);
+      } else {
+        this.errorMessage = response?.message || 'OTP verification failed. Please try again.';
+      }
+    }).catch((error) => {
+      console.error('OTP verification error:', error);
+      this.isLoading = false;
+      this.toast.error('Failed to verify OTP. Please try again.', 'Error');
+      this.errorMessage = error.error?.message || 'OTP verification failed. Please try again.';
+    });
+  }
+
+  resendOtp() {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.otpForm.reset();
+
+    console.log('Resending OTP to:', this.userEmail);
+    this.auth.login(this.userEmail).subscribe({
+      next: (httpResponse) => {
+        this.isLoading = false;
+        const response = httpResponse.body;
+        
+        if (httpResponse.status === 200 && response?.status === 'SUCCESS') {
+          this.toast.success('OTP resent successfully!', 'Success');
+          this.startTimer();
+        } else {
+          this.errorMessage = response?.message || 'Failed to resend OTP';
+        }
+      },
+      error: (error) => {
+        console.error('Resend OTP error:', error);
+        this.isLoading = false;
+        this.toast.error('Failed to resend OTP. Please try again.', 'Error');
+        this.errorMessage = error.error?.message || 'Failed to resend OTP. Please try again.';
+      }
+    });
   }
 
   social(provider: string) {

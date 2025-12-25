@@ -7,8 +7,9 @@
       class="login-btn authenticated" 
       title="User Menu"
       (click)="toggleUserPanel($event)"
+      [title]="currentUser?.email || 'Admin'"
     >
-      👤 {{ currentUser?.email || 'Admin' }}
+      👤 <span class="user-email-text">{{ currentUser?.email || 'Admin' }}</span>
     </button>
 
     <!-- User Dropdown Menu -->
@@ -29,9 +30,9 @@
         </div>
         
         <div class="user-actions">
-          <button class="btn btn-create-user" (click)="openCreateUserDialog()">
+          <!-- <button class="btn btn-create-user" (click)="openCreateUserDialog()">
             <span>➕ Create User</span>
-          </button>
+          </button> -->
           <button class="btn btn-admin" (click)="goToAdmin()">
             <span>⚙️ Admin Console</span>
           </button>

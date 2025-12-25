@@ -7,6 +7,7 @@ import { provideHttpClient, withInterceptors, HTTP_INTERCEPTORS } from '@angular
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
 import { CorsInterceptor } from './services/cors.interceptor';
+import { AuthTokenInterceptor } from './services/auth-token.interceptor';
 
 // Import a theme preset from @primeuix/themes
 import Aura from '@primeuix/themes/lara';
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideHttpClient(),
     { provide: HTTP_INTERCEPTORS, useClass: CorsInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: AuthTokenInterceptor, multi: true },
     MessageService,
     providePrimeNG({
       theme: {

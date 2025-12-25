@@ -363,3 +363,26 @@
     }
   }
 }
+
+/* Further reduce font size for best practices tab */
+:host {
+  font-size: 0.6rem !important;
+}
+
+@media (max-width: 900px) {
+  :host {
+    font-size: 0.55rem !important;
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    font-size: 0.5rem !important;
+  }
+}
+
+@media (max-width: 400px) {
+  :host {
+    font-size: 0.45rem !important;
+  }
+}

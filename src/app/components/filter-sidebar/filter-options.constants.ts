@@ -284,7 +284,7 @@ export const FILTER_OPTIONS = {
     ],
     'Social Welfare': [
       {
-        label: 'Adi Dravidar, Tribal Welfare, Backward Classes, Other Backward Classes and Minorities Welfare',
+        label: 'Adi Dravidar, Tribal Welfare, Backward Classes',
         value: 'Adi Dravidar, Tribal Welfare, Backward Classes, Other Backward Classes and Minorities Welfare',
         selected: false
       },

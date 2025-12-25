@@ -20,19 +20,7 @@
       </div>
 
       <div class="auth-form">
-        <!-- Tabs -->
-        <div class="auth-tabs">
-          <button 
-            type="button"
-            [class.active]="isSignIn"
-            (click)="switchTab(true)"
-            class="tab-button"
-          >
-            Sign In
-          </button>
-        </div>
-
-        <form (ngSubmit)="submit()">
+        <form [formGroup]="loginForm" (ngSubmit)="submit()" *ngIf="!isOtpSent">
           <!-- Error Message -->
           <div class="error-banner" *ngIf="errorMessage">
             <span class="error-icon">⚠️</span>
@@ -40,97 +28,123 @@
             <button type="button" class="error-close" (click)="errorMessage = ''">✕</button>
           </div>
 
-          <!-- Success Message -->
-          <!-- <div class="success-banner" *ngIf="success">
-            <span class="success-icon">✅</span>
-            <span class="success-text">{{ isSignIn ? 'Login successful!' : 'User created successfully!' }}</span>
-          </div> -->
-
-          <!-- Sign In Tab -->
-          <div *ngIf="isSignIn" class="form-content">
-            <div class="form-row">
-              <label>Email</label>
-              <input 
-                [(ngModel)]="userId" 
-                name="userId" 
-                type="email" 
-                [disabled]="isLoading"
-                placeholder="Enter your email"
-              />
+          <div class="form-content">
+            <div class="form-header">
+              <h3>Secure Access</h3>
+              <p>Enter your email to receive a login code</p>
             </div>
 
             <div class="form-row">
-              <label>Password</label>
-              <input 
-                [(ngModel)]="passWord" 
-                name="passWord" 
-                type="password" 
-                [disabled]="isLoading"
-                placeholder="Enter your password"
-              />
+              <label>Email Address</label>
+              <div class="input-wrapper">
+                <span class="input-icon">✉️</span>
+                <input 
+                  formControlName="userId"
+                  type="email" 
+                  name="email"
+                  [disabled]="isLoading"
+                  placeholder="you@example.com"
+                />
+              </div>
+              <div class="error-message" *ngIf="getControl('userId')?.touched && getControl('userId')?.invalid">
+                <span *ngIf="getControl('userId')?.errors?.['required']">Email is required</span>
+                <span *ngIf="getControl('userId')?.errors?.['email']">Please enter a valid email address</span>
+              </div>
             </div>
 
             <div class="form-row actions">
               <button 
                 class="btn primary" 
                 type="submit"
-                [disabled]="isLoading"
+                [disabled]="isLoading || loginForm.invalid"
               >
-                <span *ngIf="!isLoading">Sign In</span>
+                <span *ngIf="!isLoading">
+                  <span class="btn-icon">→</span>
+                  Sign In
+                </span>
                 <span *ngIf="isLoading" class="loading-text">
                   <span class="spinner"></span>
-                  Signing in...
+                  Sending OTP...
                 </span>
               </button>
             </div>
+
+            <div class="form-divider">
+              <p>Secure passwordless authentication</p>
+            </div>
+          </div>
+        </form>
+
+        <!-- OTP Verification Form -->
+        <form [formGroup]="otpForm" (ngSubmit)="submitOtp()" *ngIf="isOtpSent">
+          <!-- Error Message -->
+          <div class="error-banner" *ngIf="errorMessage">
+            <span class="error-icon">⚠️</span>
+            <span class="error-text">{{ errorMessage }}</span>
+            <button type="button" class="error-close" (click)="errorMessage = ''">✕</button>
           </div>
 
-          <!-- Create User Tab -->
-          <div *ngIf="!isSignIn" class="form-content">
+          <div class="form-content">
             <div class="form-row">
-              <label>Email / User ID</label>
+              <p class="otp-info">OTP has been sent to <strong>{{ userEmail }}</strong></p>
+              
+              <!-- Timer and Expiry Info -->
+              <div class="otp-timer">
+                <span class="timer-text" [class.expired]="isOtpExpired">
+                  OTP expires in <strong>{{ getFormattedTime() }}</strong>
+                </span>
+              </div>
+              
               <input 
-                [(ngModel)]="userId" 
-                name="userId" 
-                type="email" 
-                [disabled]="isLoading"
-                placeholder="Enter your email"
+                formControlName="otp"
+                type="text" 
+                [disabled]="isLoading || (otpForm.get('otp')?.value?.length ?? 0) < 6"
+                placeholder="Enter 6-digit OTP"
+                maxlength="6"
+                inputmode="numeric"
+                (input)="onOtpInput($event)"
+                (paste)="onOtpPaste($event)"
               />
-            </div>
-
-            <div class="form-row">
-              <label>Password</label>
-              <input 
-                [(ngModel)]="passWord" 
-                name="passWord" 
-                type="password" 
-                [disabled]="isLoading"
-                placeholder="Enter a password"
-              />
-            </div>
-
-            <div class="form-row">
-              <label>Confirm Password</label>
-              <input 
-                [(ngModel)]="confirmPassword" 
-                name="confirmPassword" 
-                type="password" 
-                [disabled]="isLoading"
-                placeholder="Confirm your password"
-              />
+              <div class="error-message" *ngIf="getControl('otp')?.touched && getControl('otp')?.invalid">
+                <span *ngIf="getControl('otp')?.errors?.['required']">OTP is required</span>
+                <span *ngIf="getControl('otp')?.errors?.['minlength']">OTP must be at least 6 digits</span>
+              </div>
             </div>
 
             <div class="form-row actions">
               <button 
                 class="btn primary" 
                 type="submit"
-                [disabled]="isLoading"
+                [disabled]="isLoading || otpForm.invalid || isOtpExpired"
               >
-                <span *ngIf="!isLoading">Create User</span>
+                <span *ngIf="!isLoading">Verify OTP</span>
                 <span *ngIf="isLoading" class="loading-text">
                   <span class="spinner"></span>
-                  Creating...
+                  Verifying...
                 </span>
+              </button>
+              <button 
+                type="button"
+                class="btn secondary" 
+                (click)="goBackToEmail()"
+                [disabled]="isLoading"
+              >
+                Back
+              </button>
+            </div>
+
+            <!-- Resend OTP -->
+            <div class="otp-actions">
+              <span *ngIf="!isOtpExpired && otpTimeRemaining > 0" class="otp-resend-info">
+              </span>
+              <button 
+                type="button"
+                class="btn-resend"
+                (click)="resendOtp()"
+                [disabled]="isLoading || !isOtpExpired"
+              >
+                <span *ngIf="!isOtpExpired">Resend OTP</span>
+                <span *ngIf="isOtpExpired">Resend OTP</span>
               </button>
             </div>
           </div>

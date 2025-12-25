@@ -7,7 +7,14 @@
       <div class="portal-title">Policy Portal</div>
     </div>
 
-    <ul class="menu">
+    <!-- Hamburger icon for mobile -->
+    <div class="mobile-menu-icon" (click)="toggleMobileMenu()">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </div>
+
+    <ul class="menu" [class.hide-on-mobile]="isMobileMenuOpen">
       <li 
         *ngFor="let item of navItems" 
         (click)="toggleDropdown(item.label, $event)"
@@ -58,7 +65,37 @@
       </li>
     </ul>
   </div>
-  
-  <!-- Navbar Right Component -->
-  <app-navbar-right></app-navbar-right>
 </nav>
+
+<!-- Mobile dropdown menu -->
+<div class="mobile-dropdown" *ngIf="isMobileMenuOpen">
+  <ng-container *ngFor="let item of navItems">
+    <div class="mobile-nav-item" (click)="mobileDropdownOpen = (mobileDropdownOpen === item.label ? null : item.label)">
+      {{ item.label }}
+      <span *ngIf="item.hasDropdown">▼</span>
+    </div>
+    <div *ngIf="mobileDropdownOpen === item.label">
+      <div *ngIf="isCardPanel(item.panelItems)">
+        <div class="panel-grid-mobile">
+          <div class="panel-card-mobile" *ngFor="let p of item.panelItems" (click)="onPanelCardClick(p); toggleMobileMenu()">
+            <div class="card-content">
+              <div class="card-header">
+                <h3>{{ p.title }}</h3>
+                <span class="arrow-right">➜</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="isListPanel(item.panelItems)">
+        <div class="states-grid-mobile">
+          <div class="state-item-mobile" *ngFor="let s of item.panelItems" (click)="toggleMobileMenu()">
+            {{ s }}
+            <span class="right-arrow">➜</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  <app-navbar-right></app-navbar-right>
+</div>
