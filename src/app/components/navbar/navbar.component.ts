@@ -38,7 +38,7 @@ export class NavbarComponent implements OnInit {
     
     // If the item has no dropdown, treat click as navigation
     const itemLabel = (label || '').toLowerCase();
-    if (label === 'home') {
+    if (label === 'Home') {
       this.router.navigateByUrl('/');
       this.hoveredDropdown = null;
       return;
