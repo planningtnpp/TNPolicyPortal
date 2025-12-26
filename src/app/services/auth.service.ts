@@ -1,3 +1,6 @@
+  /**
+   * Flag to control OTP encryption
+   */
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient, HttpResponse } from '@angular/common/http';
@@ -36,6 +39,7 @@ export class AuthService {
   private verifyOtpUrl = `${environment.searchApiUrl}/verifyOTP`;
   private createUserUrl = `${environment.apiUrl}/createUser`;
   private ivLength = 12; // 96-bit IV for GCM
+  shouldEncryptOtp: boolean = false;
 
   constructor(private http: HttpClient) {
     // Check if user is already authenticated on service initialization
@@ -138,12 +142,14 @@ export class AuthService {
    */
   async verifyOTP(mailId: string, otp: string): Promise<any> {
     try {
-      const encryptedOTP = await this.encryptOTP(otp);
+      let otpToSend = otp;
+      if (this.shouldEncryptOtp) {
+        otpToSend = await this.encryptOTP(otp);
+      }
       const payload = { 
         mailId: mailId,
-        otp: encryptedOTP 
+        otp: otpToSend 
       };
-      
       return this.http.post<any>(this.verifyOtpUrl, payload, { observe: 'response' }).toPromise();
     } catch (error) {
       console.error('Error in verifyOTP:', error);
