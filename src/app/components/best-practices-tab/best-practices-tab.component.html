@@ -1,5 +1,5 @@
 <div>
-  <p-confirmDialog></p-confirmDialog>
+  <p-confirmDialog class="practice-confirm-dialog"></p-confirmDialog>
   <!-- Loader - Show while API is loading -->
   <div class="loader-container" *ngIf="isLoading">
     <div class="loader">
@@ -23,15 +23,12 @@
         <div class="practice-card-image">
           <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">
           <div class="practice-overlay">
-            <div class="practice-file-icon" *ngIf="practice.fileUrl">
-              <i class="pi pi-file-pdf"></i>
-            </div>
           </div>
         </div>
         <div class="practice-card-content">
           <span class="practice-badge" *ngIf="practice.sectors">{{ practice.sectors }}</span>
           <h3>{{ practice.name }}</h3>
-          <p class="practice-description" *ngIf="practice.description">{{ practice.description }}</p>
+          <!-- <p class="practice-description" *ngIf="practice.description">{{ practice.description }}</p> -->
           <div class="practice-footer">
             <div class="practice-meta">
             <span class="meta-item">

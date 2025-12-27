@@ -1,15 +1,12 @@
 .programmes-page {
-  background: linear-gradient(150deg, #91d1dc 0%, #e8f0f6 40%, #e0e8f2 100%);
   color: var(--text);
-  min-height: 100vh;
 }
 
 .programmes-wrapper {
-  max-width: 1400px;
-  margin: 0 auto;
+  // max-width: 1400px;
+  // margin: 0 auto;
   display: grid;
   grid-template-columns: 280px 1fr;
-  gap: 32px;
   position: relative;
   align-items: start;
   padding: 0 24px;
@@ -540,7 +537,7 @@
 }
 
 .page-header {
-  margin-bottom: 50px;
+  margin-bottom: 10px;
   text-align: center;
   animation: slideInDown 0.6s ease;
 }
@@ -566,7 +563,7 @@
 .tab-navigation {
   display: flex;
   gap: 0;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
   background: transparent;
   padding: 0;
   border-radius: 0;
@@ -603,7 +600,7 @@
   } 
 
   &.active {
-    background: linear-gradient(135deg, #1a4d7a 0%, #0d3b5c 100%);    color: #fff;
+    background: linear-gradient(135deg, #84b2d9  0%, #0d3b5c 100%);    color: #fff;
     box-shadow: none;
     transform: none;
     border-bottom: 3px solid var(--primary);

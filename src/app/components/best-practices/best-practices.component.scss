@@ -1,3 +1,9 @@
+/* Dynamic card grid for best practices */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+}
 .best-practices-hero {
   /* Ensure hero content is visible even if the image is missing
      and avoid being hidden under a fixed navbar. */

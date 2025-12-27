@@ -6,7 +6,6 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
-import { CorsInterceptor } from './services/cors.interceptor';
 import { AuthTokenInterceptor } from './services/auth-token.interceptor';
 
 // Import a theme preset from @primeuix/themes
@@ -23,7 +22,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([
         AuthTokenInterceptor,
-        CorsInterceptor
       ])
     ),
     MessageService,

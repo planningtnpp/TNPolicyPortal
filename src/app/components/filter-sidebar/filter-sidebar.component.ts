@@ -409,13 +409,17 @@ export class FilterSidebarComponent implements OnInit {
   }
 
   toggleFilter(filterKey: string) {
-    this.expandedFilters[filterKey] = !this.expandedFilters[filterKey];
-    
-    // Focus search input when filter opens
-    if (this.expandedFilters[filterKey]) {
+    const isCurrentlyOpen = this.expandedFilters[filterKey];
+    // Close all filters
+    Object.keys(this.expandedFilters).forEach(key => {
+      this.expandedFilters[key] = false;
+    });
+    // If it was not open, open it; if it was open, leave all closed
+    if (!isCurrentlyOpen) {
+      this.expandedFilters[filterKey] = true;
       setTimeout(() => {
         const searchInput = this.searchInputRefs[filterKey];
-        if (searchInput) {
+        if (searchInput && this.expandedFilters[filterKey]) {
           searchInput.focus();
         }
       }, 50);
@@ -495,6 +499,8 @@ export class FilterSidebarComponent implements OnInit {
       // Clear district selection when state changes
       this.districtOptions.forEach(opt => opt.selected = false);
     }
+    // Apply filters after any single select change
+    this.applyFilters();
   }
 
   // Handle country selection to enable/disable states
@@ -574,6 +580,8 @@ export class FilterSidebarComponent implements OnInit {
       const filteredKey = filteredMap[filterKey];
       (this as any)[filteredKey] = this.sortSelectedToTop([...(this as any)[filteredKey]]);
     }
+    // Apply filters after any multi select change
+    this.applyFilters();
   }
 
   // Helper method to move selected items to top
