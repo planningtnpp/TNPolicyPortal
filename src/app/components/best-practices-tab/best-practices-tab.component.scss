@@ -1,3 +1,12 @@
+// Ellipsis for location meta text
+.meta-text-ellipsis {
+  max-width: 110px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
 .loader-container {
   display: flex;
   justify-content: center;
@@ -84,11 +93,11 @@
 
   .practices-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(222px, 0fr));
+    grid-template-columns: repeat(auto-fit, minmax(249px, 0fr));
     margin-bottom: 2rem;
 
     .practice-card {
-          width: 210px;
+          width: 238px;
     max-width: 100%;
     min-height: 310px;
     margin-top: 20px;
@@ -240,13 +249,18 @@
         background: #fafbfc;
 
         .practice-badge {
-background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);          color: white;
+          background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);          color: white;
           padding: 0.2rem 0.5rem;
           border-radius: 20px;
           font-size: 0.70rem;
           font-weight: 600;
           align-self: flex-start;
           margin-bottom: 0.2rem;
+          display: inline-block;      // required
+  max-width: 180px;           // 👈 set based on your layout
+  white-space: nowrap;        // prevent wrapping
+  overflow: hidden;           // hide overflow
+  text-overflow: ellipsis;
         }
 
         h3 {
@@ -346,7 +360,7 @@ background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light
 @media (max-width: 1024px) {
   .best-practices-container {
     .practices-grid {
-          grid-template-columns: repeat(auto-fit, minmax(222px, 0fr));
+          grid-template-columns: repeat(auto-fit, minmax(249px, 0fr));
     }
   }
 }

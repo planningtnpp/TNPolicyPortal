@@ -1,3 +1,17 @@
+<div class="tn-map-dropdowns" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+  <div>
+    <label for="districtDropdown" style="font-weight: 500; margin-right: 0.5rem;">District</label>
+    <select id="districtDropdown" [value]="selectedDistrict" (change)="onDistrictChange($event)">
+      <option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</option>
+    </select>
+  </div>
+  <div>
+    <label for="sectorDropdown" style="font-weight: 500; margin-right: 0.5rem;">Sector</label>
+    <select id="sectorDropdown" [value]="selectedSector" (change)="onSectorChange($event)">
+      <option *ngFor="let s of sectors" [value]="s.name">{{ s.name }}</option>
+    </select>
+  </div>
+</div>
 <div class="tn-map-flex">
   <div
     class="tn-map-container"

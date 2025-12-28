@@ -1,249 +1,604 @@
 <p-toast></p-toast>
 
-<!-- ===================== -->
-<!-- BEST PRACTICE FORM -->
-<!-- ===================== -->
-<div class="form-container">
-  <form *ngIf="pageSelected === 'Best Practice'"
-        (ngSubmit)="submitForm()"
-        class="content-form">
+<div class="form-container" *ngIf="pageSelected === 'Best Practice'">
+  <form  (ngSubmit)="submitForm()" class="content-form">
+      <div class="form-group">
+        <label class="form-label">Name <span class="required">*</span></label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="formData.name"
+          name="name"
+          placeholder="Enter name"
+          class="w-full"
+        />
+      </div>
 
-    <!-- Name -->
-    <div class="form-group">
-      <label class="form-label">Name <span class="required">*</span></label>
-      <input
-        pInputText
-        type="text"
-        [(ngModel)]="formData.name"
-        name="name"
-        placeholder="Enter name"
-        class="w-full"
-      />
-    </div>
-
-    <!-- Level of Implementation -->
-    <div class="form-group">
-      <label class="form-label">Level of Implementation <span class="required">*</span></label>
-      <div class="radio-group">
-        <div *ngFor="let level of implementationLevels" class="radio-option">
-          <input
-            type="radio"
-            class="radio-input"
-            [id]="level.value"
-            [value]="level.value"
-            [(ngModel)]="formData.levelOfImplementation"
-            name="levelOfImplementation"
-          />
-          <label class="radio-label" [for]="level.value">
-            {{ level.label }}
-          </label>
+      <div class="form-group">
+        <label class="form-label">Level of Implementation <span class="required">*</span></label>
+        <div class="radio-group">
+          <div *ngFor="let level of (implementationLevels || [])" class="radio-option">
+            <input 
+              type="radio" 
+              [id]="'level-' + level.value" 
+              [value]="level.value" 
+              [(ngModel)]="formData.levelOfImplementation"
+              name="levelOfImplementation"
+              class="radio-input"
+              (change)="onLevelOfImplementationChange()"
+            >
+            <label [for]="'level-' + level.value" class="radio-label">{{ level.label }}</label>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Countries -->
-    <div class="form-group">
-      <label class="form-label">
-        Countries
-        <span class="required"
-              *ngIf="formData.levelOfImplementation?.toLowerCase() === 'international'">*</span>
-      </label>
+      <div class="form-group">
+        <label class="form-label">
+          Countries
+          <span class="required" *ngIf="formData.levelOfImplementation?.toLowerCase() === 'international'">*</span>
+        </label>
+        <p-select 
+          [options]="countries" 
+          [(ngModel)]="formData.countries"
+          name="countries"
+          placeholder="Select Countries"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [disabled]="formData.levelOfImplementation.toLowerCase() !== 'international'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Search countries..."
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
 
-      <p-select
-        [options]="countries"
-        [(ngModel)]="formData.countries"
-        name="countries"
-        placeholder="Select Countries"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        [filter]="true"
-        filterBy="label"
-        filterPlaceholder="Search countries..."
-        [disabled]="formData.levelOfImplementation.toLowerCase() !== 'international'"
-        panelClass="wrap-select-panel"
-      >
-        <ng-template pTemplate="item" let-option>
-          <div class="dropdown-item-wrap"
-               [pTooltip]="option.label"
-               tooltipPosition="right">
-            {{ option.label }}
+      <div class="form-group">
+        <label class="form-label">
+          State 
+          <span class="required" *ngIf="formData.levelOfImplementation.toLowerCase() === 'domestic' && formData.countries === 'India'">*</span>
+        </label>
+        <p-select 
+          [options]="states" 
+          [(ngModel)]="formData.state"
+          name="state"
+          placeholder="Select State"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [disabled]="formData.levelOfImplementation.toLowerCase() !== 'domestic' || formData.countries !== 'India'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Search states..."
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          Districts 
+          <span class="required" *ngIf="formData.state === 'Tamil Nadu' && formData.levelOfImplementation.toLowerCase() !== 'international'">*</span>
+        </label>
+        <p-select 
+          [options]="districts" 
+          [(ngModel)]="formData.district"
+          name="district"
+          placeholder="Select District"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [disabled]="formData.state !== 'Tamil Nadu' || formData.levelOfImplementation.toLowerCase() === 'international'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Search districts..."
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sector <span class="required">*</span></label>
+        <p-select 
+          [options]="sectors" 
+          [(ngModel)]="formData.sectors"
+          name="sectors"
+          placeholder="Select Sectors"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Select Sectors"
+          panelClass="wrap-select-panel"
+          (onChange)="onSectorsChange()"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sub-Sectors <span class="required" *ngIf="formData.sectors">*</span></label>
+        <p-select 
+          [options]="subSectors" 
+          [(ngModel)]="formData.subSectors"
+          name="subSectors"
+          placeholder="Select Sub-Sectors"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Select Sub-Sectors"
+          [disabled]="!formData.sectors"
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Cross-cutting Themes <span class="required">*</span></label>
+        <p-select 
+          [options]="themes" 
+          [(ngModel)]="formData.crossCuttingThemes"
+          name="crossCuttingThemes"
+          placeholder="Select Cross-cutting Themes"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Search themes..."
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">SDG <span class="required">*</span></label>
+        <p-multiselect
+          [options]="sdgGoalOptions"
+          [(ngModel)]="formData.sdg"
+          name="sdg"
+          placeholder="Select SDG"
+          optionLabel="label"
+          optionValue="label"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          [filterPlaceHolder]="'Search SDG...'"
+          display="chip"
+        ></p-multiselect>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description <span class="required">*</span></label>
+        <div class="char-count" [class.char-count-error]="getWordCount() > 200">
+          {{ getWordCount() }} / 200 words
+          <span *ngIf="getWordCount() > 200" class="error-text"> (Exceeds limit by {{ getWordCount() - 200 }} words)</span>
+        </div>
+        <textarea 
+          pTextarea
+          [(ngModel)]="formData.description"
+          name="description"
+          placeholder="Enter description"
+          [rows]="5"
+          class="w-full"
+          [class.textarea-error]="getWordCount() > 200"
+        ></textarea>
+      </div>
+
+
+      <div class="form-group">
+        <label class="form-label">Attach Image <span class="required">*</span></label>
+        <div class="file-upload-area">
+          <div *ngIf="!imagePreview" class="upload-placeholder">
+            <i class="pi pi-image"></i>
+            <p>Click to upload image</p>
+            <small>PNG, JPG, GIF up to 10MB (Only 1 image allowed)</small>
+            <input 
+              type="file" 
+              #imageInput
+              (change)="onImageSelect($event)"
+              accept="image/*"
+              class="file-input"
+            >
           </div>
-        </ng-template>
-      </p-select>
-    </div>
-
-    <!-- State -->
-    <div class="form-group">
-      <label class="form-label">
-        State
-        <span class="required"
-              *ngIf="formData.levelOfImplementation?.toLowerCase() === 'domestic' && formData.countries === 'India'">*</span>
-      </label>
-
-      <p-select
-        [options]="states"
-        [(ngModel)]="formData.state"
-        name="state"
-        placeholder="Select State"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        [filter]="true"
-        filterBy="label"
-        filterPlaceholder="Search states..."
-        [disabled]="formData.levelOfImplementation.toLowerCase() !== 'domestic' || formData.countries !== 'India'"
-        panelClass="wrap-select-panel"
-      >
-        <ng-template pTemplate="item" let-option>
-          <div class="dropdown-item-wrap"
-               [pTooltip]="option.label"
-               tooltipPosition="right">
-            {{ option.label }}
+          <div *ngIf="imagePreview" class="image-preview">
+            <img [src]="imagePreview" alt="Preview">
+            <button type="button" class="remove-btn" (click)="removeImage()">
+              <i class="pi pi-times"></i>
+            </button>
           </div>
-        </ng-template>
-      </p-select>
-    </div>
+        </div>
+      </div>
 
-    <!-- District -->
-    <div class="form-group">
-      <label class="form-label">
-        District
-        <span class="required"
-              *ngIf="formData.state === 'Tamil Nadu'">*</span>
-      </label>
-
-      <p-select
-        [options]="districts"
-        [(ngModel)]="formData.district"
-        name="district"
-        placeholder="Select District"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        [filter]="true"
-        filterBy="label"
-        filterPlaceholder="Search districts..."
-        [disabled]="formData.state !== 'Tamil Nadu'"
-        panelClass="wrap-select-panel"
-      >
-        <ng-template pTemplate="item" let-option>
-          <div class="dropdown-item-wrap"
-               [pTooltip]="option.label"
-               tooltipPosition="right">
-            {{ option.label }}
+      <div class="form-group">
+        <label class="form-label">Upload File <span class="required">*</span></label>
+        <div class="file-upload-area">
+          <div *ngIf="!uploadedFileName" class="upload-placeholder">
+            <i class="pi pi-file"></i>
+            <p>Click to upload document</p>
+            <small>PDF up to 50MB</small>
+            <input 
+              type="file" 
+              #fileInput
+              (change)="onFileSelect($event)"
+              accept=".pdf"
+              class="file-input"
+            >
           </div>
-        </ng-template>
-      </p-select>
-    </div>
-
-    <!-- Sector -->
-    <div class="form-group">
-      <label class="form-label">Sector <span class="required">*</span></label>
-
-      <p-select
-        [options]="sectors"
-        [(ngModel)]="formData.sectors"
-        name="sectors"
-        placeholder="Select Sector"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        [filter]="true"
-        filterBy="label"
-        panelClass="wrap-select-panel"
-      >
-        <ng-template pTemplate="item" let-option>
-          <div class="dropdown-item-wrap"
-               [pTooltip]="option.label"
-               tooltipPosition="right">
-            {{ option.label }}
+          <div *ngIf="uploadedFileName" class="file-info">
+            <i class="pi pi-file"></i>
+            <span>{{ uploadedFileName }}</span>
+            <button type="button" class="remove-btn" (click)="removeFile()">
+              <i class="pi pi-times"></i>
+            </button>
           </div>
-        </ng-template>
-      </p-select>
-    </div>
+        </div>
+      </div>
 
-    <!-- Description -->
-    <div class="form-group">
-      <label class="form-label">Description <span class="required">*</span></label>
-      <textarea
-        pTextarea
-        [(ngModel)]="formData.description"
-        name="description"
-        placeholder="Enter description"
-        rows="5"
-        class="w-full"
-      ></textarea>
-    </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeDialog()">
+          <i class="pi pi-times"></i>
+          <span>Cancel</span>
+        </button>
+        <button type="button" class="btn-reset" (click)="resetForm()">
+          <i class="pi pi-refresh"></i>
+          <span>Reset</span>
+        </button>
+        <button type="submit" class="btn-submit">
+          <i class="pi pi-check"></i>
+          <span>Submit</span>
+        </button>
+      </div>
+    </form>
+  </div>
 
-    <!-- Actions -->
-    <div class="form-actions">
-      <button type="button" class="btn-cancel" (click)="closeDialog()">Cancel</button>
-      <button type="button" class="btn-reset" (click)="resetForm()">Reset</button>
-      <button type="submit" class="btn-submit">Submit</button>
-    </div>
 
-  </form>
-</div>
+  <div class="form-container" *ngIf="pageSelected === 'policy'" >
+  <form (ngSubmit)="submitPolicyForm()" class="content-form">
+      <div class="form-group">
+        <label class="form-label">Policy Name <span class="required">*</span></label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="policyFormData.name"
+          name="policyName"
+          placeholder="Enter policy name"
+          class="w-full"
+        />
+      </div>
 
-<!-- ===================== -->
-<!-- POLICY FORM -->
-<!-- ===================== -->
-<div class="form-container">
-  <form *ngIf="pageSelected === 'policy'"
-        (ngSubmit)="submitPolicyForm()"
-        class="content-form">
-
-    <div class="form-group">
-      <label class="form-label">Policy Name <span class="required">*</span></label>
-      <input pInputText [(ngModel)]="policyFormData.name" name="policyName" class="w-full" />
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Department <span class="required">*</span></label>
-
-      <p-select
-        [options]="departmentOptions"
-        [(ngModel)]="policyFormData.department"
-        name="department"
-        placeholder="Select Department"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        [filter]="true"
-        filterBy="label"
-        filterPlaceholder="Search department..."
-        panelClass="wrap-select-panel"
-      >
-        <ng-template pTemplate="item" let-option>
-          <div class="dropdown-item-wrap"
-               [pTooltip]="option.label"
-               tooltipPosition="right">
-            {{ option.label }}
+      <div class="form-group">
+        <label class="form-label">Type <span class="required">*</span></label>
+        <div class="radio-group">
+          <div class="radio-option">
+            <input 
+              type="radio" 
+              id="label-policy" 
+              value="policy" 
+              [(ngModel)]="policyFormData.policyLabel"
+              name="policyLabel"
+              class="radio-input"
+            >
+            <label for="label-policy" class="radio-label">Policy</label>
           </div>
-        </ng-template>
-      </p-select>
+          <div class="radio-option">
+            <input 
+              type="radio" 
+              id="label-policy-note" 
+              value="policy-note" 
+              [(ngModel)]="policyFormData.policyLabel"
+              name="policyLabel"
+              class="radio-input"
+            >
+            <label for="label-policy-note" class="radio-label">Policy Note</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Department <span class="required">*</span></label>
+    <p-select
+  [options]="departmentOptions"
+  [(ngModel)]="policyFormData.department"
+  name="department"
+  placeholder="Select Department"
+  optionLabel="label"
+  optionValue="value"
+  [styleClass]="'w-full'"
+  [filter]="true"
+  filterBy="label"
+  filterPlaceholder="Search department..."
+  panelClass="wrap-select-panel"
+>
+  <ng-template pTemplate="item" let-option>
+    <div
+      class="dropdown-item-wrap"
+      [pTooltip]="option.label"
+      tooltipPosition="right"
+    >
+      {{ option.label }}
     </div>
+  </ng-template>
+</p-select>
 
-    <div class="form-group">
-      <label class="form-label">Year <span class="required">*</span></label>
+      </div>
 
-      <p-select
-        [options]="yearOptions"
-        [(ngModel)]="policyFormData.year"
-        name="year"
-        placeholder="Select Year"
-        optionLabel="label"
-        optionValue="value"
-        class="w-full"
-        panelClass="wrap-select-panel"
-      ></p-select>
-    </div>
+        <div class="form-group">
+          <label class="form-label">Sector <span class="required">*</span></label>
+          <p-select 
+            [options]="sectors" 
+            [(ngModel)]="policyFormData.sectors"
+            name="sectors"
+            placeholder="Select Sectors"
+            optionLabel="label"
+            optionValue="value"
+            [styleClass]="'w-full'"
+            [filter]="true"
+            filterBy="label"
+  filterPlaceholder="Select Sectors"
+            panelClass="wrap-select-panel"
+          >
+            <ng-template pTemplate="item" let-option>
+              <div
+                class="dropdown-item-wrap"
+                [pTooltip]="option.label"
+                tooltipPosition="right"
+              >
+                {{ option.label }}
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
 
-    <div class="form-actions">
-      <button type="button" class="btn-cancel" (click)="closeDialog()">Cancel</button>
-      <button type="submit" class="btn-submit">Submit</button>
-    </div>
+      <div class="form-group">
+        <label class="form-label">Year <span class="required">*</span></label>
+        <p-select 
+          [options]="yearOptions" 
+          [(ngModel)]="policyFormData.year"
+          name="year"
+          placeholder="Select Year"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+        ></p-select>
+      </div>
 
-  </form>
-</div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <div class="char-count" [class.char-count-error]="getWordCount() > 300">
+          {{ getWordCount() }} / 300 words
+          <span *ngIf="getWordCount() > 300" class="error-text"> (Exceeds limit by {{ getWordCount() - 300 }} words)</span>
+        </div>
+        <textarea 
+          pTextarea
+          [(ngModel)]="policyFormData.description"
+          name="description"
+          placeholder="Enter policy description"
+          [rows]="5"
+          class="w-full"
+          [class.textarea-error]="getWordCount() > 200"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Attach Image <span class="required">*</span></label>
+        <div class="file-upload-area">
+          <div *ngIf="!imagePreview" class="upload-placeholder">
+            <i class="pi pi-image"></i>
+            <p>Click to upload image</p>
+            <small>PNG, JPG, GIF up to 10MB (Only 1 image allowed)</small>
+            <input 
+              type="file" 
+              #imageInput
+              (change)="onImageSelect($event)"
+              accept="image/*"
+              class="file-input"
+            >
+          </div>
+          <div *ngIf="imagePreview" class="image-preview">
+            <img [src]="imagePreview" alt="Preview">
+            <button type="button" class="remove-btn" (click)="removeImage()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          <span *ngIf="policyFormData.policyLabel === 'policy'">Upload Policy</span>
+          <span *ngIf="policyFormData.policyLabel === 'policy-note'">Upload Policy Note</span>
+          <span *ngIf="!policyFormData.policyLabel">Upload File</span>
+          <span class="required">*</span>
+        </label>
+        <div class="file-upload-area">
+          <div *ngIf="!uploadedFileName" class="upload-placeholder">
+            <i class="pi pi-file"></i>
+            <p>Click to upload document</p>
+            <small>PDF up to 50MB</small>
+            <input 
+              type="file" 
+              #fileInput
+              (change)="onFileSelect($event)"
+              accept=".pdf"
+              class="file-input"
+            >
+          </div>
+          <div *ngIf="uploadedFileName" class="file-info">
+            <i class="pi pi-file"></i>
+            <span>{{ uploadedFileName }}</span>
+            <button type="button" class="remove-btn" (click)="removeFile()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Upload: Policy Brief</label>
+        <div class="file-upload-area">
+          <div *ngIf="!uploadedPolicyBriefFileName" class="upload-placeholder">
+            <i class="pi pi-file"></i>
+            <p>Click to upload policy brief</p>
+            <small>PDF up to 50MB</small>
+            <input 
+              type="file" 
+              #policyBriefInput
+              (change)="onPolicyBriefSelect($event)"
+              accept=".pdf"
+              class="file-input"
+            >
+          </div>
+          <div *ngIf="uploadedPolicyBriefFileName" class="file-info">
+            <i class="pi pi-file"></i>
+            <span>{{ uploadedPolicyBriefFileName }}</span>
+            <button type="button" class="remove-btn" (click)="removePolicyBrief()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeDialog()">
+          <i class="pi pi-times"></i>
+          <span>Cancel</span>
+        </button>
+        <button type="button" class="btn-reset" (click)="resetForm()">
+          <i class="pi pi-refresh"></i>
+          <span>Reset</span>
+        </button>
+        <button type="submit" class="btn-submit">
+          <i class="pi pi-check"></i>
+          <span>Submit</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+
+  <div class="form-container" *ngIf="pageSelected === 'data'">
+  <form (ngSubmit)="submitDataForm()" class="content-form">
+      <div class="form-group">
+        <label class="form-label">Name <span class="required">*</span></label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="dataFormData.name"
+          name="dataName"
+          placeholder="Enter name"
+          class="w-full"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Sector <span class="required">*</span></label>
+        <p-select
+          [options]="sectors"
+          [(ngModel)]="dataFormData.sectors"
+          name="dataSectors"
+          placeholder="Select Sector"
+          optionLabel="label"
+          optionValue="value"
+          [styleClass]="'w-full'"
+          [filter]="true"
+          filterBy="label"
+          filterPlaceholder="Select Sector"
+          panelClass="wrap-select-panel"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+              {{ option.label }}
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description <span class="required">*</span></label>
+        <textarea
+          pTextarea
+          [(ngModel)]="dataFormData.description"
+          name="dataDescription"
+          placeholder="Enter description"
+          [rows]="5"
+          class="w-full"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Upload File <span class="required">*</span></label>
+        <div class="file-upload-area">
+          <div *ngIf="!uploadedDataFileName" class="upload-placeholder">
+            <i class="pi pi-file"></i>
+            <p>Click to upload CSV/Excel</p>
+            <small>CSV, XLS, XLSX up to 50MB</small>
+            <input
+              type="file"
+              #dataFileInput
+              (change)="onDataFileSelect($event)"
+              accept=".csv,.xls,.xlsx"
+              class="file-input"
+            >
+          </div>
+          <div *ngIf="uploadedDataFileName" class="file-info">
+            <i class="pi pi-file"></i>
+            <span>{{ uploadedDataFileName }}</span>
+            <button type="button" class="remove-btn" (click)="removeDataFile()">
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeDialog()">
+          <i class="pi pi-times"></i>
+          <span>Cancel</span>
+        </button>
+        <button type="button" class="btn-reset" (click)="resetForm()">
+          <i class="pi pi-refresh"></i>
+          <span>Reset</span>
+        </button>
+        <button type="submit" class="btn-submit">
+          <i class="pi pi-check"></i>
+          <span>Submit</span>
+        </button>
+      </div>
+    </form>
+  </div>
+

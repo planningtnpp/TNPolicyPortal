@@ -162,6 +162,7 @@
 }
 
 ::ng-deep .p-dialog {
+    border: none;
   .p-dialog-header {
     background: linear-gradient(90deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);    color: white;
     padding: 1.25rem;

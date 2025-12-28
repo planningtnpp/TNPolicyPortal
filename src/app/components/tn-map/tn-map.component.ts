@@ -4,7 +4,9 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import * as d3 from 'd3';
+
 import { StatsService } from '../../services/stats.service';
+import { SectorService } from '../../services/sector.service';
 
 
 @Component({
@@ -15,18 +17,46 @@ import { StatsService } from '../../services/stats.service';
   styleUrls: ['./tn-map.component.scss']
 })
 
+
 export class TnMapComponent {
   svgContent!: SafeHtml;
   private geoJsonCache: any = null;
 
+  districts: any[] = [];
+  sectors: any[] = [];
+  selectedDistrict: string = 'All';
+  selectedSector: string = 'All';
+
   @Output() districtSelected = new EventEmitter<string>();
+  @Output() dropdownChanged = new EventEmitter<{district: string, sector: string}>();
 
   constructor(
     private http: HttpClient,
     private sanitizer: DomSanitizer,
-    public statsService: StatsService
+    public statsService: StatsService,
+    private sectorService: SectorService
   ) {
     this.loadGeoJson();
+    this.loadDropdowns();
+  }
+
+  loadDropdowns() {
+    this.sectorService.getAllDistricts().subscribe(districts => {
+      this.districts = districts;
+    });
+    this.sectorService.getAllSectors().subscribe(sectors => {
+      this.sectors = [{ name: 'All' }, ...sectors];
+    });
+  }
+
+  onDistrictChange(event: any) {
+    this.selectedDistrict = event.target.value;
+    this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
+  }
+
+  onSectorChange(event: any) {
+    this.selectedSector = event.target.value;
+    this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
   }
 
 
@@ -48,8 +78,6 @@ private renderMap(geojson: any) {
   const height = 600;
   const projection = d3.geoMercator().fitSize([width, height], geojson);
   const pathGenerator = d3.geoPath().projection(projection);
-
-  // Define glossy gradients for up to 10 districts (schemeCategory10)
   const glossyGradients = [
     { id: 'glossy0', stops: [
       { offset: '0%', color: '#1f77b4', opacity: 0.7 },
