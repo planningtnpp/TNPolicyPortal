@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 10px 20px;
   position: relative;
   overflow-x: hidden;
   overflow-y: visible;
@@ -215,7 +215,7 @@
 
     &.primary {
       color: var(--tn-primary);
-      font-size: 80px;
+      font-size: 40px;
       font-weight: 900;
     }
 
@@ -829,4 +829,128 @@
   opacity: 1;
   transform: translateX(4px);
   color: #00e5ff;
+}
+
+.overview-hero {
+  position: relative;
+  background: #14375e;
+  color: #fff;
+  padding: 48px 0 32px 0;
+  min-height: 340px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  font-family: 'Work Sans', sans-serif;
+}
+
+.overview-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin-left: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.overview-title {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.overview-subtitle {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: #ffe082;
+  margin-bottom: 18px;
+  max-width: 700px;
+}
+
+.overview-highlight {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 32px;
+}
+
+.overview-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 16px;
+}
+
+.overview-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #fff;
+  display: flex;
+  align-items: center;
+}
+
+.arrow {
+  font-size: 1.2rem;
+  margin-left: 6px;
+  color: #ffe082;
+}
+
+.overview-hero-bg {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .overview-content {
+    margin-left: 16px;
+    max-width: 100vw;
+  }
+  .overview-title {
+    font-size: 2.2rem;
+  }
+  .overview-subtitle {
+    font-size: 1rem;
+    max-width: 95vw;
+  }
+  .overview-stats {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .overview-hero {
+    padding: 24px 0 16px 0;
+    min-height: 220px;
+  }
+  .overview-content {
+    margin-left: 8px;
+  }
+  .overview-title {
+    font-size: 1.3rem;
+  }
+  .overview-subtitle {
+    font-size: 0.9rem;
+  }
+  .overview-stats {
+    gap: 12px;
+  }
+  .stat-value {
+    font-size: 1.2rem;
+  }
+  .stat-label {
+    font-size: 0.9rem;
+  }
 }

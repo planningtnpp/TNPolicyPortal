@@ -1,0 +1,40 @@
+
+.custom-loader-spinner-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 34, 34, 0.75);
+}
+
+.custom-loader-spinner {
+  width: 100px;
+  height: 100px;
+  display: block;
+}
+
+.spinner-path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.spinner-path-red {
+  animation: spinner-rotate 1.2s linear infinite;
+}
+.spinner-path-yellow {
+  animation: spinner-rotate 1.2s linear infinite 0.2s;
+}
+.spinner-path-blue {
+  animation: spinner-rotate 1.2s linear infinite 0.4s;
+}
+
+@keyframes spinner-rotate {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 251.2; }
+}

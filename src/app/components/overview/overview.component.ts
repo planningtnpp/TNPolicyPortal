@@ -18,7 +18,9 @@ interface GalleryImage {
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
-  stats: Stat[] = [];
+  get stats() {
+    return this.statsService.stats;
+  }
   galleryImages: GalleryImage[] = [];
 
   // Array of random images for the gallery
@@ -45,25 +47,13 @@ export class OverviewComponent implements OnInit {
     }
   ];
 
-  constructor(private statsService: StatsService, private sectorService: SectorService, private router: Router) {
-    this.loadStats();
+  constructor(public statsService: StatsService, private sectorService: SectorService, private router: Router) {}
+
+  async ngOnInit(): Promise<void> {
+    await this.loadGalleryImages();
+    await this.statsService.initializeStats();
   }
 
-  ngOnInit(): void {
-    this.loadGalleryImages();
-  }
-
-  async loadStats(): Promise<void> {
-    // Use cached stats from service (initialized in app constructor)
-    await (await this.statsService.getStats()).subscribe({
-      next: (data: Stat[]) => {
-        this.stats = data;
-      },
-      error: (error) => {
-        console.error('Error loading stats:', error);
-      }
-    });
-  }
 
   loadGalleryImages(): void {
     // Shuffle and select 4 random images from the pool
@@ -76,6 +66,4 @@ export class OverviewComponent implements OnInit {
       this.router.navigate(['/best-practices']);
     }
   }
-
-
 }

@@ -175,7 +175,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
   ];
   departmentOptions: Array<{ label: string; value: string }> = [
-    { label: 'Adi Dravidar and Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
+    { label: 'Adi Dravidar and Tribal Welfare Department abd Tribal Welfare Department Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
     { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
     { label: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department', value: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department' },
     { label: 'BC, MBC & Minorities Welfare Department', value: 'BC, MBC & Minorities Welfare Department' },

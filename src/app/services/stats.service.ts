@@ -1,16 +1,31 @@
+export interface Stat {
+  number: number;
+  label: string;
+}
+
 import { Injectable } from '@angular/core';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { SectorService } from './sector.service';
 
-export interface Stat {
-  number: number;
-  label: string;
+export interface StatsObject {
+  bestPractices: any;
+  policies: any;
+  data: any;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class StatsService {
+  // Centralized stats object for use in components
+  stats: StatsObject = {
+    bestPractices: {},
+    policies: {},
+    data: {}
+  };
+  loading = false;
+
+
   private stats$ = new BehaviorSubject<Stat[]>([
     { number: 0, label: 'Best Practices' },
     { number: 0, label: 'Policies' },
@@ -25,19 +40,19 @@ export class StatsService {
    */
   async initializeStats(): Promise<void> {
     try {
-      // Fetch best practices data to get total records count
-      const results = await this.sectorService.searchBestPractices('', 1, 100);
-      
-      if (results && results.data) {
-        const currentStats = this.stats$.value;
-        const bestPracticesStat = currentStats.find(stat => stat.label === 'Best Practices');
-        if (bestPracticesStat) {
-          bestPracticesStat.number = results.data.totalRecords || 0;
-        }
-        // Update the cached stats
-        this.stats$.next([...currentStats]);
-      }
+      // Fetch and store full responses for best practices, policies, and data
+      const [bestPracticesRes, policiesRes, dataRes] = await Promise.all([
+        this.sectorService.searchBestPractices({}),
+        this.sectorService.searchPolicy({}),
+        this.sectorService.searchData({})
+      ]);
+
+      this.stats.bestPractices = bestPracticesRes;
+      this.stats.policies = policiesRes;
+      this.stats.data = dataRes;
+       this.loading  = false;
     } catch (error) {
+       this.loading  = false;
       console.error('Error initializing stats:', error);
     }
   }

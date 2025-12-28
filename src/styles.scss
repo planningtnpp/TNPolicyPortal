@@ -37,7 +37,7 @@ app-root, .app-container { min-height: 100vh; }
 }
 
 /* Make room for fixed navbar */
-.app-container { padding-top: var(--navbar-height); }
+.app-container { padding-top: 62px; }
 
 /* Tamil Nadu Government Theme Colors */
 :root {

@@ -1,37 +1,22 @@
-<section class="hero-section">
-  <div class="animated-bg"></div>
-  
-  <!-- Hero Content - Centered -->
-  <div class="hero-content">
-    <div class="hero-header">
-      <h1 class="hero-title">
-        <span class="title-word primary">Tamil Nadu</span>
-        <span class="title-word highlight">Policy Portal</span>
-      </h1>
-      <p class="hero-subtitle">Empowering progressive development through integrated policy framework, best practices in governance, and collaborative action across districts</p>
-    </div>
-
-    <!-- Image Gallery - Horizontal Scroll -->
-    <div class="gallery-section">
-      <div class="gallery-container">
-        <div class="gallery-item" *ngFor="let image of galleryImages; let i = index" [attr.data-index]="i">
-          <img [src]="image.url" [alt]="image.alt" class="gallery-image">
-          <div class="gallery-overlay">
-            <span class="gallery-title">{{ image.title }}</span>
-          </div>
-        </div>
+<div class="overview-hero">
+  <div class="overview-content">
+    <h1 class="overview-title">Tamil Nadu Policy Portal</h1>
+    <h2 class="overview-subtitle">A unified digital platform for policy documents, best practices, and data driven insights enabling informed governance and evidence based decision making</h2>
+    <div class="overview-stats">
+      <div class="overview-stat">
+        <div class="stat-value">{{ 
+      this.stats.bestPractices.data.totalRecords }}</div>
+        <div class="stat-label">Best Practices <span class="arrow">&gt;</span></div>
+      </div>
+      <div class="overview-stat">
+        <div class="stat-value">{{ this.stats.policies.data.totalRecords }}</div>
+        <div class="stat-label">Policies <span class="arrow">&gt;</span></div>
+      </div>
+      <div class="overview-stat">
+        <div class="stat-value">{{ this.stats.data.data.totalRecords }}</div>
+        <div class="stat-label">Data <span class="arrow">&gt;</span></div>
       </div>
     </div>
   </div>
-
-  <!-- Statistics Section -->
-  <div class="stats-section">
-    <div class="stat-card" *ngFor="let stat of stats; let i = index" [style.animation-delay]="i * 0.1 + 's'" (click)="onStatClick(stat)" [style.cursor]="stat.label === 'Best Practices' ? 'pointer' : 'default'">
-      <div class="stat-number">{{ stat.number }}</div>
-      <div class="stat-label">
-        <span>{{ stat.label }}</span>
-        <span class="arrow">✓</span>
-      </div>
-    </div>
-  </div>
-</section>
+  <div class="overview-hero-bg"></div>
+</div>
