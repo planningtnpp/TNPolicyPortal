@@ -31,7 +31,8 @@
   <!-- Main Content -->
   <div class="practice-content-section">
     <!-- Image Section (Left) -->
-    <div class="practice-image-container">
+   <div class="practice-image-description">
+     <div class="practice-image-container">
       <ng-container *ngIf="practice.imageUrl; else noImage">
         <img class="practice-image" [src]="practice.imageUrl" [alt]="practice.name || 'Practice image'" />
       </ng-container>
@@ -44,13 +45,27 @@
     </div>
 
     <!-- Details Card (Right) -->
-    <div class="practice-metadata-sidebar">
-      <div class="metadata-card">
-        <div class="metadata-group" *ngIf="practice.levelOfImplementation">
-          <label>Level of Implementation</label>
-          <div class="metadata-value">{{ practice.levelOfImplementation }}</div>
-        </div>
+ 
 
+    <div class="metadata-card" *ngIf="practice.description">
+      <div class="metadata-group">
+        <label>Description</label>
+        <div class="metadata-value description-text">
+          <span>{{ practice.description }}</span>
+          <button
+            type="button"
+            class="read-more"
+            *ngIf="practice.fileUrl"
+            (click)="openPdfInNewTab()"
+          >
+            Read More
+          </button>
+        </div>
+      </div>
+    </div>
+   </div>
+       <div class="practice-metadata-sidebar">
+      <div class="metadata-card">
         <div class="metadata-group" *ngIf="practice.countries">
           <label>Country</label>
           <div class="metadata-value">{{ practice.countries }}</div>
@@ -86,23 +101,6 @@
           <div class="metadata-value">
             <div *ngFor="let sdg of practice.sdg" class="sdg-item">{{ sdg }}</div>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="metadata-card" *ngIf="practice.description">
-      <div class="metadata-group">
-        <label>Description</label>
-        <div class="metadata-value description-text">
-          <span>{{ practice.description }}</span>
-          <button
-            type="button"
-            class="read-more"
-            *ngIf="practice.fileUrl"
-            (click)="openPdfInNewTab()"
-          >
-            Read More
-          </button>
         </div>
       </div>
     </div>

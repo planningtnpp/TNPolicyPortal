@@ -267,6 +267,18 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <label class="form-label">Youtube Link</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="formData.youtubeUrl"
+          name="youtubeUrl"
+          placeholder="Paste YouTube video link here"
+          class="w-full"
+        />
+      </div>
+
       <div class="form-actions">
         <button type="button" class="btn-cancel" (click)="closeDialog()">
           <i class="pi pi-times"></i>
@@ -276,7 +288,7 @@
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
           <i class="pi pi-check"></i>
           <span>Submit</span>
         </button>
@@ -306,7 +318,7 @@
             <input 
               type="radio" 
               id="label-policy" 
-              value="policy" 
+              value="Policy" 
               [(ngModel)]="policyFormData.policyLabel"
               name="policyLabel"
               class="radio-input"
@@ -317,7 +329,7 @@
             <input 
               type="radio" 
               id="label-policy-note" 
-              value="policy-note" 
+              value="Policy Note" 
               [(ngModel)]="policyFormData.policyLabel"
               name="policyLabel"
               class="radio-input"
@@ -327,6 +339,97 @@
         </div>
       </div>
 
+        <div class="form-group">
+          <label class="form-label">Scope <span class="required">*</span></label>
+          <div class="radio-group">
+               <div class="radio-option">
+              <input
+                type="radio"
+                id="scope-state"
+                value="State"
+                [(ngModel)]="policyFormData.scope"
+                name="policyScope"
+                class="radio-input"
+              >
+              <label for="scope-state" class="radio-label">State</label>
+            </div>
+          
+            <div class="radio-option">
+              <input
+                type="radio"
+                id="scope-national"
+                value="National"
+                [(ngModel)]="policyFormData.scope"
+                name="policyScope"
+                class="radio-input"
+              >
+              <label for="scope-national" class="radio-label">National</label>
+            </div>
+              <div class="radio-option">
+              <input
+                type="radio"
+                id="scope-international"
+                value="International"
+                [(ngModel)]="policyFormData.scope"
+                name="policyScope"
+                class="radio-input"
+              >
+              <label for="scope-international" class="radio-label">International</label>
+            </div>
+         
+          </div>
+        </div>
+       <div class="form-group">
+          <label class="form-label">Country <span class="required">*</span></label>
+          <p-select
+            [options]="filteredCountries"
+            [(ngModel)]="policyFormData.country"
+            name="policyCountry"
+            placeholder="Select Country"
+            optionLabel="label"
+            optionValue="value"
+            [styleClass]="'w-full'"
+            [filter]="true"
+            filterBy="label"
+            filterPlaceholder="Search countries..."
+            panelClass="wrap-select-panel"
+            [disabled]="policyFormData.scope === 'State' || policyFormData.scope === 'National'"
+            [ngModel]="(policyFormData.scope === 'State' || policyFormData.scope === 'National') ? 'India' : policyFormData.country"
+            (ngModelChange)="onPolicyScopeChange()"
+          >
+            <ng-template pTemplate="item" let-option>
+              <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+                {{ option.label }}
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
+
+        
+              <div class="form-group">
+                <label class="form-label">State <span class="required" *ngIf="policyFormData.scope === 'State'">*</span></label>
+                <p-select
+                  [options]="states"
+                  [(ngModel)]="policyFormData.state"
+                  name="policyState"
+                  placeholder="Select State"
+                  optionLabel="label"
+                  optionValue="value"
+                  [styleClass]="'w-full'"
+                  [filter]="true"
+                  filterBy="label"
+                  filterPlaceholder="Search states..."
+                  panelClass="wrap-select-panel"
+                  [disabled]="policyFormData.scope !== 'State'"
+                >
+                  <ng-template pTemplate="item" let-option>
+                    <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
+                      {{ option.label }}
+                    </div>
+                  </ng-template>
+                </p-select>
+                <div *ngIf="stateError" class="error-text">{{ stateError }}</div>
+              </div>
       <div class="form-group">
         <label class="form-label">Department <span class="required">*</span></label>
     <p-select
@@ -440,8 +543,8 @@
 
       <div class="form-group">
         <label class="form-label">
-          <span *ngIf="policyFormData.policyLabel === 'policy'">Upload Policy</span>
-          <span *ngIf="policyFormData.policyLabel === 'policy-note'">Upload Policy Note</span>
+          <span *ngIf="policyFormData.policyLabel === 'Policy'">Upload Policy</span>
+          <span *ngIf="policyFormData.policyLabel === 'Policy Note'">Upload Policy Note</span>
           <span *ngIf="!policyFormData.policyLabel">Upload File</span>
           <span class="required">*</span>
         </label>
@@ -502,7 +605,7 @@
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
           <i class="pi pi-check"></i>
           <span>Submit</span>
         </button>
@@ -594,7 +697,7 @@
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
           <i class="pi pi-check"></i>
           <span>Submit</span>
         </button>

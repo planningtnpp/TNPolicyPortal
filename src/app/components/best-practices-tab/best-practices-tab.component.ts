@@ -11,6 +11,7 @@ import { AdminService } from '../../services/admin.service';
 import { SectorService } from '../../services/sector.service';
 import { Subscription } from 'rxjs';
 import { ToastService } from '../../services/toast.service';
+import { CustomLoaderComponent } from '../custom-loader/custom-loader.component';
 
 @Component({
   selector: 'app-best-practices-tab',
@@ -43,7 +44,6 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private sectorService: SectorService,
-    private adminService: AdminService,
     private router: Router,
     private confirmationService: ConfirmationService,
     private toast: ToastService
@@ -212,10 +212,13 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
       icon: 'pi pi-exclamation-triangle',
       accept: async () => {
         try {
+          this.isLoading = true;
           await this.sectorService.deleteBestPractices({ documentId: practice.documentId });
           await this.searchPractices(this.searchQuery);
           this.toast.success('Successfully deleted', 'Success');
+    this.isLoading = false;
         } catch (error) {
+    this.isLoading = false;
           console.error('Error deleting practice:', error);
         }
       }

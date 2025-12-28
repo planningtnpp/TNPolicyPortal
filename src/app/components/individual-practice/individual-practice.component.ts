@@ -116,8 +116,7 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
     } catch {
       // No direct-URL fallback here: browsers may open the PDF instead of downloading.
       // If fetch is blocked (CORS/auth), we cannot force a download safely from the client.
-      console.warn('PDF download failed (fetch blocked). Falling back to opening in new tab.');
-      window.open(fileUrl, '_blank', 'noopener');
+      console.warn('PDF download failed (fetch blocked).');
     }
   }
 

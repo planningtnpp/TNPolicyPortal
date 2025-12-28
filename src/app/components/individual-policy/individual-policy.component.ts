@@ -86,7 +86,7 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
   }
 
     openRightInNewTab(): void {
-        const fileUrl = this.policy?.policyBriefUrl;
+        const fileUrl = this.policy?.fileUrl;
         if (!this.rightSourceUrl) return;
         if (fileUrl) {
             window.open(fileUrl, '_blank', 'noopener');
@@ -182,7 +182,7 @@ export class IndividualPolicyComponent implements OnInit, OnDestroy {
   }
 
   private getPrimaryDocumentUrl(policy: any): string | null {
-    const url = policy?.fileUrl ?? policy?.fileURL ?? policy?.documentUrl ?? policy?.documentURL;
+    const url = policy?.policyBriefUrl ?? policy?.policyBriefUrl ?? policy?.documentUrl ?? policy?.documentURL;
     return typeof url === 'string' && url.trim() ? url.trim() : null;
   }
 

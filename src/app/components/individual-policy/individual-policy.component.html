@@ -47,8 +47,19 @@
     <div class="policy-metadata-sidebar">
       <div class="metadata-card">
         <div class="metadata-group" *ngIf="policy?.policyLabel">
-          <label>Policy Type</label>
+          <label>Type</label>
           <div class="metadata-value">{{ policy.policyLabel }}</div>
+        </div>
+
+
+        <div class="metadata-group" *ngIf="policy?.country">
+          <label>Country</label>
+          <div class="metadata-value">{{ policy.country }}</div>
+        </div>
+
+        <div class="metadata-group" *ngIf="policy?.state">
+          <label>State</label>
+          <div class="metadata-value">{{ policy.state }}</div>
         </div>
 
         <div class="metadata-group" *ngIf="policy?.department">
@@ -67,7 +78,7 @@
         </div>
 
         <div class="metadata-group" *ngIf="rightSourceUrl">
-          <label>Policy Brief</label>
+          <label>Policy</label>
           <div class="metadata-value brief-actions">
             <button type="button" class="action-btn" (click)="openRightInNewTab()">
               <i class="pi pi-eye"></i>

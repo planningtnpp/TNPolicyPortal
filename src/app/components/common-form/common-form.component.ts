@@ -36,6 +36,7 @@ interface FormData {
   year?: number;
   ministry?: string;
   department?: string;
+  youtubeUrl?: string;
 }
 
 interface SdgGoalApiItem {
@@ -69,6 +70,9 @@ interface PolicyFormData {
   documentId?: string;
   name: string;
   policyLabel: string;
+  scope: string;
+  country: string;
+  state: string;
   department: string;
   sectors: string;
   year: string;
@@ -107,6 +111,88 @@ interface DataUploadFormData {
   providers: [MessageService]
 })
 export class CommonFormComponent implements OnInit, OnChanges {
+    private validatePolicyForm(): boolean {
+      this.validationErrors.clear();
+
+      const isEditMode = !!(this.editData?.documentId || this.policyFormData.documentId);
+      const hasExistingImage = !!this.editData?.imageUrl;
+      const hasExistingFile = !!this.editData?.fileUrl;
+
+      // Validate Policy Name
+      if (!this.policyFormData.name) {
+        this.validationErrors.set('policyName', 'Policy Name is required');
+      }
+      // Validate Policy Label
+      if (!this.policyFormData.policyLabel) {
+        this.validationErrors.set('policyLabel', 'Type is required');
+      }
+      // Validate Scope
+      if (!this.policyFormData.scope) {
+        this.validationErrors.set('scope', 'Scope is required');
+      }
+      // Validate Country (should always be India for State/National, but check for International)
+      if (this.policyFormData.scope === 'International' && !this.policyFormData.country) {
+        this.validationErrors.set('country', 'Country is required for International scope');
+      }
+      // Validate State (only if enabled)
+      if (this.policyFormData.scope === 'State' && !this.policyFormData.state) {
+        this.validationErrors.set('state', 'State is required for State scope');
+      }
+      // Validate Department
+      if (!this.policyFormData.department) {
+        this.validationErrors.set('department', 'Department is required');
+      }
+      // Validate Sectors
+      if (!this.policyFormData.sectors) {
+        this.validationErrors.set('sectors', 'Sector is required');
+      }
+      // Validate Year
+      if (!this.policyFormData.year) {
+        this.validationErrors.set('year', 'Year is required');
+      }
+      // Validate Description
+      if (!this.policyFormData.description) {
+        this.validationErrors.set('description', 'Description is required');
+      }
+      // Validate Image
+      if (!this.policyFormData.image && !(isEditMode && hasExistingImage)) {
+        this.validationErrors.set('image', 'Image upload is required');
+      }
+      // Validate File
+      if (!this.policyFormData.file && !(isEditMode && hasExistingFile)) {
+        this.validationErrors.set('file', 'File upload is required');
+      }
+
+      // Show error messages if validation fails
+      if (this.validationErrors.size > 0) {
+        this.validationErrors.forEach((message, field) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Validation Error',
+            detail: message
+          });
+        });
+        return false;
+      }
+      return true;
+    }
+  stateError: string = '';
+ 
+    /**
+     * Returns the filtered list of countries for the country dropdown based on the selected scope.
+     * - If scope is 'International', remove 'India' from the list.
+     * - If scope is 'National', only 'India' is available.
+     * - If scope is 'State', only 'India' is available.
+     */
+    get filteredCountries() {
+      if (this.policyFormData.scope === 'International') {
+        return this.countries.filter(c => c.label !== 'India');
+      }
+      if (this.policyFormData.scope === 'National' || this.policyFormData.scope === 'State') {
+        return this.countries.filter(c => c.label === 'India');
+      }
+      return this.countries;
+    }
   @Input() editData?: any;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() formSubmitted = new EventEmitter<any>();
@@ -127,12 +213,16 @@ export class CommonFormComponent implements OnInit, OnChanges {
     description: '',
     isPrivate: false,
     scope: 'national',
-    year: new Date().getFullYear()
+    year: new Date().getFullYear(),
+    youtubeUrl: ''
   };
 
   policyFormData: PolicyFormData = {
     name: '',
     policyLabel: '',
+    scope: '',
+    country: '',
+    state: '',
     department: '',
     sectors: '',
     year: `${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`,
@@ -241,6 +331,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Fetch countries from REST Countries API
     this.fetchCountries();
 
+    // Ensure country is set to India if scope is State
+    this.handleScopeCountryDefaults();
+
     // Fetch SDG goal list from UN Stats API
     this.fetchSdgGoals();
     
@@ -277,6 +370,22 @@ export class CommonFormComponent implements OnInit, OnChanges {
 
     // Content Types - already in correct format with label/value
     this.contentTypes = FILTER_OPTIONS.contentType;
+  }
+
+   handleScopeCountryDefaults(): void {
+    if (this.policyFormData.scope === 'State') {
+      this.policyFormData.country = 'India';
+    }
+  }
+
+  onPolicyScopeChange(): void {
+    if (this.policyFormData.scope === 'State') {
+      this.policyFormData.country = 'India';
+    } else if (this.policyFormData.scope === 'National') {
+      this.policyFormData.country = 'India';
+    } else if (this.policyFormData.scope === 'International') {
+      this.policyFormData.country = '';
+    }
   }
 
   /**
@@ -375,6 +484,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.resetForm();
       }
     }
+    // Ensure country is set to India if scope is State
+    this.handleScopeCountryDefaults();
   }
 
   isSubmitDisabled(): boolean {
@@ -894,11 +1005,14 @@ export class CommonFormComponent implements OnInit, OnChanges {
     return true;
   }
 
+  isSubmitting: boolean = false;
+
   async submitForm(): Promise<void> {
     // Validate form before submission
     if (!this.validateForm()) {
       return;
     }
+    this.isSubmitting = true;
     
     // Build FormData to handle file uploads
     const formData = new FormData();
@@ -924,6 +1038,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
       formData.append('sdg', this.formData.sdg.join(','));
     }
     formData.append('description', this.formData.description);
+    if (this.formData.youtubeUrl) {
+      formData.append('youtubeUrl', this.formData.youtubeUrl);
+    }
     
     // Add file fields (only if they exist)
     if (this.formData.image) {
@@ -954,7 +1071,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
       // Trigger refresh of best practices data in all components
       this.sectorService.refreshBestPractices();
       this.formSubmitted.emit(this.formData);
-      setTimeout(() => this.closeDialog(), 1500);
+      setTimeout(() => {
+        this.closeDialog();
+        this.isSubmitting = false;
+      }, 1500);
     } catch (error) {
       console.error('Error adding best practice:', error);
       this.messageService.add({
@@ -962,10 +1082,17 @@ export class CommonFormComponent implements OnInit, OnChanges {
         summary: 'Error',
         detail: 'Failed to add best practice. Please try again.'
       });
+      this.isSubmitting = false;
     }
   }
 
   async submitPolicyForm(): Promise<void> {
+    // Validate policy form before submission
+    if (!this.validatePolicyForm()) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.stateError = '';
     // Build FormData to handle file uploads
     const formData = new FormData();
     
@@ -977,6 +1104,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
     // Add string/non-file fields
     formData.append('name', this.policyFormData.name);
     formData.append('policyLabel', this.policyFormData.policyLabel || '');
+    formData.append('scope', this.policyFormData.scope);
+    formData.append('country', this.policyFormData.country);
+    formData.append('state', this.policyFormData.state);
     formData.append('department', this.policyFormData.department);
     formData.append('sectors', this.policyFormData.sectors);
     formData.append('year', String(this.policyFormData.year));
@@ -1023,14 +1153,19 @@ export class CommonFormComponent implements OnInit, OnChanges {
       // Trigger refresh of best practices data in all components
       this.sectorService.refreshBestPractices();
       this.formSubmitted.emit(this.formData);
-      setTimeout(() => this.closeDialog(), 1500);
+      setTimeout(() => {
+        this.closeDialog();
+        this.isSubmitting = false;
+      }, 1500);
     } catch (error) {
       console.error('Error adding policy:', error);
+        this.isSubmitting = false;
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
         detail: 'Failed to add policy. Please try again.'
       });
+      this.isSubmitting = false;
     }
   }
 
@@ -1096,7 +1231,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
         response,
         file: undefined
       });
-      setTimeout(() => this.closeDialog(), 1500);
+      setTimeout(() => {
+        this.closeDialog();
+        this.isSubmitting = false;
+      }, 1500);
     } catch (error) {
       console.error('Error uploading data:', error);
       this.messageService.add({
@@ -1128,7 +1266,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       name: '',
       image: null,
       file: null,
-      levelOfImplementation: 'domestic',
+      levelOfImplementation: 'Domestic',
       countries: 'India',
       state: '',
       district: '',
@@ -1144,6 +1282,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
       policyLabel: '',
       department: '',
       sectors: '',
+      scope: '',
+      country: '',
+      state: '',
       year: `${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`,
       description: '',
       image: null,

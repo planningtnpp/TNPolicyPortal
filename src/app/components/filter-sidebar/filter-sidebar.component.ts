@@ -723,7 +723,7 @@ export class FilterSidebarComponent implements OnInit {
     const selectedSubSectors: string[] = [];
     
     const selectedThemes = this.themeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
-    const selectedSdgGoals = this.sdgOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+    const selectedSdgGoals = this.sdgOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.label) || [];
 
     // Build filter payload
     const filterPayload: any = {
@@ -740,7 +740,7 @@ export class FilterSidebarComponent implements OnInit {
 
     // Only Best Practices should receive SDG filters.
     if (this.pageSelected === 'Best Practice') {
-      filterPayload.sdgGoals = selectedSdgGoals;
+      filterPayload.sdg = selectedSdgGoals;
     }
 
     // Emit the filters event
