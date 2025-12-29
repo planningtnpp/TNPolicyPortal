@@ -284,17 +284,18 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
         <button type="submit" class="btn-submit" [disabled]="isSubmitting">
-          <i class="pi pi-check"></i>
-          <span>Submit</span>
+          <i *ngIf="!isSubmitting" class="pi pi-check"></i>
+          <i *ngIf="isSubmitting" class="pi pi-spin pi-spinner"></i>
+          <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
         </button>
       </div>
     </form>
@@ -354,6 +355,7 @@
                 [(ngModel)]="policyFormData.scope"
                 name="policyScope"
                 class="radio-input"
+                (change)="onPolicyScopeChange()"
               >
               <label for="scope-state" class="radio-label">State</label>
             </div>
@@ -366,6 +368,7 @@
                 [(ngModel)]="policyFormData.scope"
                 name="policyScope"
                 class="radio-input"
+                (change)="onPolicyScopeChange()"
               >
               <label for="scope-national" class="radio-label">National</label>
             </div>
@@ -377,6 +380,7 @@
                 [(ngModel)]="policyFormData.scope"
                 name="policyScope"
                 class="radio-input"
+                (change)="onPolicyScopeChange()"
               >
               <label for="scope-international" class="radio-label">International</label>
             </div>
@@ -386,7 +390,7 @@
        <div class="form-group">
           <label class="form-label">Country <span class="required">*</span></label>
           <p-select
-            [options]="filteredCountries"
+            [options]="countries"
             [(ngModel)]="policyFormData.country"
             name="policyCountry"
             placeholder="Select Country"
@@ -398,8 +402,6 @@
             filterPlaceholder="Search countries..."
             panelClass="wrap-select-panel"
             [disabled]="policyFormData.scope === 'State' || policyFormData.scope === 'National'"
-            [ngModel]="(policyFormData.scope === 'State' || policyFormData.scope === 'National') ? 'India' : policyFormData.country"
-            (ngModelChange)="onPolicyScopeChange()"
           >
             <ng-template pTemplate="item" let-option>
               <div class="dropdown-item-wrap" [pTooltip]="option.label" tooltipPosition="right">
@@ -601,18 +603,19 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
-          <i class="pi pi-check"></i>
-          <span>Submit</span>
-        </button>
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+            <i *ngIf="!isSubmitting" class="pi pi-check"></i>
+            <i *ngIf="isSubmitting" class="pi pi-spin pi-spinner"></i>
+            <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
+          </button>
       </div>
     </form>
   </div>
@@ -693,11 +696,11 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>

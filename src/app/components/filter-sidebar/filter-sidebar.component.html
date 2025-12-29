@@ -210,7 +210,7 @@
         </div>
         <div class="filter-options">
           <label *ngFor="let option of filteredCountriesOptions" class="filter-option">
-            <input type="checkbox" name="country" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('country', option)">
+            <input type="checkbox" name="countries" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('countries', option)">
             <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
@@ -229,31 +229,13 @@
         </div>
         <div class="filter-options">
           <label *ngFor="let option of filteredStateOptions" class="filter-option">
-            <input type="checkbox" name="state" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('state', option)">
+            <input type="checkbox" name="states" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('states', option)">
             <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
       </div>
     </div>
 
-    <!-- Ministry Filter -->
-    <div class="filter-section">
-      <h4 class="filter-title" (click)="toggleFilter('ministry')">
-        <span>Ministry</span>
-        <i class="pi pi-fw" [ngClass]="expandedFilters['ministry'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-      </h4>
-      <div class="filter-content" *ngIf="expandedFilters['ministry']">
-        <div class="filter-search">
-          <input #ministryInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="ministrySearch" (input)="onSearchChange('ministry', ministrySearch)" (focus)="registerSearchInput('ministry', ministryInput)">
-        </div>
-        <div class="filter-options">
-          <label *ngFor="let option of filteredMinistryOptions" class="filter-option">
-            <input type="checkbox" name="ministry" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('ministry', option)">
-              <span appEllipsisTooltip>{{ option.label }}</span>
-          </label>
-        </div>
-      </div>
-    </div>
 
     <!-- Department Filter -->
     <div class="filter-section">
@@ -289,6 +271,10 @@
           <label class="filter-option">
             <input type="checkbox" name="scope" value="state" (change)="toggleOptionMultiSelect('scope', {label: 'State', value: 'state', selected: $event.target.checked})">
             <span>State</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" name="scope" value="international" (change)="toggleOptionMultiSelect('scope', {label: 'International', value: 'international', selected: $event.target.checked})">
+            <span>International</span>
           </label>
         </div>
       </div>

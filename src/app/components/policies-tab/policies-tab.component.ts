@@ -16,6 +16,8 @@ interface Policy {
   policyLabel: string;
   department: string;
   sectors: string;
+  country: string;
+  state: string;
   year: number;
   description?: string;
   imageUrl?: string;
@@ -49,7 +51,10 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
   editingPolicy: Policy | null = null;
   isLoading: boolean = false;
   dataLoaded: boolean = false;
-
+  private refreshSubscription: Subscription | null = null;
+  private filtersSubscription: Subscription | null = null;
+  private searchSubscription: Subscription | null = null;
+  private uploadSubscription: Subscription | null = null;
   @Input() set searchQueryInput(value: string) {
     this.searchQuery = value;
     this.searchPolicies(value ?? '');
@@ -70,18 +75,38 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.subscriptions.add(
-      this.sectorService.policyFilters$.subscribe((filters: any) => {
-        this.appliedPolicyFilters = filters ?? {};
-        // Apply on sidebar should trigger server-side filtering
-        this.searchPolicies(this.searchQuery);
-      })
-    );
+
+    this.refreshSubscription = this.sectorService.policiesRefresh$.subscribe(() => {
+      this.searchPolicies(this.searchQuery);
+    });
+
+    // Subscribe to applied filters from the service (published by FilterSidebar host components)
+    this.filtersSubscription = this.sectorService.policyFilters$.subscribe((filters) => {
+      this.appliedPolicyFilters = filters ?? {};
+      this.searchPolicies(this.searchQuery);
+    });
+
+    // Subscribe to AdminConsole search box
+    this.searchSubscription = this.sectorService.policiesSearch$.subscribe((query) => {
+      this.searchQuery = query ?? '';
+      this.searchPolicies(this.searchQuery);
+    });
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
   }
+
+    getLocationDisplay(policy: Policy): string {
+      const state = (policy.state || '').trim();
+      const country = (policy.country || '').trim();
+  
+      if (state) {
+        return [state, country].filter(Boolean).join(', ');
+      }
+  
+      return country;
+    }
 
   async searchPolicies(query: string) {
     this.searchQuery = query;

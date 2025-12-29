@@ -51,27 +51,19 @@ export class SectorService {
   private apiUrl = environment.apiUrl;
   private searchApiUrl = environment.searchApiUrl;
 
-  // Stores the latest applied Best Practice filters globally.
   bestPracticeFilters: any = {};
-  
-  // Subject to notify components when best practices data should be refreshed
-  bestPracticesRefresh$ = new Subject<void>();
-
-  // Subject to publish applied filters for best practices (e.g., from FilterSidebar)
   bestPracticesFilters$ = new Subject<any>();
-
-  // Best Practices search text (published by AdminConsole search box)
+  bestPracticesRefresh$ = new Subject<void>();
   bestPracticesSearch$ = new Subject<string>();
-
-  // Best Practices upload trigger (published by AdminConsole action button)
   bestPracticesUpload$ = new Subject<void>();
-  // Search query stored as an object so it can be merged via spread (e.g., { name: 'foo' })
   bestPracticeQuery: { name?: string } = {};
-
-  // Stores the latest applied Policy filters globally.
   policyFilters: any = {};
-  // Subject to publish applied filters for policies (e.g., from FilterSidebar)
   policyFilters$ = new Subject<any>();
+    policiesRefresh$ = new Subject<void>();
+  policiesSearch$ = new Subject<string>();
+  policiesUpload$ = new Subject<void>();
+  policyQuery: { name?: string } = {};
+ 
 
   constructor(private http: HttpClient) { }
 
@@ -292,6 +284,10 @@ export class SectorService {
    */
   refreshBestPractices(): void {
     this.bestPracticesRefresh$.next();
+  }
+
+  refreshPolicies(): void {
+    this.policiesRefresh$.next();
   }
 
   /**

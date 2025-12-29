@@ -11,7 +11,7 @@ import { StatsService } from '../../services/stats.service';
 @Component({
   selector: 'app-section',
   standalone: true,
-  imports: [CommonModule, OverviewComponent,TnMapComponent,CustomLoaderComponent],
+  imports: [CommonModule, OverviewComponent,CustomLoaderComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })

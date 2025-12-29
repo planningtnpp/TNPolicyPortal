@@ -7,11 +7,9 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { CommonFormComponent } from '../common-form/common-form.component';
 import { BestPractice } from '../../services/sector.service';
-import { AdminService } from '../../services/admin.service';
 import { SectorService } from '../../services/sector.service';
 import { Subscription } from 'rxjs';
 import { ToastService } from '../../services/toast.service';
-import { CustomLoaderComponent } from '../custom-loader/custom-loader.component';
 
 @Component({
   selector: 'app-best-practices-tab',

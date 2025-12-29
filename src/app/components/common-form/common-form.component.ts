@@ -179,21 +179,6 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
   stateError: string = '';
  
-    /**
-     * Returns the filtered list of countries for the country dropdown based on the selected scope.
-     * - If scope is 'International', remove 'India' from the list.
-     * - If scope is 'National', only 'India' is available.
-     * - If scope is 'State', only 'India' is available.
-     */
-    get filteredCountries() {
-      if (this.policyFormData.scope === 'International') {
-        return this.countries.filter(c => c.label !== 'India');
-      }
-      if (this.policyFormData.scope === 'National' || this.policyFormData.scope === 'State') {
-        return this.countries.filter(c => c.label === 'India');
-      }
-      return this.countries;
-    }
   @Input() editData?: any;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() formSubmitted = new EventEmitter<any>();
@@ -387,16 +372,15 @@ export class CommonFormComponent implements OnInit, OnChanges {
     if (this.policyFormData.scope === 'State') {
       this.policyFormData.country = 'India';
     }
+    if (this.policyFormData.scope === 'National') {
+      this.policyFormData.country = 'India';
+    }
   }
 
   onPolicyScopeChange(): void {
-    if (this.policyFormData.scope === 'State') {
+    if (this.policyFormData.scope === 'State' || this.policyFormData.scope === 'National') {
       this.policyFormData.country = 'India';
-    } else if (this.policyFormData.scope === 'National') {
-      this.policyFormData.country = 'India';
-    } else if (this.policyFormData.scope === 'International') {
-      this.policyFormData.country = '';
-    }
+    } 
   }
 
   /**
@@ -539,6 +523,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.policyFormData.policyLabel = d.policyLabel || '';
         this.policyFormData.department = d.department || '';
         this.policyFormData.sectors = d.sectors || '';
+        this.policyFormData.state = d.state || '';
+        this.policyFormData.scope = d.scope || '';
+        this.policyFormData.country = d.country || '';
 
         const yearValue = d.year as any;
         if (typeof yearValue === 'string' && yearValue.includes('-')) {
@@ -1163,7 +1150,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
         detail: 'Policy added successfully!'
       });
       // Trigger refresh of best practices data in all components
-      this.sectorService.refreshBestPractices();
+      this.sectorService.refreshPolicies();
       this.formSubmitted.emit(this.formData);
       setTimeout(() => {
         this.closeDialog();
@@ -1297,7 +1284,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       scope: '',
       country: '',
       state: '',
-      year: `${new Date().getFullYear()} - ${new Date().getFullYear() + 1}`,
+      year: '',
       description: '',
       image: null,
       file: null,

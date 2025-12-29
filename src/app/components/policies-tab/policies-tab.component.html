@@ -34,25 +34,21 @@
 
         <div class="practice-card-image">
           <img [src]="getPolicyImage(policy)" [alt]="policy.name" (error)="onImageError($event)">
-          <div class="practice-overlay">
-            <span class="practice-badge">{{ getPolicyType(policy.name) }}</span>
-          </div>
         </div>
 
         <div class="practice-card-content">
+            <span class="practice-badge" *ngIf="policy.sectors">{{ policy.sectors }}</span>
           <h3>{{ policy.name }}</h3>
-          <div class="practice-footer">
-            <div class="practice-meta">
-              <span class="meta-item">
-                <i class="pi pi-briefcase"></i>
-                {{ policy.department }}
-              </span>
-              <span class="meta-item">
-                <i class="pi pi-calendar"></i>
-                {{ policy.year }}
-              </span>
-            </div>
-          </div>
+                 <div class="practice-footer">
+    <div class="practice-meta">
+      <span class="meta-item" [title]="getLocationDisplay(policy)">
+        <i class="pi pi-map-marker"></i>
+        <span class="meta-text ">
+          {{ getLocationDisplay(policy) }}
+        </span>
+      </span>
+    </div>
+  </div>
         </div>
       </div>
 
