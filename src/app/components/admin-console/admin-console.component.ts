@@ -284,17 +284,13 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmitted(formData: any) {
-    console.log('Form submitted with data:', formData);
     // Handle form submission based on formType
     switch (this.currentFormType) {
       case 'practice':
-        console.log('Uploading best practice:', formData);
         break;
       case 'policy':
-        console.log('Uploading policy:', formData);
         break;
       case 'data':
-        console.log('Uploading data:', formData);
         break;
     }
   }
@@ -349,14 +345,12 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   onEditPolicy(): void {
     if (this.selectedPolicies.size === 1) {
       const policyName = Array.from(this.selectedPolicies)[0];
-      console.log('Editing policy:', policyName);
       // Open edit form or modal
     }
   }
 
   onDeletePolicy(): void {
     if (this.selectedPolicies.size > 0) {
-      console.log('Deleting policies:', Array.from(this.selectedPolicies));
       // Show confirmation and delete
     }
   }
@@ -364,20 +358,15 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   onEditData(): void {
     if (this.selectedData.size === 1) {
       const dataId = Array.from(this.selectedData)[0];
-      console.log('Editing data:', dataId);
-      // Open edit form or modal
     }
   }
 
   onDeleteData(): void {
     if (this.selectedData.size > 0) {
-      console.log('Deleting data:', Array.from(this.selectedData));
-      // Show confirmation and delete
     }
   }
 
   onApplyFilters(filterPayload: any): void {
-    console.log('Applied filters:', filterPayload);
     if (this.activeTab === 0) {
       this.sectorService.applyBestPracticesFilters(filterPayload);
       return;

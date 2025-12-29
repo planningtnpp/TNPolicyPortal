@@ -346,13 +346,6 @@
   }
 }
 
-/* Further reduce font size for best practices tab */
-
-:host {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.6rem !important;
-}
-
 @media (max-width: 900px) {
   :host {
     font-size: 0.55rem !important;
@@ -739,11 +732,6 @@ background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light
 }
 
 /* Further reduce font size for best practices tab */
-
-:host {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 0.6rem !important;
-}
 
 @media (max-width: 900px) {
   :host {

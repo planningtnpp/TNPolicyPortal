@@ -53,11 +53,11 @@
 
   <!-- States Filter -->
   <div class="filter-section">
-    <h4 class="filter-title" [class.disabled]="!isIndiaSelected" (click)="isIndiaSelected && toggleFilter('states')">
+    <h4 class="filter-title"  (click)="toggleFilter('states')">
       <span>States</span>
       <i class="pi pi-fw" [ngClass]="expandedFilters['states'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
     </h4>
-    <div class="filter-content" *ngIf="expandedFilters['states'] && isIndiaSelected">
+    <div class="filter-content" *ngIf="expandedFilters['states'] ">
       <div class="filter-search">
         <input #statesInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('states', statesSearch)" (focus)="registerSearchInput('states', statesInput)">
       </div>
@@ -72,11 +72,11 @@
 
   <!-- Districts Filter -->
   <div class="filter-section">
-    <h4 class="filter-title" [class.disabled]="!selectedStateCode" (click)="selectedStateCode && toggleFilter('districts')">
+    <h4 class="filter-title"  (click)="toggleFilter('districts')">
       <span>Districts</span>
       <i class="pi pi-fw" [ngClass]="expandedFilters['districts'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
     </h4>
-    <div class="filter-content" *ngIf="expandedFilters['districts'] && selectedStateCode">
+    <div class="filter-content" *ngIf="expandedFilters['districts']">
       <div class="filter-search">
         <input #districtsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="districtsSearch" (input)="onSearchChange('districts', districtsSearch)" (focus)="registerSearchInput('districts', districtsInput)">
       </div>
@@ -193,6 +193,44 @@
           <label *ngFor="let option of filteredYearOptions" class="filter-option">
             <input type="checkbox" name="year" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('year', option)">
               <span appEllipsisTooltip>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('country')">
+        <span>Country</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['country'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['country']">
+        <div class="filter-search">
+          <input #countryInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="countriesSearch" (input)="onSearchChange('country', countriesSearch)" (focus)="registerSearchInput('country', countryInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredCountriesOptions" class="filter-option">
+            <input type="checkbox" name="country" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('country', option)">
+            <span appEllipsisTooltip>{{ option.label }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- State Filter -->
+    <div class="filter-section">
+      <h4 class="filter-title" (click)="toggleFilter('state')">
+        <span>State</span>
+        <i class="pi pi-fw" [ngClass]="expandedFilters['state'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      </h4>
+      <div class="filter-content" *ngIf="expandedFilters['state']">
+        <div class="filter-search">
+          <input #stateInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('state', statesSearch)" (focus)="registerSearchInput('state', stateInput)">
+        </div>
+        <div class="filter-options">
+          <label *ngFor="let option of filteredStateOptions" class="filter-option">
+            <input type="checkbox" name="state" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('state', option)">
+            <span appEllipsisTooltip>{{ option.label }}</span>
           </label>
         </div>
       </div>

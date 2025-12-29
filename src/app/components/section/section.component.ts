@@ -24,7 +24,6 @@ export class SectionComponent implements OnInit{
     this.statsService.loading = true;
   }
   onDistrictSelect(districtId: string) {
-  console.log('Selected District:', districtId);
 }
 
 }

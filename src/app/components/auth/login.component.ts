@@ -185,10 +185,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = '';
 
-    console.log('Calling verifyUser API with email:', userId);
     this.auth.login(userId).subscribe({
       next: (httpResponse) => {
-        console.log('Login response:', httpResponse);
         this.isLoading = false;
         const response = httpResponse.body;
         
@@ -218,20 +216,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     const { otp } = this.otpForm.value;
     this.isLoading = true;
     this.errorMessage = '';
-
-    console.log('Verifying OTP for email:', this.userEmail);
-    
-    // Call the OTP verification API with encrypted OTP (async/await)
     this.auth.verifyOTP(this.userEmail, otp).then((httpResponse) => {
-      console.log('OTP verification response:', httpResponse);
       this.isLoading = false;
       const response = httpResponse.body;
       
       if (response?.message === 'OTP verified successfully') {
-        // Extract JWT token from response body
         this.Jwttoken = response.token || '';
-        console.log('JWT Token from response:', this.Jwttoken ? 'Token retrieved' : 'No token in response');
-        
         const userObject = {
           email: this.userEmail,
           id: this.userEmail,
@@ -266,7 +256,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     this.otpForm.reset();
 
-    console.log('Resending OTP to:', this.userEmail);
     this.auth.login(this.userEmail).subscribe({
       next: (httpResponse) => {
         this.isLoading = false;

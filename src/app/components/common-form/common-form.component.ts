@@ -1,3 +1,4 @@
+
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -343,6 +344,16 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
   }
 
+    /**
+   * Validates if the given URL is a valid YouTube link.
+   */
+  isValidYoutubeUrl(url: string): boolean {
+    if (!url) return true; // Allow empty (optional field)
+    // Accepts youtube.com/watch?v=, youtu.be/, with or without protocol
+    const pattern = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{11}([&?].*)?$/;
+    return pattern.test(url.trim());
+  }
+  
   /**
    * Initialize all dropdown options from centralized FILTER_OPTIONS
    */
@@ -590,6 +601,8 @@ export class CommonFormComponent implements OnInit, OnChanges {
       this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
+      // Add youtubeUrl for best practice
+      this.formData.youtubeUrl = this.editData.youtubeUrl || '';
 
       const sdgValue = (this.editData as any)?.sdg ?? (this.editData as any)?.sdgGoals ?? (this.editData as any)?.sdgs;
       const normalizedSdgGoals: string[] = [];
@@ -665,28 +678,27 @@ export class CommonFormComponent implements OnInit, OnChanges {
         }
       }
 
-      this.formData.sdg = Array.from(new Set(normalizedSdgGoals));
- 
-      
+      this.formData.sdg = Array.from(new Set(normalizedSdgGoals));  
+
       if(this.editData.documentId )
       {
-      this.formData.documentId = this.editData.documentId;
+     this.formData.documentId = this.editData.documentId;
       }
       // Update sub-sectors dropdown based on selected sector
       if (this.formData.sectors) {
         this.onSectorsChange();
       }
-      
+
       // Load image preview if available
       if (this.editData.imageUrl) {
         this.imagePreview = this.editData.imageUrl;
       }
-      
+
       // Set file name if available
       if (this.editData.fileUrl) {
         this.uploadedFileName = this.editData.fileUrl.split('/').pop() || 'document';
       }
-      
+
       // Trigger change detection to update the form display
       this.cdr.markForCheck();
     }

@@ -13,7 +13,7 @@
           class="w-full"
         />
       </div>
-
+      
       <div class="form-group">
         <label class="form-label">Level of Implementation <span class="required">*</span></label>
         <div class="radio-group">
@@ -276,7 +276,11 @@
           name="youtubeUrl"
           placeholder="Paste YouTube video link here"
           class="w-full"
+          [ngClass]="{'input-error': formData.youtubeUrl && !isValidYoutubeUrl(formData.youtubeUrl)}"
         />
+        <div *ngIf="formData.youtubeUrl && !isValidYoutubeUrl(formData.youtubeUrl)" class="error-text">
+          Please enter a valid YouTube URL.
+        </div>
       </div>
 
       <div class="form-actions">
