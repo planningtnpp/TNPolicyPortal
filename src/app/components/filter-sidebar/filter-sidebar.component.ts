@@ -513,6 +513,7 @@ export class FilterSidebarComponent implements OnInit {
       states: this.stateOptions,
       districts: this.districtOptions,
       sectors: this.sectorOptions,
+      sector: this.sectorOptions, // alias for single/plural
       themes: this.themeOptions,
       sdg: this.sdgOptions,
       contentType: this.contentTypeOptions,
@@ -548,6 +549,7 @@ export class FilterSidebarComponent implements OnInit {
       states: 'filteredStateOptions',
       districts: 'filteredDistrictOptions',
       sectors: 'filteredSectorOptions',
+      sector: 'filteredSectorOptions', // alias for single/plural
       themes: 'filteredThemeOptions',
       sdg: 'filteredSdgOptions',
       contentType: 'filteredContentTypeOptions',
@@ -707,7 +709,6 @@ export class FilterSidebarComponent implements OnInit {
     
     // Sectors come from checkbox list (same UX as themes)
     const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
-    const selectedSubSectors: string[] = [];
     
     const selectedThemes = this.themeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     const selectedSdgGoals = this.sdgOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.label) || [];

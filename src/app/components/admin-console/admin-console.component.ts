@@ -26,6 +26,8 @@ import { ADMIN_CONSOLE_TABS } from './admin-console.model';
   styleUrls: ['./admin-console.component.scss']
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
+
+
   @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
 
   @Input() showTabs: boolean = true;
@@ -468,4 +470,20 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     }
     this.sectorService.applyPolicyFilters(payload);
   }
+
+      /**
+     * Public method to apply best practices filters from parent components
+     */
+    public applyBestPracticesFilters(payload: any): void {
+      this.lastBestPracticesFilterPayload = payload;
+      this.sectorService.applyBestPracticesFilters(payload);
+    }
+
+    /**
+     * Public method to apply policy filters from parent components
+     */
+    public applyPolicyFilters(payload: any): void {
+      this.lastPolicyPayload = payload;
+      this.sectorService.applyPolicyFilters(payload);
+    }
 }

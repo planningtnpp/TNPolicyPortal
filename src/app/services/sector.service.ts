@@ -6,6 +6,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
+import { FILTER_OPTIONS } from '../components/filter-sidebar/filter-options.constants';
 
 export interface SectorData {
   bestPractices: number;
@@ -67,6 +68,7 @@ export class SectorService {
   policiesUpload$ = new Subject<void>();
   policyQuery: { name?: string } = {};
  
+  sectors: any[] = [];
 
   constructor(private http: HttpClient, private authService: AuthService, private router: Router) { }
 
@@ -483,5 +485,27 @@ export class SectorService {
     });
 
     return of(sectorsSummary).pipe(delay(300));
+  }
+
+    initializeSectors(): void {
+    // Map FILTER_OPTIONS.sectors to sector cards with images
+    this.sectors = FILTER_OPTIONS.sectors.map((sector: any) => ({
+      name: sector.label,
+      count: 0, // Count can be fetched from API if needed
+      image: this.getSectorImage(sector.label)
+    }));
+  }
+  
+  getSectorImage(sectorName: string): string {
+    // Map sector names to images
+    const sectorImages: { [key: string]: string } = {
+      'Water & WASH': 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?auto=format&fit=crop&w=600&q=80',
+      'Energy': 'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=600&q=80',
+      'Health': 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
+      'Skilling & Livelihoods': 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80',
+      'Agriculture': 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=600&q=80',
+      'Tourism': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
+    };
+    return sectorImages[sectorName] || 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80';
   }
 }

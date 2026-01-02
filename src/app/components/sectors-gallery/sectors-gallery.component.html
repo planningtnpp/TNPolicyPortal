@@ -1,0 +1,14 @@
+<section class="sectors-gallery">
+  <h2 class="sectors-title">Sectors</h2>
+  <div class="sectors-grid">
+    <div 
+      class="sector-card" 
+      *ngFor="let sector of sectors" 
+      (click)="onSectorClick(sector)"
+      tabindex="0"
+    >
+      <div class="sector-name">{{ sector.name }}</div>
+      <img [src]="sector.image" [alt]="sector.name" class="sector-image" />
+    </div>
+  </div>
+</section>

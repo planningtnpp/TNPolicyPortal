@@ -80,44 +80,49 @@
 
 .hero-actions {
   display: flex;
-  gap: 16px;
+  gap: 1.5rem;
   margin-bottom: 28px;
   align-items: center;
 }
 
-.btn { 
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-weight: 700;
-  cursor: pointer;
-  border: none;
-  display: inline-flex;
+
+.btn {
+  padding: 1rem 2.5rem;
+  border-radius: 2rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 16px;
+  .btn-arrow {
+    margin-left: 0.75rem;
+    transition: transform 0.3s;
+  }
+  &:hover .btn-arrow {
+    transform: translateX(6px) scale(1.2);
+  }
 }
 
 
 .btn-primary {
-  background: #fff;
-  color: #0b5f8a;
-  padding-left: 20px;
-  padding-right: 14px;
-  border: 2px solid rgba(11,95,138,0.12);
-  box-shadow: 0 6px 26px rgba(8,45,60,0.28);
-  border-radius: 40px;
+  background: linear-gradient(90deg, #00b4db 0%, #0083b0 100%);
+  color: #fff;
+  border: none;
+  &:hover {
+    background: linear-gradient(90deg, #0083b0 0%, #00b4db 100%);
+    box-shadow: 0 4px 18px rgba(0,180,219,0.18);
+  }
 }
 
-.btn-primary .btn-arrow {
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(180deg,#0b5f8a,#0a7aa0);
-  color: white;
-  border-radius: 50%;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
+.btn-ghost {
+  background: transparent;
+  color: #0083b0;
+  border: 2px solid #00b4db;
+  &:hover {
+    background: #e6f7fa;
+    color: #005f73;
+  }
 }
 
 .btn-ghost {

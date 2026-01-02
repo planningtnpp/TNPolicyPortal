@@ -12,7 +12,7 @@
   <div class="best-practices-container" *ngIf="dataLoaded">
     <div class="practices-grid">
       <div *ngFor="let policy of filteredPolicies" class="practice-card" (click)="openPolicy(policy)">
-        <div class="practice-card-actions">
+        <div class="practice-card-actions" *ngIf="showAdminButtons">
           <button class="card-action-btn" type="button" title="Edit" (click)="onEditPractice(policy, $event)">
             <i class="pi pi-pencil"></i>
           </button>

@@ -7,7 +7,7 @@
 
         <div class="hero-actions">
           <button class="btn btn-primary" (click)="scrollToAdminConsole()">
-            <span>Explore All Best Practices</span>
+            <span>Discover More Best Practices</span>
             <span class="btn-arrow">➜</span>
           </button>
           <button class="btn btn-ghost" (click)="sectorService.handleContribute()">Propose Best Practices</button>
@@ -27,22 +27,14 @@
     </div>
 
     <div class="quick-links">
-      <a class="quick-link" href="#">Go To<br /><strong>Policy</strong></a>
+      <a class="quick-link" routerLink="/policies">Go To<br /><strong>Policy</strong></a>
       <a class="quick-link" href="#">Go To<br /><strong>Data</strong></a>
     </div>
   </div>
 </section>
 
 <!-- Sectors Gallery Section -->
-<section class="sectors-gallery">
-  <h2 class="sectors-title">Sectors</h2>
-  <div class="sectors-grid">
-    <div class="sector-card" *ngFor="let sector of sectors">
-      <div class="sector-name">{{ sector.name }}</div>
-      <img [src]="sector.image" [alt]="sector.name" class="sector-image" />
-    </div>
-  </div>
-</section>
+<app-sectors-gallery [sectors]="sectorService.sectors" (sectorCardClick)="onSectorCardClick($event)"></app-sectors-gallery>
 
 <!-- Admin Console Section -->
 <section class="admin-console-section">

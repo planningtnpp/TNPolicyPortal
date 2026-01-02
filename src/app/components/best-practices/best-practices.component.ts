@@ -1,20 +1,24 @@
+import { ViewChild } from '@angular/core';
+import { AdminConsoleComponent } from '../admin-console/admin-console.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SectorsGalleryComponent } from '../sectors-gallery/sectors-gallery.component';
 import { SectorService } from '../../services/sector.service';
 // import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
 // import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
-import { AdminConsoleComponent } from '../admin-console/admin-console.component';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
 import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 
 @Component({
   selector: 'app-best-practices',
   standalone: true,
-  imports: [CommonModule, AdminConsoleComponent],
+  imports: [CommonModule, AdminConsoleComponent, SectorsGalleryComponent],
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })
 export class BestPracticesComponent implements OnInit {
+    @ViewChild(AdminConsoleComponent) adminConsole!: AdminConsoleComponent;
+
   showAllCases = false;
   totalBestPractices = 7612;
   selectedSector = '';
@@ -28,7 +32,6 @@ export class BestPracticesComponent implements OnInit {
     { value: this.getSectorsCount().toString(), label: 'Sectors' }
   ];
 
-  sectors: any[] = [];
 
   getSectorsCount(): number {
     // Find the Sectors item in NAVBAR_ITEMS and count its panelItems
@@ -176,34 +179,15 @@ export class BestPracticesComponent implements OnInit {
   constructor(public sectorService: SectorService) {
     this.filteredResults = this.allResults;
     this.loadDistricts('Tamil Nadu');
-    this.initializeSectors();
+    this.sectorService.initializeSectors();
   }
 
   ngOnInit() {
     this.loadBestPractices();
   }
 
-  initializeSectors(): void {
-    // Map FILTER_OPTIONS.sectors to sector cards with images
-    this.sectors = FILTER_OPTIONS.sectors.map((sector: any) => ({
-      name: sector.label,
-      count: 0, // Count can be fetched from API if needed
-      image: this.getSectorImage(sector.label)
-    }));
-  }
 
-  getSectorImage(sectorName: string): string {
-    // Map sector names to images
-    const sectorImages: { [key: string]: string } = {
-      'Water & WASH': 'https://images.unsplash.com/photo-1559027615-cd2628902d4a?auto=format&fit=crop&w=600&q=80',
-      'Energy': 'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=600&q=80',
-      'Health': 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
-      'Skilling & Livelihoods': 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80',
-      'Agriculture': 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=600&q=80',
-      'Tourism': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
-    };
-    return sectorImages[sectorName] || 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80';
-  }
+
 
   loadBestPractices() {
     // Fetch best practices data to get total records count
@@ -281,4 +265,33 @@ export class BestPracticesComponent implements OnInit {
       (el as HTMLElement).focus?.();
     }
   }
+
+      onSectorCardClick(sector: any) {
+      // Clear all sector filters, keep other filters as is, and apply only the selected sector
+      if (!this.adminConsole) return;
+      // Get the last applied best practices filter payload or start fresh
+      const lastPayload = this.adminConsole.lastBestPracticesFilterPayload || {};
+      // Remove all sector filters
+      const newPayload = { ...lastPayload, sectors: [sector.name] };
+      // If sectors is plural in payload, update both
+      newPayload.sector = [sector.name];
+      newPayload.sectors = [sector.name];
+      // Apply the new filter payload
+      this.adminConsole.lastBestPracticesFilterPayload = newPayload;
+      if (typeof this.adminConsole.applyBestPracticesFilters === 'function') {
+        this.adminConsole.applyBestPracticesFilters(newPayload);
+      }
+      // Uncheck all sector options in sidebar, then check only the selected one
+      if (this.adminConsole.filterSidebar) {
+        // Uncheck all sector options
+        const sidebar = this.adminConsole.filterSidebar;
+        if (Array.isArray(sidebar.sectorOptions)) {
+          sidebar.sectorOptions.forEach(opt => opt.selected = false);
+          const match = sidebar.sectorOptions.find(opt => opt.label === sector.name || opt.value === sector.name);
+          if (match) match.selected = true;
+        }
+        sidebar.applyFilters();
+      }
+        this.scrollToAdminConsole();
+    }
 }

@@ -22,6 +22,8 @@
         </label>
       </div>
     </div>
+
+
   </div>
 
   <!-- Countries Filter -->
@@ -255,6 +257,25 @@
         </div>
       </div>
     </div>
+
+          <!-- Sector Filter (Policies) -->
+      <div class="filter-section">
+        <h4 class="filter-title" (click)="toggleFilter('sector')">
+          <span>Sector</span>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['sector'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+        </h4>
+        <div class="filter-content" *ngIf="expandedFilters['sector']">
+          <div class="filter-search">
+            <input #sectorInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sector', sectorsSearch)" (focus)="registerSearchInput('sector', sectorInput)">
+          </div>
+          <div class="filter-options">
+            <label *ngFor="let option of filteredSectorOptions" class="filter-option">
+              <input type="checkbox" name="sector" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('sector', option)">
+              <span appEllipsisTooltip>{{ option.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
 
     <!-- Scope Filter -->
     <div class="filter-section">
