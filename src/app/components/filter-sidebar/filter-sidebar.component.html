@@ -264,17 +264,9 @@
       </h4>
       <div class="filter-content" *ngIf="expandedFilters['scope']">
         <div class="filter-options">
-          <label class="filter-option">
-            <input type="checkbox" name="scope" value="national" (change)="toggleOptionMultiSelect('scope', {label: 'National', value: 'national', selected: $event.target.checked})">
-            <span>National</span>
-          </label>
-          <label class="filter-option">
-            <input type="checkbox" name="scope" value="state" (change)="toggleOptionMultiSelect('scope', {label: 'State', value: 'state', selected: $event.target.checked})">
-            <span>State</span>
-          </label>
-          <label class="filter-option">
-            <input type="checkbox" name="scope" value="international" (change)="toggleOptionMultiSelect('scope', {label: 'International', value: 'international', selected: $event.target.checked})">
-            <span>International</span>
+          <label *ngFor="let option of filteredScopeOptions" class="filter-option">
+            <input type="checkbox" name="scope" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('scope', option)">
+            <span>{{ option.label }}</span>
           </label>
         </div>
       </div>

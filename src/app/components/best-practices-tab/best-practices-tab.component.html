@@ -14,7 +14,7 @@
     <ng-container *ngIf="filteredPractices.length > 0; else noData">
       <div class="practices-grid">
         <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice)" [class.has-file]="practice.fileUrl">
-          <div class="practice-card-actions">
+          <div class="practice-card-actions" *ngIf="showAdminButtons">
             <button class="card-action-btn" type="button" title="Edit" (click)="onEditPractice(practice, $event)">
               <i class="pi pi-pencil"></i>
             </button>

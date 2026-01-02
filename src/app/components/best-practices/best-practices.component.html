@@ -6,11 +6,11 @@
         <p class="hero-sub">Curated initiatives and case studies from across India and the world, to inspire learning, sharing, and adoption.</p>
 
         <div class="hero-actions">
-          <button class="btn btn-primary">
+          <button class="btn btn-primary" (click)="scrollToAdminConsole()">
             <span>Explore All Best Practices</span>
             <span class="btn-arrow">➜</span>
           </button>
-          <button class="btn btn-ghost">Contribute Best Practices</button>
+          <button class="btn btn-ghost" (click)="sectorService.handleContribute()">Propose Best Practices</button>
         </div>
 
         <div class="stats-row">
@@ -33,17 +33,19 @@
   </div>
 </section>
 
-<!-- Best Practices Tab Section - Shown when View More is clicked -->
-<section class="best-practices-tab-section">
-  <div class="featured-container">
-    <div class="practices-with-filters">
-      <app-filter-sidebar 
-        [sidebarCollapsed]="sidebarCollapsed"
-        (clearFiltersEvent)="onClearFilters()"
-        (applyFiltersEvent)="onApplyFilters($event)">
-      </app-filter-sidebar>
-      <app-best-practices-tab [hideActionButtons]="true"></app-best-practices-tab>
+<!-- Sectors Gallery Section -->
+<section class="sectors-gallery">
+  <h2 class="sectors-title">Sectors</h2>
+  <div class="sectors-grid">
+    <div class="sector-card" *ngFor="let sector of sectors">
+      <div class="sector-name">{{ sector.name }}</div>
+      <img [src]="sector.image" [alt]="sector.name" class="sector-image" />
     </div>
   </div>
+</section>
+
+<!-- Admin Console Section -->
+<section class="admin-console-section">
+  <app-admin-console [showTabs]="false" [showAdminButtons]="false" [initialTab]="0"></app-admin-console>
 </section>
 

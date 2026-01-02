@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SectorService } from '../../services/sector.service';
-import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
-import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
+// import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
+// import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
+import { AdminConsoleComponent } from '../admin-console/admin-console.component';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
 import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 
 @Component({
   selector: 'app-best-practices',
   standalone: true,
-  imports: [CommonModule, BestPracticesTabComponent, FilterSidebarComponent],
+  imports: [CommonModule, AdminConsoleComponent],
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })
@@ -172,7 +173,7 @@ export class BestPracticesComponent implements OnInit {
     { name: 'West Bengal', abbreviation: 'WB', count: 334 }
   ];
 
-  constructor(private sectorService: SectorService) {
+  constructor(public sectorService: SectorService) {
     this.filteredResults = this.allResults;
     this.loadDistricts('Tamil Nadu');
     this.initializeSectors();
@@ -269,6 +270,15 @@ export class BestPracticesComponent implements OnInit {
       return '#3498db'; // Medium blue - Medium
     } else {
       return '#e8f4f8'; // Light blue - Low
+    }
+  }
+
+  scrollToAdminConsole() {
+    const el = document.querySelector('.admin-console-section');
+    if (el) {
+      (el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Optionally, set focus if needed:
+      (el as HTMLElement).focus?.();
     }
   }
 }

@@ -37,7 +37,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
   private uploadSubscription: Subscription | null = null;
   private appliedFilters: any = {};
 
-  @Input() hideActionButtons: boolean = false;
+  @Input() showAdminButtons: boolean = true;
   @Output() filteredPracticesChanged = new EventEmitter<BestPractice[]>();
 
   constructor(

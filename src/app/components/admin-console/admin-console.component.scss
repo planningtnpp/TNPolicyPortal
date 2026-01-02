@@ -1,3 +1,56 @@
+.filter-tag {
+  position: relative;
+  padding-right: 1.5em;
+}
+.filter-tag-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 0 0.3em;
+  line-height: 1.2;
+}
+// Filter tag color coding
+.filter-tag.sector {
+  background: #1976d2;
+  color: #fff;
+}
+.filter-tag.state {
+  background: #fbc02d;
+  color: #222;
+}
+.filter-tag.district {
+  background: #0288d1;
+  color: #fff;
+}
+.filter-tag.theme {
+  background: #7b1fa2;
+  color: #fff;
+}
+.filter-tag.sdg {
+  background: #388e3c;
+  color: #fff;
+}
+.filter-tag.country {
+  background: #e64a19;
+  color: #fff;
+}
+.filter-tag.implementation {
+  background: #0097a7;
+  color: #fff;
+}
+.filter-tag.department {
+  background: #7b1fa2;
+  color: #fff;
+}
+.filter-tag.year {
+  background: #0288d1;
+  color: #fff;
+}
+.filter-tag.scope {
+  background: #e64a19;
+  color: #fff;
+}
 .programmes-page {
   color: var(--text);
 }
@@ -21,7 +74,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     gap: 1.5rem;
     flex-wrap: wrap;
 
@@ -67,14 +120,18 @@
   left: 260px;
   top: 24px;
   width: 40px;
-  height: 40px;
-  background: var(--surface);
-  border: 2px solid rgba(0, 0, 0, 0.06);
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+      .search-input {
+        width: 100%;
+        padding: 4px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.2s;
+        height: 28px;
+        min-height: 28px;
+        box-sizing: border-box;
+      }
   transition: all 0.3s ease;
   color: var(--primary);
   z-index: 100;
@@ -1920,6 +1977,51 @@ html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .
   html, body, .admin-console, .search-box, .search-container, .form-label, .btn, .card, .table, .table th, .table td {
     font-size: 0.6rem !important;
   }
+}
+
+.filter-tag {
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 18px;
+  padding: 0.35rem 0.5rem;
+  margin: 0 0.4rem 0.4rem 0;
+  min-width: 60px;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  background-color: #263238;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.filter-tag.sector {
+  background: #1976d2;
+}
+.filter-tag.state {
+  background: #388e3c;
+}
+.filter-tag.district {
+  background: #8e24aa;
+}
+.filter-tag.theme {
+  background: #f57c00;
+}
+.filter-tag.sdg {
+  background: #c62828;
+}
+.filter-tag.country {
+  background: #00838f;
+}
+.filter-tag.implementation {
+  background: #455a64;
+}
+
+.filter-tag:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  filter: brightness(1.1);
+}
+
+.filters-list{
+  margin-bottom: 0.2rem;
 }
 
 

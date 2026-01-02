@@ -27,14 +27,14 @@ interface Policy {
 @Component({
   selector: 'app-policies-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, CommonFormComponent, ActionButtonsComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, CommonFormComponent],
   templateUrl: './policies-tab.component.html',
   styleUrls: ['./policies-tab.component.scss'],
   providers: [ConfirmationService]
 })
 export class PoliciesTabComponent implements OnInit, OnDestroy {
   // Data properties with @Input decorators
-  @Input() hideActionButtons: boolean = false;
+  @Input() showAdminButtons: boolean = true;
   @Input() policies: Policy[] = [];
   @Input() policyImages: { [key: string]: string } = {};
   selectedPolicies: Policy[] = [];

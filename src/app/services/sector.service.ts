@@ -1,8 +1,11 @@
+
 import { Injectable } from '@angular/core';
 import { Observable, of, firstValueFrom, Subject } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { AuthService } from './auth.service';
+import { Router } from '@angular/router';
 
 export interface SectorData {
   bestPractices: number;
@@ -65,7 +68,7 @@ export class SectorService {
   policyQuery: { name?: string } = {};
  
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private authService: AuthService, private router: Router) { }
 
   /**
    * Fetch sector data by sector name and district
@@ -120,6 +123,15 @@ export class SectorService {
     ];
 
     return of(sectors).pipe(delay(100));
+  }
+
+  handleContribute() {
+    const userToken = localStorage.getItem('tnppAuthToken');
+    if (!userToken) {
+      this.authService.open();
+      return;
+    }
+    this.router.navigateByUrl('/admin');
   }
 
   /**

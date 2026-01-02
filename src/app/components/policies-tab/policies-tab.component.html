@@ -10,17 +10,6 @@
 
   <!-- Main Content - Show after API call completes -->
   <div class="best-practices-container" *ngIf="dataLoaded">
-    <div class="practices-header" *ngIf="!hideActionButtons">
-      <app-action-buttons
-        type="policy"
-        [isEditDisabled]="!isEditEnabled()"
-        [isDeleteDisabled]="!isDeleteEnabled()"
-        (uploadClicked)="openUploadForm()"
-        (editClicked)="onEditPolicy()"
-        (deleteClicked)="onDeletePolicy()"
-      ></app-action-buttons>
-    </div>
-
     <div class="practices-grid">
       <div *ngFor="let policy of filteredPolicies" class="practice-card" (click)="openPolicy(policy)">
         <div class="practice-card-actions">

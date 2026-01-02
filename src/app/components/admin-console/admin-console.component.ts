@@ -1,11 +1,12 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+
+
+import { Component, OnDestroy, OnInit, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { AdminService } from '../../services/admin.service';
 import { SectorService } from '../../services/sector.service';
 import { BestPractice } from '../../services/sector.service';
 import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
@@ -15,7 +16,6 @@ import { DataTabComponent } from '../data-tab/data-tab.component';
 import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
 import { PoliciesFormComponent } from '../policies-form/policies-form.component';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
-// import { CommonFormComponent } from '../common-form/common-form.component';
 import { ADMIN_CONSOLE_TABS } from './admin-console.model';
 
 @Component({
@@ -26,8 +26,22 @@ import { ADMIN_CONSOLE_TABS } from './admin-console.model';
   styleUrls: ['./admin-console.component.scss']
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
+  @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
+
+  @Input() showTabs: boolean = true;
+  @Input() showAdminButtons: boolean = true;
+  @Input() set initialTab(value: number) {
+    if (typeof value === 'number' && !isNaN(value)) {
+      this.activeTab = value;
+    }
+  }
+  activeTab: number = 0;
+
   readonly adminTabs = ADMIN_CONSOLE_TABS;
   records: BestPractice[] = [];
+  filterPayload: any = null;
+  lastBestPracticesFilterPayload: any = null;
+  lastPolicyPayload: any = null;
 
   policies: Array<{ policy: string; count: number }> = [];
   dataStats: any = {};
@@ -37,7 +51,6 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   policiesSearchInput: string = '';
   policiesSearchQuery: string = '';
   bestPracticesSearchQuery: string = '';
-  activeTab: number = 0;
   sidebarCollapsed: boolean = false;
   selectedPolicies: Set<string> = new Set();
   selectedData: Set<string> = new Set();
@@ -92,7 +105,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     { label: 'Tourism', value: 'tourism', selected: false }
   ];
 
-  constructor(private adminService: AdminService, private sectorService: SectorService) {}
+  constructor(private sectorService: SectorService) { }
 
   ngOnInit(): void {
     // Initialize with empty data - practices will be loaded via search in best-practices-tab
@@ -108,6 +121,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    this.lastBestPracticesFilterPayload = null;
   }
 
   onPoliciesSearchEnter(): void {
@@ -130,6 +144,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
     this.filteredDataCatalog = this.dataCatalog;
   }
+
 
   // Policy images mapping
   policyImages: { [key: string]: string } = {
@@ -172,7 +187,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
         return url;
       }
     }
-    
+
     // Default placeholder
     return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(policyName.substring(0, 20));
   }
@@ -199,6 +214,8 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     this.implementationOptions.forEach(opt => opt.selected = false);
     this.districtOptions.forEach(opt => opt.selected = false);
     this.sectorOptions.forEach(opt => opt.selected = false);
+    this.lastBestPracticesFilterPayload = null;
+    this.lastPolicyPayload = null;
   }
 
   toggleSidebar() {
@@ -281,6 +298,11 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
   closeUploadForm() {
     this.showUploadForm = false;
+  }
+
+  setActiveTab(i: number): void {
+    this.activeTab = i;
+    this.filterSidebar.clearAllFilters();
   }
 
   onFormSubmitted(formData: any) {
@@ -366,13 +388,20 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     }
   }
 
+  onClearFilters(): void {
+    this.lastBestPracticesFilterPayload = null;
+    this.lastPolicyPayload = null;
+  }
+
+
   onApplyFilters(filterPayload: any): void {
     if (this.activeTab === 0) {
+      this.lastBestPracticesFilterPayload = filterPayload;
       this.sectorService.applyBestPracticesFilters(filterPayload);
       return;
     }
-
     if (this.activeTab === 1) {
+      this.lastPolicyPayload = filterPayload;
       this.sectorService.applyPolicyFilters(filterPayload);
       return;
     }
@@ -384,5 +413,59 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
   onBestPracticesUploadClicked(): void {
     this.sectorService.triggerBestPracticesUpload();
+  }
+
+  getAllFilterValues(payload: any, key?: string): string[] {
+    if (!payload) return [];
+    if (key) {
+      // Try plural and singular
+      return (
+        payload[key + 's'] || payload[key] || []
+      ).filter((v: any) => typeof v === 'string');
+    }
+    const values: string[] = [];
+    Object.values(payload).forEach(val => {
+      if (Array.isArray(val)) {
+        val.forEach(v => typeof v === 'string' && values.push(v));
+      } else if (typeof val === 'string') {
+        values.push(val);
+      }
+    });
+    return values;
+  }
+
+  removeBestPracticeFilter(key: string, value: string): void {
+    if (!this.lastBestPracticesFilterPayload) return;
+    const payload = { ...this.lastBestPracticesFilterPayload };
+    const arr = Array.isArray(payload[key]) ? payload[key] : (payload[key + 's'] || []);
+    if (Array.isArray(arr)) {
+      payload[key] = arr.filter((v: any) => v !== value);
+      payload[key + 's'] = arr.filter((v: any) => v !== value);
+    }
+    this.lastBestPracticesFilterPayload = payload;
+    // Uncheck the respective dropdown option in the sidebar
+    if (this.filterSidebar && typeof this.filterSidebar.deselectBestPracticesFilterOption === 'function') {
+      this.filterSidebar.deselectBestPracticesFilterOption(key, value);
+    }
+    this.sectorService.applyBestPracticesFilters(payload);
+  }
+
+  removePolicyFilter(key: string, value: string): void {
+    if (!this.lastPolicyPayload) return;
+    const payload = { ...this.lastPolicyPayload };
+    // Determine the correct key (singular/plural) in the payload
+    let arrKey = key;
+    if (!Array.isArray(payload[key]) && Array.isArray(payload[key + 's'])) {
+      arrKey = key + 's';
+    }
+    if (Array.isArray(payload[arrKey])) {
+      payload[arrKey] = payload[arrKey].filter((v: any) => v !== value);
+    }
+    this.lastPolicyPayload = payload;
+    // Uncheck the respective dropdown option in the sidebar (support both singular and plural)
+    if (this.filterSidebar && typeof this.filterSidebar.deselectPolicyFilterOption === 'function') {
+      this.filterSidebar.deselectPolicyFilterOption(arrKey, value);
+    }
+    this.sectorService.applyPolicyFilters(payload);
   }
 }

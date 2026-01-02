@@ -94,7 +94,7 @@ export class NavbarComponent implements OnInit {
     if (title.includes('best practice') || title.includes('best practices')) {
       this.router.navigateByUrl('/best-practices');
     } else if (title.includes('policy')) {
-      this.router.navigateByUrl('/');
+      this.router.navigateByUrl('/policies');
     }
     // close dropdown after selection
     this.hoveredDropdown = null;

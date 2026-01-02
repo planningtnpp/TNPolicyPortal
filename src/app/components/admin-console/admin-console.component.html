@@ -27,6 +27,8 @@
       [sidebarCollapsed]="sidebarCollapsed"
       [pageSelected]="activeTab === 0 ? 'Best Practice' : (activeTab === 1 ? 'policy' : 'data')"
       (applyFiltersEvent)="onApplyFilters($event)"
+      (clearFiltersEvent)="onClearFilters()"
+      #filterSidebar
     ></app-filter-sidebar>
 
     <!-- Main Content -->
@@ -36,16 +38,16 @@
         </div>
 
         <!-- Tab Navigation -->
-        <div class="tab-navigation">
-      <button 
-        *ngFor="let tab of adminTabs; let i = index"
-        [class.active]="activeTab === i"
-        class="tab-button"
-        (click)="activeTab = i"
-      >
-        <span>{{ tab }}</span>
-      </button>
-    </div>
+        <div class="tab-navigation" *ngIf="showTabs">
+          <button 
+            *ngFor="let tab of adminTabs; let i = index"
+            [class.active]="activeTab === i"
+            class="tab-button"
+            (click)="setActiveTab(i)"
+          >
+            <span>{{ tab }}</span>
+          </button>
+        </div>
 
     <!-- Tab Content -->
     <div class="tab-content-wrapper">
@@ -65,14 +67,61 @@
             </div>
             <app-action-buttons
               type="Best Practice"
-              [isEditDisabled]="true"
-              [isDeleteDisabled]="true"
+              [isEditDisabled]="!showAdminButtons"
+              [isDeleteDisabled]="!showAdminButtons"
+              *ngIf="showAdminButtons"
               (uploadClicked)="onBestPracticesUploadClicked()"
             ></app-action-buttons>
           </div>
+             <div class="applied-filters" *ngIf="lastBestPracticesFilterPayload">
+            <div class="filters-list">
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'sector')">
+                <span class="filter-tag sector" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('sector', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'state')">
+                <span class="filter-tag state" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('state', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'district')">
+                <span class="filter-tag district" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('district', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'crossCuttingThemes')">
+                <span class="filter-tag theme" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('crossCuttingThemes', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'sdg')">
+                <span class="filter-tag sdg" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('sdg', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'countries')">
+                <span class="filter-tag country" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('countries', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastBestPracticesFilterPayload, 'levelOfImplementation')">
+                <span class="filter-tag implementation" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeBestPracticeFilter('levelOfImplementation', v)">&times;</button>
+                </span>
+              </ng-container>
+            </div>
+          </div>
         </div>
 
-        <app-best-practices-tab [hideActionButtons]="true"></app-best-practices-tab>
+        <app-best-practices-tab [showAdminButtons]="showAdminButtons"></app-best-practices-tab>
       </div>
 
       <!-- Policies Tab -->
@@ -91,15 +140,58 @@
             </div>
             <app-action-buttons
               type="policy"
-              [isEditDisabled]="true"
-              [isDeleteDisabled]="true"
+              [isEditDisabled]="!showAdminButtons"
+              [isDeleteDisabled]="!showAdminButtons"
+              *ngIf="showAdminButtons"
               (uploadClicked)="openUploadForm('policy')"
             ></app-action-buttons>
           </div>
+
+                  <!-- Applied filters for policies -->
+                  <div class="applied-filters" *ngIf="lastPolicyPayload">
+                    <div class="filters-list">
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'sectors')">
+                        <span class="filter-tag sector" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('sectors', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'countries')">
+                        <span class="filter-tag country" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('countries', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'state')">
+                        <span class="filter-tag state" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('state', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'department')">
+                        <span class="filter-tag department" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('department', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'year')">
+                        <span class="filter-tag year" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('year', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                      <ng-container *ngFor="let v of getAllFilterValues(lastPolicyPayload, 'scope')">
+                        <span class="filter-tag scope" *ngIf="v">
+                          {{ v }}
+                          <button type="button" class="filter-tag-close" (click)="removePolicyFilter('scope', v)">&times;</button>
+                        </span>
+                      </ng-container>
+                    </div>
+                  </div>
         </div>
 
         <app-policies-tab
-          [hideActionButtons]="true"
+          [showAdminButtons]="true"
           [searchQueryInput]="policiesSearchQuery"
           (openUploadFormEvent)="openUploadForm($event)"
           (onEditPolicyEvent)="onEditPolicy()"

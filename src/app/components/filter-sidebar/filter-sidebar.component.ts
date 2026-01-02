@@ -1,3 +1,5 @@
+ 
+
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, QueryList, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -89,8 +91,9 @@ export class FilterSidebarComponent implements OnInit {
     { label: 'Youth Welfare and Sports Development Department', value: 'Youth Welfare and Sports Development Department' }
   ];
   scopeOptions: any[] = [
-    { label: 'National', value: 'national', selected: false },
-    { label: 'State', value: 'state', selected: false }
+    { label: 'National', value: 'National', selected: false },
+    { label: 'State', value: 'State', selected: false },
+    { label: 'International', value: 'International', selected: false }
   ];
 
   policyTypeOptions: any[] = [
@@ -324,7 +327,7 @@ export class FilterSidebarComponent implements OnInit {
           if (data.data && data.data.length > 0) {
             this.countriesOptions = data.data.map((country: any) => ({
               label: country.country,
-              value: country.country.toLowerCase().replace(/\s+/g, '_'),
+              value: country.country,
               selected: false
             }));
 
@@ -361,13 +364,13 @@ export class FilterSidebarComponent implements OnInit {
       if (states && states.length > 0) {
         this.stateOptions = states.map((state: any) => ({
           label: state.name,
-          value: state.isoCode || state.name.toLowerCase().replace(/\s+/g, '_'),
+          value: state.isoCode || state.name,
           selected: false
         }));
       } else {
         this.stateOptions = [...FILTER_OPTIONS.states].map((state: any) => ({
           label: state.name,
-          value: state.isoCode || state.name.toLowerCase().replace(/\s+/g, '_'),
+          value: state.isoCode || state.name,
           selected: false
         }));
       }
@@ -377,7 +380,7 @@ export class FilterSidebarComponent implements OnInit {
       // Fallback to default states if library fails
       this.stateOptions = [...FILTER_OPTIONS.states].map((state: any) => {
         const name = state?.name ?? '';
-        const value = name === 'Tamil Nadu' ? 'TN' : String(name).toLowerCase().replace(/\s+/g, '_');
+        const value = name === 'Tamil Nadu' ? 'TN' : String(name);
         return {
           label: name,
           value,
@@ -664,9 +667,9 @@ export class FilterSidebarComponent implements OnInit {
       this.sectorService.clearBestPracticesPayload();
     } else if (this.pageSelected === 'policy') {
       this.sectorService.clearPolicyFilters();
-    } else {
+    } 
       this.clearFiltersEvent.emit();
-    }
+
   }
 
   applyFilters() {
@@ -677,6 +680,7 @@ export class FilterSidebarComponent implements OnInit {
       const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
       const selectedCountries = this.countriesOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
       const selectedStates = this.stateOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.label) || [];
+      const selectedScope = this.scopeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
 
       const filterPayload = {
         year: selectedYears,
@@ -685,6 +689,7 @@ export class FilterSidebarComponent implements OnInit {
         sectors: selectedSectors,
         countries: selectedCountries,
         state: selectedStates,
+        scope: selectedScope,
         page: 1,
         count: 100
       };
@@ -727,5 +732,57 @@ export class FilterSidebarComponent implements OnInit {
 
     // Emit the filters event
     this.applyFiltersEvent.emit(filterPayload);
+  }
+
+   /**
+   * Unchecks a filter option by key and value, then triggers filter update.
+   */
+  public deselectBestPracticesFilterOption(key: string, value: string): void {
+    // Map filter keys to their corresponding options arrays
+    const optionMap: { [k: string]: any[] } = {
+      levelOfImplementation: this.implementationOptions,
+      countries: this.countriesOptions,
+      state: this.stateOptions,
+      district: this.districtOptions,
+      sector: this.sectorOptions,
+      crossCuttingThemes: this.themeOptions,
+      sdg: this.sdgOptions
+    };
+    const options = optionMap[key];
+    if (options) {
+      options.forEach(opt => {
+        if (opt.value === value || opt.label === value) {
+          opt.selected = false;
+        }
+      });
+      // After unchecking, trigger filter update
+      this.applyFilters();
+    }
+  }
+
+  /**
+   * Unchecks a policy filter option by key and value, then triggers filter update (for policies tab).
+   */
+  public deselectPolicyFilterOption(key: string, value: string): void {
+    // Map policy filter keys to their corresponding options arrays
+    const optionMap: { [k: string]: any[] } = {
+      year: this.yearOptions,
+      department: this.departmentOptions,
+      policyLabel: this.policyTypeOptions,
+      sectors: this.sectorOptions,
+      countries: this.countriesOptions,
+      state: this.stateOptions,
+      scope: this.scopeOptions
+    };
+    const options = optionMap[key];
+    if (options) {
+      options.forEach(opt => {
+        if (opt.value === value || opt.label === value) {
+          opt.selected = false;
+        }
+      });
+      // After unchecking, trigger filter update
+      this.applyFilters();
+    }
   }
 }
