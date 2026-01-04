@@ -96,6 +96,11 @@ export class NavbarComponent implements OnInit {
     } else if (title.includes('policy')) {
       this.router.navigateByUrl('/policies');
     }
+     if (title.includes('dashboards')) {
+      window.open('https://app.powerbi.com/view?r=eyJrIjoiMjRmMzIyNWItZDVkNS00ZDM5LTg2MDAtNjc3ZDAxYzA3ZTcxIiwidCI6IjQ2NTRiNmYxLTBlNDctNDU3OS1hOGExLTAyZmU5ZDk0M2M3YiIsImMiOjl9', '_blank');
+      this.hoveredDropdown = null;
+      return;
+    }
     // close dropdown after selection
     this.hoveredDropdown = null;
   }
