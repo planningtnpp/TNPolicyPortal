@@ -46,9 +46,8 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
     const fileUrl = this.practice?.fileUrl;
     if (!fileUrl) return;
 
-    const downloadName = this.getPdfDownloadName();
-
-    void this.downloadViaFetch(fileUrl, downloadName);
+    // Open the PDF in a new tab instead of downloading
+    this.openPdfInNewTab();
   }
 
   openPdfInNewTab(): void {

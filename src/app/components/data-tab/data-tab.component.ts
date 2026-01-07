@@ -1,4 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
@@ -11,24 +13,79 @@ import { SectorService } from '../../services/sector.service';
   templateUrl: './data-tab.component.html',
   styleUrls: ['./data-tab.component.scss']
 })
-export class DataTabComponent {
+export class DataTabComponent implements OnInit, OnDestroy {
+  private refreshSubscription: any;
+  private filtersSubscription: any;
+  private searchSubscription: any;
+  private uploadSubscription: any;
+  private appliedDataFilters: any = {};
+
+  ngOnInit(): void {
+    // Subscribe to refresh events from the service
+    this.refreshSubscription = this.sectorService.dataFilters$.subscribe(() => {
+      this.searchData(this.dataSearchQuery);
+    });
+
+    // Subscribe to applied filters from the service (published by FilterSidebar host components)
+    this.filtersSubscription = this.sectorService.dataFilters$.subscribe((filters) => {
+      this.appliedDataFilters = filters ?? {};
+      // Use the last search query from the service if available, otherwise local
+      let query = this.dataSearchQuery;
+      if (this.sectorService.dataSearchQuery !== undefined) {
+        query = this.sectorService.dataSearchQuery;
+      }
+      this.searchData(query);
+    });
+
+    // Subscribe to AdminConsole search box (if you have a dataSearch$ Subject, otherwise skip)
+    if (this.sectorService.dataSearch$) {
+      this.searchSubscription = this.sectorService.dataSearch$.subscribe((query: string) => {
+        this.dataSearchQuery = query ?? '';
+        this.searchData(this.dataSearchQuery);
+      });
+    }
+
+    // Subscribe to AdminConsole upload action (if you have a dataUpload$ Subject, otherwise skip)
+    if (this.sectorService.dataUpload$) {
+      this.uploadSubscription = this.sectorService.dataUpload$.subscribe(() => {
+        this.openUploadForm();
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshSubscription) {
+      this.refreshSubscription.unsubscribe();
+    }
+    if (this.filtersSubscription) {
+      this.filtersSubscription.unsubscribe();
+    }
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+    if (this.uploadSubscription) {
+      this.uploadSubscription.unsubscribe();
+    }
+  }
   @Input() filteredDataCatalog: Array<any> = [];
   @Input() dataCatalog: Array<any> = [];
   @Input() dataSearchQuery: string = '';
   @Input() selectedData: Set<string> = new Set();
 
   // Internal state (API-driven, like PoliciesTab)
-  dataCatalogFromApi: Array<any> = [];
+  filteredData: Array<any> = [];
   filteredDataCatalogFromApi: Array<any> = [];
   isLoading: boolean = false;
   dataLoaded: boolean = false;
 
   @Output() searchDataCatalogEvent = new EventEmitter<string>();
+  @Output() filteredDataChanged = new EventEmitter<any>();
   @Output() toggleDataSelectionEvent = new EventEmitter<{ dataId: string; event: Event }>();
   @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
   @Output() onEditDataEvent = new EventEmitter<void>();
   @Output() onDeleteDataEvent = new EventEmitter<void>();
   @Output() dataUploadedEvent = new EventEmitter<any>();
+  @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
 
   constructor(private sectorService: SectorService) {
     // Initialize loading flags
@@ -54,71 +111,45 @@ export class DataTabComponent {
   }
 
   async searchData(query: string) {
+    this.filteredData = [];
     this.dataSearchQuery = query ?? '';
     this.isLoading = true;
     this.dataLoaded = false;
 
-    const requestFilters: any = {};
-    if (this.dataSearchQuery && this.dataSearchQuery.trim()) {
-      requestFilters.name = this.dataSearchQuery.trim();
+    const requestFilters: any = {
+      ...(this.appliedDataFilters ?? {})
+    };
+
+    if (query && query.trim()) {
+      requestFilters.name = query.trim();
     } else {
       delete requestFilters.name;
     }
 
-    const normalizeItem = (r: any) => {
-      const fallbackId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      const id = String(r?.documentId ?? r?.id ?? r?.dataId ?? fallbackId);
-      const title = String(r?.title ?? r?.name ?? '');
-      const description = String(r?.description ?? '');
-      const rawTags = r?.tags ?? r?.sectors ?? r?.sector;
-      const tags: string[] = Array.isArray(rawTags)
-        ? rawTags.map((t: any) => String(t)).filter(Boolean)
-        : (rawTags ? [String(rawTags)] : []);
-
-      return {
-        id,
-        title,
-        description,
-        tags,
-        owner: String(r?.owner ?? r?.dataOwner ?? ''),
-        dataType: String(r?.dataType ?? r?.type ?? ''),
-        frequency: String(r?.frequency ?? ''),
-        granularity: String(r?.granularity ?? ''),
-        link: String(r?.link ?? r?.url ?? r?.fileUrl ?? '')
-      };
-    };
-
     await this.sectorService.searchData(requestFilters, 1, 100).then((results: any) => {
-      const rows =
-        (Array.isArray(results) ? results : null) ??
-        (Array.isArray(results?.data) ? results.data : null) ??
-        (Array.isArray(results?.data?.dataResponse) ? results.data.dataResponse : null) ??
-        (Array.isArray(results?.data?.dataCatalog) ? results.data.dataCatalog : null) ??
-        (Array.isArray(results?.data?.dataData) ? results.data.dataData : null) ??
-        [];
-
-      this.dataCatalogFromApi = rows.map(normalizeItem);
-      this.filteredDataCatalogFromApi = this.dataCatalogFromApi;
+      // Handle response structure: { status, message, data: { bestPracticesData: [] } }
+      if (results && results.data && Array.isArray(results.data.dataResponse)) {
+        this.filteredData = results.data.dataResponse;
+      } else if (Array.isArray(results)) {
+        this.filteredData = results;
+      } else {
+        this.filteredData = [];
+      }
       this.isLoading = false;
       this.dataLoaded = true;
+      this.filteredDataChanged.emit(this.filteredData);
     }).catch((err) => {
-      console.error('Search data error:', err);
-      // Fallback to local filtering using inputs
-      const lowerQuery = (this.dataSearchQuery ?? '').toLowerCase();
-      const base = Array.isArray(this.dataCatalog) ? this.dataCatalog : [];
-      const filtered = !lowerQuery.trim()
-        ? base
-        : base.filter((data: any) =>
-            String(data?.title ?? '').toLowerCase().includes(lowerQuery) ||
-            String(data?.description ?? '').toLowerCase().includes(lowerQuery) ||
-            Array.isArray(data?.tags) && data.tags.some((t: any) => String(t).toLowerCase().includes(lowerQuery)) ||
-            String(data?.owner ?? '').toLowerCase().includes(lowerQuery)
-          );
-
-      this.dataCatalogFromApi = base;
-      this.filteredDataCatalogFromApi = filtered;
-      this.isLoading = false;
-      this.dataLoaded = true;
+      console.error('Search error:', err);
+      // Fallback to local filtering if API fails
+      // const lowerQuery = query.toLowerCase();
+      // this.filteredData = this.bestPractices.filter(practice =>
+      //   practice.name.toLowerCase().includes(lowerQuery) ||
+      //   practice.sector?.toLowerCase().includes(lowerQuery) ||
+      //   practice.district.toLowerCase().includes(lowerQuery)
+      // );
+      // this.isLoading = false;
+      // this.dataLoaded = true;
+      // this.filteredPracticesChanged.emit(this.filteredPractices);
     });
   }
 
@@ -143,5 +174,14 @@ export class DataTabComponent {
 
   onDeleteData() {
     this.onDeleteDataEvent.emit();
+  }
+
+  /**
+ * Deselect a filter option in the sidebar for the data tab
+ */
+  deselectDataFilterOption(key: string, value: string): void {
+    if (this.filterSidebar && this.filterSidebar.deselectDataFilterOption) {
+      this.filterSidebar.deselectDataFilterOption(key, value);
+    }
   }
 }

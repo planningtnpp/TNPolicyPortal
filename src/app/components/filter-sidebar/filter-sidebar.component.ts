@@ -1,11 +1,12 @@
+
+import { SimpleChanges, OnChanges } from '@angular/core';
  
 
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, QueryList, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FILTER_OPTIONS } from './filter-options.constants';
-import { State, City } from 'country-state-city';
-import { NAVBAR_ITEMS } from '../navbar/navbar.model';
+import { State } from 'country-state-city';
 import { EllipsisTooltipDirective } from '../../directives/ellipsis-tooltip.directive';
 import { SectorService } from '../../services/sector.service';
 
@@ -16,7 +17,13 @@ import { SectorService } from '../../services/sector.service';
   templateUrl: './filter-sidebar.component.html',
   styleUrls: ['./filter-sidebar.component.scss']
 })
-export class FilterSidebarComponent implements OnInit {
+export class FilterSidebarComponent implements OnInit, OnChanges {
+    ngOnChanges(changes: SimpleChanges): void {
+      if (changes['pageSelected'] && changes['pageSelected'].currentValue === 'data') {
+        this.initializeSectors();
+        this.initializeFilteredOptions();
+      }
+    }
   @Input() sidebarCollapsed: boolean = false;
   @Input() pageSelected: 'Best Practice' | 'policy' | 'data' = 'Best Practice';
   @Output() clearFiltersEvent = new EventEmitter<void>();
@@ -314,7 +321,21 @@ export class FilterSidebarComponent implements OnInit {
 
     if (optionMap[filterKey]) {
       const { options, filteredKey } = optionMap[filterKey];
-      (this as any)[filteredKey] = this.filterOptions(searchTerm, options);
+       // Match only if the search term matches the start of the label (case-insensitive)
+       // e.g., 'And' matches 'Andaman and Nicobar', but 'Nico' does not
+       const startsWithLabelFilter = (term: string, opts: any[]) => {
+         if (!term.trim()) {
+           return this.sortSelectedToTop([...opts]);
+         }
+         const lowerTerm = term.trim().toLowerCase();
+         return this.sortSelectedToTop(
+           opts.filter(option => {
+             if (!option.label) return false;
+             return option.label.toLowerCase().startsWith(lowerTerm);
+           })
+         );
+       };
+       (this as any)[filteredKey] = startsWithLabelFilter(searchTerm, options);
     }
   }
 
@@ -700,6 +721,19 @@ export class FilterSidebarComponent implements OnInit {
       return;
     }
 
+    // Data tab filters
+    if (this.pageSelected === 'data') {
+      const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+      // Add more filters as needed for data tab
+      const filterPayload: any = {
+        sectors: selectedSectors,
+        page: 1,
+        count: 10
+      };
+      this.applyFiltersEvent.emit(filterPayload);
+      return;
+    }
+
     // Collect selected filters
     const selectedImplementation = this.implementationOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     const selectedCountries = this.countriesOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
@@ -774,6 +808,27 @@ export class FilterSidebarComponent implements OnInit {
       countries: this.countriesOptions,
       state: this.stateOptions,
       scope: this.scopeOptions
+    };
+    const options = optionMap[key];
+    if (options) {
+      options.forEach(opt => {
+        if (opt.value === value || opt.label === value) {
+          opt.selected = false;
+        }
+      });
+      // After unchecking, trigger filter update
+      this.applyFilters();
+    }
+  }
+
+    /**
+   * Deselect a filter option for the Data tab and re-apply filters
+   */
+  public deselectDataFilterOption(key: string, value: string): void {
+    // Map filter keys to their corresponding options arrays for data tab
+    const optionMap: { [k: string]: any[] } = {
+      sectors: this.sectorOptions
+      // Add more keys if more filters are added for data tab
     };
     const options = optionMap[key];
     if (options) {

@@ -52,6 +52,11 @@ export interface SearchBestPracticesRequest {
   providedIn: 'root'
 })
 export class SectorService {
+  dataSearchQuery: string = '';
+  dataSearch$ = new Subject<string>();
+  dataUpload$ = new Subject<void>();
+  dataFilters: any = {};
+  dataFilters$ = new Subject<any>();
   private apiUrl = environment.apiUrl;
   private searchApiUrl = environment.searchApiUrl;
 
@@ -63,11 +68,11 @@ export class SectorService {
   bestPracticeQuery: { name?: string } = {};
   policyFilters: any = {};
   policyFilters$ = new Subject<any>();
-    policiesRefresh$ = new Subject<void>();
+  policiesRefresh$ = new Subject<void>();
   policiesSearch$ = new Subject<string>();
   policiesUpload$ = new Subject<void>();
   policyQuery: { name?: string } = {};
- 
+
   sectors: any[] = [];
 
   constructor(private http: HttpClient, private authService: AuthService, private router: Router) { }
@@ -285,7 +290,7 @@ export class SectorService {
   }
 
 
-    async addPolicy(record: any, editData?: any): Promise<any> {
+  async addPolicy(record: any, editData?: any): Promise<any> {
     if (editData) {
       return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/updatePolicy`, record));
     } else {
@@ -336,6 +341,11 @@ export class SectorService {
   clearPolicyFilters(): void {
     this.policyFilters = {};
     this.policyFilters$.next(this.policyFilters);
+  }
+
+  clearDataFilters(): void {
+    this.dataFilters = {};
+    this.dataFilters$.next(this.dataFilters);
   }
 
   publishBestPracticesSearch(query: string): void {
@@ -487,7 +497,7 @@ export class SectorService {
     return of(sectorsSummary).pipe(delay(300));
   }
 
-    initializeSectors(): void {
+  initializeSectors(): void {
     // Map FILTER_OPTIONS.sectors to sector cards with images
     this.sectors = FILTER_OPTIONS.sectors.map((sector: any) => ({
       name: sector.label,
@@ -495,7 +505,7 @@ export class SectorService {
       image: this.getSectorImage(sector.label)
     }));
   }
-  
+
   getSectorImage(sectorName: string): string {
     // Map sector names to images
     const sectorImages: { [key: string]: string } = {
@@ -507,5 +517,14 @@ export class SectorService {
       'Tourism': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
     };
     return sectorImages[sectorName] || 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80';
+  }
+
+  /**
+ * Publish applied data filters to subscribers
+ * @param filters - Filter payload for data tab
+ */
+  applyDataFilters(filters: any): void {
+    this.dataFilters = { ...(filters ?? {}) };
+    this.dataFilters$.next(this.dataFilters);
   }
 }

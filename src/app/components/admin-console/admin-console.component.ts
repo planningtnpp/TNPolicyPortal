@@ -1,5 +1,6 @@
-
-
+// ...existing imports...
+import { debounceTime } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { Component, OnDestroy, OnInit, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -44,6 +45,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   filterPayload: any = null;
   lastBestPracticesFilterPayload: any = null;
   lastPolicyPayload: any = null;
+  lastDataPayload: any = null;
 
   policies: Array<{ policy: string; count: number }> = [];
   dataStats: any = {};
@@ -112,7 +114,12 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Initialize with empty data - practices will be loaded via search in best-practices-tab
     this.processData([]);
-
+    this.bestPracticesSearchSubject.pipe(debounceTime(600)).subscribe(() => {
+      this.onBestPracticesSearchEnter();
+    });
+     this.policiesSearchSubject.pipe(debounceTime(600)).subscribe(() => {
+      this.onPoliciesSearchEnter();
+    });
     // Keep search textbox synced when other components clear the search.
     this.subscriptions.add(
       this.sectorService.bestPracticesSearch$.subscribe((q: string) => {
@@ -407,7 +414,41 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
       this.sectorService.applyPolicyFilters(filterPayload);
       return;
     }
+    if (this.activeTab === 2) {
+      this.lastDataPayload = filterPayload;
+      if (typeof this.sectorService.applyDataFilters === 'function') {
+        this.sectorService.applyDataFilters(filterPayload);
+      }
+      return;
+    }
   }
+    /**
+     * Call data search with filter payload from sidebar
+     */
+    searchDataCatalogWithFilters(filterPayload: any): void {
+      // For now, just filter locally using sectors
+      if (filterPayload && filterPayload.sectors) {
+        this.filteredDataCatalog = this.dataCatalog.filter(data =>
+          filterPayload.sectors.length === 0 ||
+          (Array.isArray(data.tags) && data.tags.some(tag => filterPayload.sectors.includes(tag)))
+        );
+      } else {
+        this.filteredDataCatalog = this.dataCatalog;
+      }
+    }
+    /**
+     * Call data search API with filter payload from sidebar
+     */
+    searchDataWithFilters(filterPayload: any): void {
+      // You may want to merge with current search query
+      // For now, just call the data tab's searchData method if available
+      const dataTabComponent = (this as any).dataTabComponent;
+      if (dataTabComponent && typeof dataTabComponent.searchData === 'function') {
+        dataTabComponent.searchData('', filterPayload);
+      }
+      // If using a template reference, you may need to use @ViewChild
+      // Or emit an event to the data tab
+    }
 
   onBestPracticesSearchEnter(): void {
     this.sectorService.publishBestPracticesSearch(this.bestPracticesSearchQuery);
@@ -486,4 +527,18 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
       this.lastPolicyPayload = payload;
       this.sectorService.applyPolicyFilters(payload);
     }
+
+
+      private bestPracticesSearchSubject = new Subject<void>();
+      private policiesSearchSubject = new Subject<void>();
+  onPoliciesSearchEnterDebounced(): void {
+    this.policiesSearchSubject.next();
+  }
+
+
+
+  onBestPracticesSearchDebounced(): void {
+    this.bestPracticesSearchSubject.next();
+  }
+
 }

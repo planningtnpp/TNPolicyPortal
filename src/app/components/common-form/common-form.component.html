@@ -284,15 +284,15 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i *ngIf="!isSubmitting" class="pi pi-check"></i>
           <i *ngIf="isSubmitting" class="pi pi-spin pi-spinner"></i>
           <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
@@ -603,15 +603,15 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-          <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting" style="display: flex; align-items: center;">
             <i *ngIf="!isSubmitting" class="pi pi-check"></i>
             <i *ngIf="isSubmitting" class="pi pi-spin pi-spinner"></i>
             <span>{{ isSubmitting ? 'Submitting...' : 'Submit' }}</span>
@@ -696,15 +696,15 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting">
+        <button type="button" class="btn-cancel" (click)="closeDialog()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-times"></i>
           <span>Cancel</span>
         </button>
-        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting">
+        <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-refresh"></i>
           <span>Reset</span>
         </button>
-        <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting" style="display: flex; align-items: center;">
           <i class="pi pi-check"></i>
           <span>Submit</span>
         </button>

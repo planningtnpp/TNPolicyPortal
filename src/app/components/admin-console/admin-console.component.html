@@ -63,6 +63,7 @@
                 placeholder="Search practices"
                 [(ngModel)]="bestPracticesSearchQuery"
                 (keydown.enter)="$event.preventDefault(); onBestPracticesSearchEnter()"
+                (ngModelChange)="onBestPracticesSearchDebounced()"
               >
             </div>
             <app-action-buttons
@@ -136,6 +137,7 @@
                 placeholder="Search policies"
                 [(ngModel)]="policiesSearchInput"
                 (keydown.enter)="$event.preventDefault(); onPoliciesSearchEnter()"
+                (ngModelChange)="onPoliciesSearchEnterDebounced()"
               >
             </div>
             <app-action-buttons
@@ -211,6 +213,29 @@
 
       <!-- Data & Statistics Tab -->
       <div class="tab-pane" *ngIf="activeTab === 2" [@slideIn]>
+        <div class="admin-best-practices-header">
+          <div class="practices-header">
+            <div class="search-container">
+              <i class="pi pi-search"></i>
+              <input
+                type="text"
+                class="search-input"
+                placeholder="Search Data"
+                [(ngModel)]="dataSearchQuery"
+                (input)="searchData(dataSearchQuery)"
+              >
+            </div>
+            <app-action-buttons
+              type="data"
+              [isEditDisabled]="!isEditEnabledData()"
+              [isDeleteDisabled]="!isDeleteEnabledData()"
+              (uploadClicked)="openUploadFormData()"
+              (editClicked)="onEditData()"
+              (deleteClicked)="onDeleteData()"
+              (uploadFormSubmitted)="onDataUploaded($event)"
+            ></app-action-buttons>
+          </div>
+        </div>
         <app-data-tab
           [filteredDataCatalog]="filteredDataCatalog"
           [dataCatalog]="dataCatalog"
