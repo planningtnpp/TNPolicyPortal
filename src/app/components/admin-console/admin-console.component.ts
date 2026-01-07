@@ -28,6 +28,19 @@ import { ADMIN_CONSOLE_TABS } from './admin-console.model';
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
 
+  // Called from template to trigger a data search (input event)
+  searchData(query: string) {
+    this.dataSearchQuery = query;
+    if (this.sectorService.dataSearch$) {
+      this.sectorService.dataSearch$.next(query);
+    }
+  }
+
+  // Called from template to open the data upload form
+  openUploadFormData() {
+    this.openUploadForm('data');
+  }
+
 
   @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
 
