@@ -1,26 +1,5 @@
 <section class="programmes-page">
   <div class="programmes-wrapper" style="background:#fff;">
-    <aside class="programmes-sidebar analytics-sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="activeTab === 3">
-      <div class="sidebar-header">
-        <h3>Sectors</h3>
-      </div>
-      <div class="sectors-list">
-        <button 
-          *ngFor="let sector of adminAnalyticsSectors"
-          class="sector-item"
-          [class.active]="selectedAnalyticsSector === sector.name"
-          (click)="onAnalyticsSectorSelect(sector.name)"
-          [style.border-left]="'4px solid ' + sector.color"
-        >
-          <i class="pi" [ngClass]="sector.icon" [style.color]="sector.color"></i>
-          <div class="sector-info">
-            <span class="sector-name">{{ sector.name }}</span>
-            <span class="sector-count">{{ sector.count }} practices</span>
-          </div>
-        </button>
-      </div>
-    </aside>
-
     <!-- Filter Sidebar Component -->
     <app-filter-sidebar
       *ngIf="activeTab !== 3"
@@ -227,16 +206,16 @@
             </div>
             <app-action-buttons
               type="data"
-              [isEditDisabled]="!isEditEnabledData()"
-              [isDeleteDisabled]="!isDeleteEnabledData()"
-              (uploadClicked)="openUploadFormData()"
-              (editClicked)="onEditData()"
-              (deleteClicked)="onDeleteData()"
-              (uploadFormSubmitted)="onDataUploaded($event)"
+              [isEditDisabled]="!showAdminButtons"
+              [isDeleteDisabled]="!showAdminButtons"
+              *ngIf="showAdminButtons"
+              (uploadClicked)="openUploadForm('policy')"
             ></app-action-buttons>
           </div>
+          <!-- Applied filters for data (if any) can be added here if needed -->
         </div>
         <app-data-tab
+         [showAdminButtons]="showAdminButtons"
           [filteredDataCatalog]="filteredDataCatalog"
           [dataCatalog]="dataCatalog"
           [dataSearchQuery]="dataSearchQuery"
@@ -244,16 +223,24 @@
           (searchDataCatalogEvent)="searchDataCatalog($event)"
           (toggleDataSelectionEvent)="toggleDataSelection($event.dataId, $event.event)"
           (openUploadFormEvent)="openUploadForm($event)"
-          (onEditDataEvent)="onEditData()"
+          (onEditDataEvent)="onEditData($event)"
           (onDeleteDataEvent)="onDeleteData()"
           (dataUploadedEvent)="onDataUploaded($event)"
         ></app-data-tab>
-      </div>
 
-      <!-- Analytics Tab -->
-      <div class="tab-pane" *ngIf="activeTab === 3" [@slideIn]>
-        <app-admin-analytics [selectedSectorFromParent]="selectedAnalyticsSector"></app-admin-analytics>
+        <!-- Data Upload Form Modal -->
+        <div class="modal-backdrop" *ngIf="showUploadForm && currentFormType === 'data'">
+          <div class="modal-dialog">
+            <app-common-form
+              [editData]="editData"
+              [pageSelected]="'data'"
+              (formSubmitted)="onFormSubmitted($event)"
+              (formClosed)="closeUploadForm()"
+            ></app-common-form>
+          </div>
+        </div>
       </div>
+ 
       </div>
       </div>
     </main>

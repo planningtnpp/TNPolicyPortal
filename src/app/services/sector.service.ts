@@ -57,6 +57,7 @@ export class SectorService {
   dataUpload$ = new Subject<void>();
   dataFilters: any = {};
   dataFilters$ = new Subject<any>();
+  dataRefresh$ = new Subject<void>();
   private apiUrl = environment.apiUrl;
   private searchApiUrl = environment.searchApiUrl;
 
@@ -132,13 +133,14 @@ export class SectorService {
     return of(sectors).pipe(delay(100));
   }
 
-  handleContribute() {
+  handleContribute(activeTab:number) {
     const userToken = localStorage.getItem('tnppAuthToken');
     if (!userToken) {
       this.authService.open();
       return;
     }
-    this.router.navigateByUrl('/admin');
+    // Pass the active tab index as navigation state
+    this.router.navigate(['/admin'], { state: { activeTab: activeTab } });
   }
 
   /**
@@ -309,6 +311,10 @@ export class SectorService {
     this.policiesRefresh$.next();
   }
 
+   refreshData(): void {
+    this.dataRefresh$.next();
+  }
+
   /**
    * Publish applied best-practice filters to subscribers.
    * Components like BestPracticesTabComponent can subscribe and trigger a new search.
@@ -325,12 +331,7 @@ export class SectorService {
     // Clear both filters and query, then publish a single "empty payload" refresh.
     this.bestPracticeQuery = {};
     this.bestPracticeFilters = {};
-
-    // Let any search text subscribers clear their UI.
     this.bestPracticesSearch$.next('');
-
-    // Trigger BestPracticesTab to re-run search with empty payload.
-    this.bestPracticesFilters$.next(this.bestPracticeFilters);
   }
 
   applyPolicyFilters(filters: any): void {

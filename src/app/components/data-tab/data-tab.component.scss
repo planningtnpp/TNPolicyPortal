@@ -1,3 +1,27 @@
+// Admin action button styles
+.card-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(102, 126, 234, 0.25);
+  background: #ffffff;
+  color: var(--tn-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
 .best-practices-container {
   padding: 2rem;
   background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);

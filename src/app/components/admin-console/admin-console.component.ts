@@ -8,9 +8,9 @@ import { Subscription } from 'rxjs';
 import { TabsModule } from 'primeng/tabs';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
+import { Router } from '@angular/router';
 import { SectorService } from '../../services/sector.service';
 import { BestPractice } from '../../services/sector.service';
-import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
 import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
 import { PoliciesTabComponent } from '../policies-tab/policies-tab.component';
 import { DataTabComponent } from '../data-tab/data-tab.component';
@@ -18,15 +18,17 @@ import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.compone
 import { PoliciesFormComponent } from '../policies-form/policies-form.component';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { ADMIN_CONSOLE_TABS } from './admin-console.model';
+import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-admin-console',
   standalone: true,
-  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, AdminAnalyticsComponent, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent, ActionButtonsComponent],
+  imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent, ActionButtonsComponent, CommonFormComponent],
   templateUrl: './admin-console.component.html',
   styleUrls: ['./admin-console.component.scss']
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
+  editData: any = null;
 
   // Called from template to trigger a data search (input event)
   searchData(query: string) {
@@ -122,9 +124,19 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     { label: 'Tourism', value: 'tourism', selected: false }
   ];
 
-  constructor(private sectorService: SectorService) { }
+  constructor(
+    private router: Router,
+    public sectorService: SectorService
+  ) { }
 
   ngOnInit(): void {
+    // Check for navigation state (activeTab)
+    const nav = this.router.getCurrentNavigation();
+    const stateTab = nav?.extras?.state?.['activeTab'] ?? history.state?.activeTab;
+    if (typeof stateTab === 'number' && !isNaN(stateTab)) {
+      this.activeTab = stateTab;
+    }
+
     // Initialize with empty data - practices will be loaded via search in best-practices-tab
     this.processData([]);
     this.bestPracticesSearchSubject.pipe(debounceTime(600)).subscribe(() => {
@@ -320,6 +332,7 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
 
   closeUploadForm() {
     this.showUploadForm = false;
+    this.editData = null;
   }
 
   setActiveTab(i: number): void {
@@ -399,9 +412,20 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEditData(): void {
-    if (this.selectedData.size === 1) {
+  onEditData(item?: any): void {
+    // If called from card, item is provided; if from bulk, use selectedData
+    if (item) {
+      this.editData = item;
+      this.currentFormType = 'data';
+      this.showUploadForm = true;
+    } else if (this.selectedData && this.selectedData.size === 1) {
       const dataId = Array.from(this.selectedData)[0];
+      const found = this.dataCatalog.find((d: any) => d.id === dataId);
+      if (found) {
+        this.editData = found;
+        this.currentFormType = 'data';
+        this.showUploadForm = true;
+      }
     }
   }
 
@@ -413,6 +437,26 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
   onClearFilters(): void {
     this.lastBestPracticesFilterPayload = null;
     this.lastPolicyPayload = null;
+    this.lastDataPayload = null;
+    this.clearAllFilters();
+
+    // Call the respective tab's search API to refresh data after clearing filters
+    if (this.activeTab === 0) {
+      // Best Practices tab
+      if (typeof this.sectorService.applyBestPracticesFilters === 'function') {
+        this.sectorService.applyBestPracticesFilters(null);
+      }
+    } else if (this.activeTab === 1) {
+      // Policies tab
+      if (typeof this.sectorService.applyPolicyFilters === 'function') {
+        this.sectorService.applyPolicyFilters(null);
+      }
+    } else if (this.activeTab === 2) {
+      // Data tab
+      if (typeof this.sectorService.applyDataFilters === 'function') {
+        this.sectorService.applyDataFilters(null);
+      }
+    }
   }
 
 

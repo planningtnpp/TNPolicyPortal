@@ -67,6 +67,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     // Subscribe to AdminConsole search box
     this.searchSubscription = this.sectorService.bestPracticesSearch$.subscribe((query) => {
       this.searchQuery = query ?? '';
+      if(this.searchQuery)
       this.searchPractices(this.searchQuery);
     });
 

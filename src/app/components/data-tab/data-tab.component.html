@@ -1,3 +1,23 @@
+<!-- Edit Data Modal -->
+<p-dialog
+  [(visible)]="showEditDialog"
+  [modal]="true"
+  [header]="'Edit Data'"
+  [style]="{ width: '500px' }"
+  [showHeader]="true"
+  [closable]="true"
+  [draggable]="false"
+  [blockScroll]="true"
+  (onHide)="closeEditDialog()"
+  styleClass="upload-dialog"
+>
+  <app-common-form
+    [pageSelected]="'data'"
+    [editData]="editingData || undefined"
+    (formSubmitted)="closeEditDialog()"
+    (formClosed)="closeEditDialog()"
+  ></app-common-form>
+</p-dialog>
 <div class="best-practices-container">
   <!-- Loader - Show while API is loading -->
   <div class="loader-container" *ngIf="isLoading">
@@ -25,8 +45,8 @@
         [isEditDisabled]="!isEditEnabledData()"
         [isDeleteDisabled]="!isDeleteEnabledData()"
         (uploadClicked)="openUploadForm()"
-        (editClicked)="onEditData()"
-        (deleteClicked)="onDeleteData()"
+        (editClicked)="onEditData(null)"
+        (deleteClicked)="onDeleteData(null)"
         (uploadFormSubmitted)="onDataUploaded($event)"
       ></app-action-buttons>
     </div>
@@ -38,9 +58,17 @@
     <div class="data-catalog-list">
       <div *ngFor="let item of filteredData" class="data-item">
 
-      <div class="data-item-header">
+      <div class="data-item-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
         <div class="header-content">
           <h3>{{ item.name }}</h3>
+        </div>
+        <div class="practice-card-actions" *ngIf="showAdminButtons" style="display: flex; gap: 8px;">
+          <button class="card-action-btn" type="button" title="Edit" (click)="onEditData(item, $event)">
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button class="card-action-btn" type="button" title="Delete" (click)="onDeleteData(item, $event)">
+            <i class="pi pi-trash"></i>
+          </button>
         </div>
       </div>
 

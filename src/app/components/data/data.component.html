@@ -1,0 +1,42 @@
+<section class="data-hero">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <h1 class="hero-title">Data Catalogue</h1>
+        <p class="hero-sub">Curated data sets and resources from across India and the world, to inspire research, analysis, and informed decision-making.</p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" (click)="scrollToAdminConsole()">
+            <span>Discover More Data</span>
+            <span class="btn-arrow">➜</span>
+          </button>
+          <button class="btn btn-ghost" (click)="sectorService.handleContribute(2)">Contribute Data</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat" *ngFor="let s of stats; let i = index" [class.has-sep]="i < stats.length - 1">
+            <div class="stat-value">{{ s.value }}</div>
+            <div class="stat-label">{{ s.label }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <!-- right side can hold hero visuals or be left empty to reveal background -->
+      </div>
+    </div>
+
+    <div class="quick-links">
+      <a class="quick-link" routerLink="/policies">Go To<br /><strong>Policy</strong></a>
+      <a class="quick-link" routerLink="/best-practices">Go To<br /><strong>Best Practices</strong></a>
+    </div>
+  </div>
+</section>
+
+<!-- Sectors Gallery Section -->
+<app-sectors-gallery [sectors]="sectorService.sectors" (sectorCardClick)="onSectorCardClick($event)"></app-sectors-gallery>
+
+<!-- Admin Console Section -->
+<section class="admin-console-section">
+  <app-admin-console [showTabs]="false" [showAdminButtons]="false" [initialTab]="2"></app-admin-console>
+</section>

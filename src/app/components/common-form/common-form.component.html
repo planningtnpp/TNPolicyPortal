@@ -38,7 +38,7 @@
           <span class="required" *ngIf="formData.levelOfImplementation?.toLowerCase() === 'international'">*</span>
         </label>
         <p-select 
-          [options]="countries" 
+          [options]="safeCountries" 
           [(ngModel)]="formData.countries"
           name="countries"
           placeholder="Select Countries"
@@ -65,7 +65,7 @@
           <span class="required" *ngIf="formData.levelOfImplementation.toLowerCase() === 'domestic' && formData.countries === 'India'">*</span>
         </label>
         <p-select 
-          [options]="states" 
+          [options]="safeStates" 
           [(ngModel)]="formData.state"
           name="state"
           placeholder="Select State"
@@ -92,7 +92,7 @@
           <span class="required" *ngIf="formData.state === 'Tamil Nadu' && formData.levelOfImplementation.toLowerCase() !== 'international'">*</span>
         </label>
         <p-select 
-          [options]="districts" 
+          [options]="safeDistricts" 
           [(ngModel)]="formData.district"
           name="district"
           placeholder="Select District"
@@ -115,7 +115,7 @@
       <div class="form-group">
         <label class="form-label">Sector <span class="required">*</span></label>
         <p-select 
-          [options]="sectors" 
+          [options]="safeSectors" 
           [(ngModel)]="formData.sectors"
           name="sectors"
           placeholder="Select Sectors"
@@ -139,7 +139,7 @@
       <div class="form-group">
         <label class="form-label">Sub-Sectors <span class="required" *ngIf="formData.sectors">*</span></label>
         <p-select 
-          [options]="subSectors" 
+          [options]="safeSubSectors" 
           [(ngModel)]="formData.subSectors"
           name="subSectors"
           placeholder="Select Sub-Sectors"
@@ -163,7 +163,7 @@
       <div class="form-group">
         <label class="form-label">Cross-cutting Themes <span class="required">*</span></label>
         <p-select 
-          [options]="themes" 
+          [options]="safeThemes" 
           [(ngModel)]="formData.crossCuttingThemes"
           name="crossCuttingThemes"
           placeholder="Select Cross-cutting Themes"
@@ -186,7 +186,7 @@
       <div class="form-group">
         <label class="form-label">SDG <span class="required">*</span></label>
         <p-multiselect
-          [options]="sdgGoalOptions"
+          [options]="safeSdgGoalOptions"
           [(ngModel)]="formData.sdg"
           name="sdg"
           placeholder="Select SDG"
@@ -415,7 +415,7 @@
               <div class="form-group">
                 <label class="form-label">State <span class="required" *ngIf="policyFormData.scope === 'State'">*</span></label>
                 <p-select
-                  [options]="states"
+                  [options]="safeStates"
                   [(ngModel)]="policyFormData.state"
                   name="policyState"
                   placeholder="Select State"
@@ -638,7 +638,7 @@
       <div class="form-group">
         <label class="form-label">Sector <span class="required">*</span></label>
         <p-select
-          [options]="sectors"
+          [options]="safeSectors"
           [(ngModel)]="dataFormData.sectors"
           name="dataSectors"
           placeholder="Select Sector"

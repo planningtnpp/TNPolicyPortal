@@ -5,15 +5,18 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { SectorService } from '../../services/sector.service';
+import { DialogModule } from 'primeng/dialog';
+import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-data-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, ActionButtonsComponent],
+  imports: [CommonModule, FormsModule, ActionButtonsComponent, DialogModule, CommonFormComponent],
   templateUrl: './data-tab.component.html',
   styleUrls: ['./data-tab.component.scss']
 })
 export class DataTabComponent implements OnInit, OnDestroy {
+  @Input() showAdminButtons: boolean = true;
   private refreshSubscription: any;
   private filtersSubscription: any;
   private searchSubscription: any;
@@ -21,11 +24,6 @@ export class DataTabComponent implements OnInit, OnDestroy {
   private appliedDataFilters: any = {};
 
   ngOnInit(): void {
-    // Subscribe to refresh events from the service
-    this.refreshSubscription = this.sectorService.dataFilters$.subscribe(() => {
-      this.searchData(this.dataSearchQuery);
-    });
-
     // Subscribe to applied filters from the service (published by FilterSidebar host components)
     this.filtersSubscription = this.sectorService.dataFilters$.subscribe((filters) => {
       this.appliedDataFilters = filters ?? {};
@@ -82,8 +80,8 @@ export class DataTabComponent implements OnInit, OnDestroy {
   @Output() filteredDataChanged = new EventEmitter<any>();
   @Output() toggleDataSelectionEvent = new EventEmitter<{ dataId: string; event: Event }>();
   @Output() openUploadFormEvent = new EventEmitter<'practice' | 'policy' | 'data'>();
-  @Output() onEditDataEvent = new EventEmitter<void>();
-  @Output() onDeleteDataEvent = new EventEmitter<void>();
+  @Output() onEditDataEvent = new EventEmitter<any>();
+  @Output() onDeleteDataEvent = new EventEmitter<any>();
   @Output() dataUploadedEvent = new EventEmitter<any>();
   @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
 
@@ -168,12 +166,24 @@ export class DataTabComponent implements OnInit, OnDestroy {
     this.searchData(this.dataSearchQuery);
   }
 
-  onEditData() {
-    this.onEditDataEvent.emit();
+  editingData: any = null;
+  showEditDialog: boolean = false;
+  
+  onEditData(item: any, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.editingData = item;
+    this.showEditDialog = true;
   }
 
-  onDeleteData() {
-    this.onDeleteDataEvent.emit();
+  closeEditDialog() {
+    this.showEditDialog = false;
+    this.editingData = null;
+  }
+
+  onDeleteData(item: any, event?: Event) {
+    this.onDeleteDataEvent.emit(item);
   }
 
   /**

@@ -1,4 +1,3 @@
-
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -344,31 +343,34 @@ export class CommonFormComponent implements OnInit, OnChanges {
    */
   initializeFilterOptions(): void {
     // Implementation Levels - already in correct format with label/value
-    this.implementationLevels = FILTER_OPTIONS.implementation;
+    this.implementationLevels = Array.isArray(FILTER_OPTIONS.implementation) ? FILTER_OPTIONS.implementation : [];
 
     // States - Extract name and create label/value pairs
-    this.states = FILTER_OPTIONS.states.map(state => ({
-      label: state.name,
-      value: state.name
-    }));
+    this.states = Array.isArray(FILTER_OPTIONS.states)
+      ? FILTER_OPTIONS.states.map(state => ({
+          label: state.name,
+          value: state.name
+        }))
+      : [];
 
     // Districts - already in correct format with label/value
-    this.districts = FILTER_OPTIONS.districts;
+    this.districts = Array.isArray(FILTER_OPTIONS.districts) ? FILTER_OPTIONS.districts : [];
 
     // Sectors - already in correct format with label/value
-    this.sectors = FILTER_OPTIONS.sectors;
+    this.sectors = Array.isArray(FILTER_OPTIONS.sectors) ? FILTER_OPTIONS.sectors : [];
 
     // Sub-Sectors mapping
-    this.subSectorsMap = FILTER_OPTIONS.subSectors;
+    this.subSectorsMap = FILTER_OPTIONS.subSectors || {};
+    this.subSectors = Array.isArray(this.subSectors) ? this.subSectors : [];
 
     // Themes - already in correct format with label/value
-    this.themes = FILTER_OPTIONS.themes;
+    this.themes = Array.isArray(FILTER_OPTIONS.themes) ? FILTER_OPTIONS.themes : [];
 
     // Content Types - already in correct format with label/value
-    this.contentTypes = FILTER_OPTIONS.contentType;
+    this.contentTypes = Array.isArray(FILTER_OPTIONS.contentType) ? FILTER_OPTIONS.contentType : [];
   }
 
-   handleScopeCountryDefaults(): void {
+  handleScopeCountryDefaults(): void {
     if (this.policyFormData.scope === 'State') {
       this.policyFormData.country = 'India';
     }
@@ -386,27 +388,54 @@ export class CommonFormComponent implements OnInit, OnChanges {
   /**
    * Fetch countries from Countries Now API
    */
+  private static countriesCache: Array<{ label: string; value: string }> | null = null;
+  private static countriesRequest: Promise<any> | null = null;
+
   fetchCountries(): void {
-    this.http.get<{ data: any[] }>('https://countriesnow.space/api/v0.1/countries').subscribe(
-      (response) => {
-        // Transform the API response to our label/value format
-        this.countries = response.data
-          .map(country => ({
-            label: country.country || '',
-            value: country.country || ''
-          }))
-          .filter(item => item.label && item.value) // Filter out entries with missing data
-          .sort((a, b) => a.label.localeCompare(b.label)); // Sort alphabetically
-        
-        // Set India as default selected country
+    // If already cached, use it
+    if (CommonFormComponent.countriesCache) {
+      this.countries = CommonFormComponent.countriesCache;
+      this.formData.countries = 'India';
+      return;
+    }
+
+    // If a request is in progress, wait for it
+    if (CommonFormComponent.countriesRequest) {
+      CommonFormComponent.countriesRequest.then((countries) => {
+        this.countries = countries;
         this.formData.countries = 'India';
-      },
-      (error) => {
-        console.error('Error fetching countries:', error);
-        // Fallback to empty array if API fails
+      }).catch(() => {
         this.countries = [];
+      });
+      return;
+    }
+
+    // Otherwise, fetch and cache
+    const req = firstValueFrom(this.http.get<{ data: any[] }>('https://countriesnow.space/api/v0.1/countries'));
+    CommonFormComponent.countriesRequest = req;
+    req.then((response) => {
+      if (!response || !response.data) {
+        CommonFormComponent.countriesCache = [];
+        this.countries = [];
+        return;
       }
-    );
+      const countries = (response.data)
+        .map(country => ({
+          label: country.country || '',
+          value: country.country || ''
+        }))
+        .filter(item => item.label && item.value)
+        .sort((a, b) => a.label.localeCompare(b.label));
+      CommonFormComponent.countriesCache = countries;
+      this.countries = countries;
+      this.formData.countries = 'India';
+    }).catch((error) => {
+      console.error('Error fetching countries:', error);
+      this.countries = [];
+      CommonFormComponent.countriesCache = [];
+    }).finally(() => {
+      CommonFormComponent.countriesRequest = null;
+    });
   }
 
   /**
@@ -517,7 +546,6 @@ export class CommonFormComponent implements OnInit, OnChanges {
     if (this.editData) {
       if (this.pageSelected === 'policy') {
         const d: any = this.editData as any;
-
         this.policyFormData.documentId = d.documentId;
         this.policyFormData.name = d.name || '';
         this.policyFormData.policyLabel = d.policyLabel || '';
@@ -526,7 +554,6 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.policyFormData.state = d.state || '';
         this.policyFormData.scope = d.scope || '';
         this.policyFormData.country = d.country || '';
-
         const yearValue = d.year as any;
         if (typeof yearValue === 'string' && yearValue.includes('-')) {
           this.policyFormData.year = yearValue.trim();
@@ -535,28 +562,50 @@ export class CommonFormComponent implements OnInit, OnChanges {
           const yearNumber = Number.isFinite(normalizedYear) ? normalizedYear : new Date().getFullYear();
           this.policyFormData.year = `${yearNumber} - ${yearNumber + 1}`;
         }
-
         this.policyFormData.description = d.description || '';
-
         if (d.imageUrl) {
           this.imagePreview = d.imageUrl;
         }
-
         if (d.fileUrl) {
           this.uploadedFileName = String(d.fileUrl).split('/').pop() || 'document';
         }
-
         const policyBriefUrl =
           d.policyBriefUrl ??
           d.policyBriefURL ??
           d.policyBriefFileUrl ??
           d.briefUrl ??
           d.policyBrief;
-
         if (typeof policyBriefUrl === 'string' && policyBriefUrl.trim()) {
           this.uploadedPolicyBriefFileName = policyBriefUrl.split('/').pop() || 'policy-brief.pdf';
         }
-
+        this.cdr.markForCheck();
+        return;
+      }
+      if (this.pageSelected === 'data') {
+        const d: any = this.editData as any;
+        this.dataFormData.documentId = d.documentId || '';
+        this.dataFormData.name = d.name || '';
+        // Sectors: support string or array, and match to available options
+        let sectorValue = '';
+        if (Array.isArray(d.sectors)) {
+          sectorValue = d.sectors.length > 0 ? String(d.sectors[0]) : '';
+        } else if (typeof d.sectors === 'string') {
+          sectorValue = d.sectors;
+        }
+        // Try to match sector value to available options (by value or label)
+        if (sectorValue && Array.isArray(this.safeSectors)) {
+          const found = this.safeSectors.find(
+            (opt: any) => opt.value === sectorValue || opt.label === sectorValue
+          );
+          this.dataFormData.sectors = found ? found.value : sectorValue;
+        } else {
+          this.dataFormData.sectors = sectorValue;
+        }
+        this.dataFormData.description = d.description || '';
+        // File name for display (not the file object)
+        if (d.fileUrl) {
+          this.uploadedDataFileName = String(d.fileUrl).split('/').pop() || 'data-file';
+        }
         this.cdr.markForCheck();
         return;
       }
@@ -1230,6 +1279,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
         response,
         file: undefined
       });
+      this.sectorService.refreshData();
       setTimeout(() => {
         this.closeDialog();
         this.isSubmitting = false;
@@ -1303,5 +1353,34 @@ export class CommonFormComponent implements OnInit, OnChanges {
     this.uploadedDataFileName = null;
     this.isCrossCuttingSector = false;
     this.cdr.markForCheck();
+  }
+
+  // Defensive: ensure options are always arrays before use in template
+  get safeSectors() {
+    return Array.isArray(this.sectors) ? this.sectors : [];
+  }
+  get safeSubSectors() {
+    return Array.isArray(this.subSectors) ? this.subSectors : [];
+  }
+  get safeThemes() {
+    return Array.isArray(this.themes) ? this.themes : [];
+  }
+  get safeCountries() {
+    return Array.isArray(this.countries) ? this.countries : [];
+  }
+  get safeStates() {
+    return Array.isArray(this.states) ? this.states : [];
+  }
+  get safeDistricts() {
+    return Array.isArray(this.districts) ? this.districts : [];
+  }
+  get safeSdgGoalOptions() {
+    return Array.isArray(this.sdgGoalOptions) ? this.sdgGoalOptions : [];
+  }
+  get safeContentTypes() {
+    return Array.isArray(this.contentTypes) ? this.contentTypes : [];
+  }
+  get safeYearOptions() {
+    return Array.isArray(this.yearOptions) ? this.yearOptions : [];
   }
 }

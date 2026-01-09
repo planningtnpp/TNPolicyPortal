@@ -1,7 +1,6 @@
 
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ExploreSectorComponent } from '../explore-sector/explore-sector.component';
 import { NavigationService } from '../../services/navigation.service';
 import { OverviewComponent } from '../overview/overview.component';
 import { TnMapComponent } from '../tn-map/tn-map.component';
