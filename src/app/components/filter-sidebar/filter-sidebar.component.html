@@ -208,7 +208,7 @@
       </h4>
       <div class="filter-content" *ngIf="expandedFilters['country']">
         <div class="filter-search">
-          <input #countryInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="countriesSearch" (input)="onSearchChange('country', countriesSearch)" (focus)="registerSearchInput('country', countryInput)">
+          <input #countryInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="countriesSearch" (input)="onSearchChange('countries', countriesSearch)" (focus)="registerSearchInput('country', countryInput)">
         </div>
         <div class="filter-options">
           <label *ngFor="let option of filteredCountriesOptions" class="filter-option">
@@ -227,7 +227,7 @@
       </h4>
       <div class="filter-content" *ngIf="expandedFilters['state']">
         <div class="filter-search">
-          <input #stateInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('state', statesSearch)" (focus)="registerSearchInput('state', stateInput)">
+          <input #stateInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="statesSearch" (input)="onSearchChange('states', statesSearch)" (focus)="registerSearchInput('state', stateInput)">
         </div>
         <div class="filter-options">
           <label *ngFor="let option of filteredStateOptions" class="filter-option">
@@ -260,17 +260,17 @@
 
           <!-- Sector Filter (Policies) -->
       <div class="filter-section">
-        <h4 class="filter-title" (click)="toggleFilter('sector')">
+        <h4 class="filter-title" (click)="toggleFilter('sectors')">
           <span>Sector</span>
-          <i class="pi pi-fw" [ngClass]="expandedFilters['sector'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+          <i class="pi pi-fw" [ngClass]="expandedFilters['sectors'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
         </h4>
-        <div class="filter-content" *ngIf="expandedFilters['sector']">
+        <div class="filter-content" *ngIf="expandedFilters['sectors']">
           <div class="filter-search">
-            <input #sectorInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sector', sectorsSearch)" (focus)="registerSearchInput('sector', sectorInput)">
+            <input #sectorsInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sectorsSearch" (input)="onSearchChange('sectors', sectorsSearch)" (focus)="registerSearchInput('sectors', sectorsInput)">
           </div>
           <div class="filter-options">
             <label *ngFor="let option of filteredSectorOptions" class="filter-option">
-              <input type="checkbox" name="sector" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('sector', option)">
+              <input type="checkbox" name="sectors" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('sectors', option)">
               <span appEllipsisTooltip>{{ option.label }}</span>
             </label>
           </div>
