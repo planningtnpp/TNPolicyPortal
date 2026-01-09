@@ -706,8 +706,8 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       const selectedScope = this.scopeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
 
       const filterPayload = {
-        year: selectedYears,
-        department: selectedDepartments,
+        years: selectedYears,
+        departments: selectedDepartments,
         policyLabel: selectedPolicyTypes,
         sectors: selectedSectors,
         countries: selectedCountries,
