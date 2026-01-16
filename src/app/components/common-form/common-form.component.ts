@@ -235,20 +235,6 @@ export class CommonFormComponent implements OnInit, OnChanges {
   sdgGoalOptions: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
   yearOptions: Array<{ label: string; value: string }> = [];
-  ministryOptions: Array<{ label: string; value: string }> = [
-    { label: 'Ministry of Agriculture & Farmers Welfare', value: 'agriculture' },
-    { label: 'Ministry of Education', value: 'education' },
-    { label: 'Ministry of Health & Family Welfare', value: 'health' },
-    { label: 'Ministry of Industry & Commerce', value: 'industry' },
-    { label: 'Ministry of Urban Development', value: 'urban' },
-    { label: 'Ministry of Finance', value: 'finance' },
-    { label: 'Ministry of Rural Development', value: 'rural' },
-    { label: 'Ministry of Information Technology', value: 'it' },
-    { label: 'Ministry of Water Resources', value: 'water' },
-    { label: 'Ministry of Environment & Forests', value: 'environment' },
-    { label: 'Ministry of Transport', value: 'transport' },
-    { label: 'Ministry of Social Justice & Empowerment', value: 'social_justice' }
-  ];
   departmentOptions: Array<{ label: string; value: string }> = [
     { label: 'Adi Dravidar and Tribal Welfare Department abd Tribal Welfare Department Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
     { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },

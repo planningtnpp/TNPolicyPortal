@@ -1,7 +1,6 @@
-
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import * as d3 from 'd3';
 
@@ -12,7 +11,7 @@ import { SectorService } from '../../services/sector.service';
 @Component({
   selector: 'app-tn-map',
   standalone: true,
-  imports: [CommonModule, HttpClientModule],
+  imports: [CommonModule],
   templateUrl: './tn-map.component.html',
   styleUrls: ['./tn-map.component.scss']
 })
@@ -27,8 +26,12 @@ export class TnMapComponent {
   selectedDistrict: string = 'All';
   selectedSector: string = 'All';
 
+  filteredBestPracticesCount: number = 0;
+  filteredPoliciesCount: number = 0;
+
   @Output() districtSelected = new EventEmitter<string>();
   @Output() dropdownChanged = new EventEmitter<{district: string, sector: string}>();
+
 
   constructor(
     private http: HttpClient,
@@ -36,26 +39,51 @@ export class TnMapComponent {
     public statsService: StatsService,
     private sectorService: SectorService
   ) {
+    this.selectedDistrict = 'All';
+    this.selectedSector = 'All';
     this.loadGeoJson();
     this.loadDropdowns();
+    // Listen for stats changes and update counts
+    const statsInterval = setInterval(() => {
+      if (this.stats && this.stats.bestPractices && this.stats.bestPractices.data && Array.isArray(this.stats.bestPractices.data.bestPracticesData)) {
+        this.updateFilteredCounts();
+        clearInterval(statsInterval);
+      }
+    }, 100);
+  }
+
+  /**
+   * Returns the count of best practices for the selected district and sector combination.
+   * If 'All' is selected for either, it does not filter by that field.
+   */
+  getFilteredBestPracticesCount(): number {
+    return this.filteredBestPracticesCount;
+  }
+
+  get stats() {
+    return this.statsService.stats;
   }
 
   loadDropdowns() {
     this.sectorService.getAllDistricts().subscribe(districts => {
       this.districts = districts;
+      this.updateFilteredCounts();
     });
     this.sectorService.getAllSectors().subscribe(sectors => {
-      this.sectors = [{ name: 'All' }, ...sectors];
+      this.sectors = [{ label: 'All',value:'All' }, ...sectors];
+      this.updateFilteredCounts();
     });
   }
 
   onDistrictChange(event: any) {
     this.selectedDistrict = event.target.value;
+    this.updateFilteredCounts();
     this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
   }
 
   onSectorChange(event: any) {
-    this.selectedSector = event.target.value;
+    this.selectedSector = event.target?.value ?? event.value ?? event;
+    this.updateFilteredCounts();
     this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
   }
 
@@ -190,6 +218,53 @@ private renderMap(geojson: any) {
     const target = event.target as SVGElement;
     if (target?.tagName === 'path' && target.id) {
       this.districtSelected.emit(target.id);
+    }
+  }
+    /**
+   * Returns the count of policies for the selected district and sector combination.
+   * If 'All' is selected for either, it does not filter by that field.
+   */
+  getFilteredPoliciesCount(): number {
+    return this.filteredPoliciesCount;
+  }
+
+  updateFilteredCounts(): void {
+    // Best Practices
+    if (this.stats && this.stats.bestPractices && this.stats.bestPractices.data && Array.isArray(this.stats.bestPractices.data.bestPracticesData)) {
+      let filtered;
+      if (this.selectedDistrict === 'All' && this.selectedSector === 'All') {
+        filtered = this.stats.bestPractices.data.bestPracticesData;
+      } else {
+        filtered = this.stats.bestPractices.data.bestPracticesData.filter((bp: any) => {
+          const districtMatch = this.selectedDistrict === 'All' || (bp.district && bp.district.toLowerCase() === this.selectedDistrict.toLowerCase());
+          // If sector is 'All', always match
+          const sectorMatch = this.selectedSector === 'All' ? true : (bp.sectors && typeof bp.sectors === 'string' && bp.sectors.toLowerCase() === this.selectedSector.toLowerCase());
+          return districtMatch && sectorMatch;
+        });
+      }
+      this.filteredBestPracticesCount = filtered.length;
+    } else {
+      this.filteredBestPracticesCount = 0;
+    }
+
+    // Policies
+    if (this.stats && this.stats.policies && this.stats.policies.data && Array.isArray(this.stats.policies.data.policiesData)) {
+      let filteredPolicies;
+      if (this.selectedDistrict === 'All' && this.selectedSector === 'All') {
+        filteredPolicies = this.stats.policies.data.policiesData;
+      } else {
+        filteredPolicies = this.stats.policies.data.policiesData.filter((policy: any) => {
+          const districtMatch = this.selectedDistrict === 'All' || (policy.district && policy.district.toLowerCase() === this.selectedDistrict.toLowerCase());
+          // If sector is 'All', always match
+          const sectorMatch = this.selectedSector === 'All' ? true : (policy.sectors && typeof policy.sectors === 'string' && policy.sectors.toLowerCase() === this.selectedSector.toLowerCase());
+          console.log('[Policy] District:', policy.district, '| Selected:', this.selectedDistrict, '| Match:', districtMatch);
+          console.log('[Policy] Sector:', policy.sectors, '| Selected:', this.selectedSector, '| Match:', sectorMatch);
+          return districtMatch && sectorMatch;
+        });
+      }
+      this.filteredPoliciesCount = filteredPolicies.length;
+    } else {
+      this.filteredPoliciesCount = 0;
     }
   }
 }

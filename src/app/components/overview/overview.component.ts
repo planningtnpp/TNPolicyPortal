@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { StatsService, Stat } from '../../services/stats.service';
 import { SectorService } from '../../services/sector.service';
+import { TnMapComponent } from '../tn-map/tn-map.component';
 
 interface GalleryImage {
   url: string;

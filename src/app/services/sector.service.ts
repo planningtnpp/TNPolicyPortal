@@ -117,18 +117,7 @@ export class SectorService {
    * @returns Observable with list of sectors
    */
   getAllSectors(): Observable<any[]> {
-    const sectors = [
-      { name: 'Manufacturing', color: '#2c3e7f' },
-      { name: 'MSME', color: '#2c5aa0' },
-      { name: 'Skill Livelihoods and Labour Welfare', color: '#8b4c7f' },
-      { name: 'Tourism', color: '#6b5b99' },
-      { name: 'Education', color: '#9d3c3c' },
-      { name: 'Energy', color: '#b8a61a' },
-      { name: 'Urbanization', color: '#a67c52' },
-      { name: 'Agriculture and Allied Services', color: '#4a7d5f' },
-      { name: 'Health and Nutrition', color: '#5a8b7f' },
-      { name: 'Water and Wash', color: '#6ba0a0' }
-    ];
+    const sectors = Array.isArray(FILTER_OPTIONS.sectors) ? FILTER_OPTIONS.sectors : [];
 
     return of(sectors).pipe(delay(100));
   }
@@ -148,49 +137,8 @@ export class SectorService {
    * @returns Observable with list of districts
    */
   getAllDistricts(): Observable<any[]> {
-    const districts = [
-      { name: 'All' },
-      { name: 'Ariyalur' },
-      { name: 'Chengalpattu' },
-      { name: 'Chennai' },
-      { name: 'Coimbatore' },
-      { name: 'Cuddalore' },
-      { name: 'Dharmapuri' },
-      { name: 'Dindigul' },
-      { name: 'Erode' },
-      { name: 'Kallakurichi' },
-      { name: 'Kanchipuram' },
-      { name: 'Kanniyakumari' },
-      { name: 'Karur' },
-      { name: 'Krishnagiri' },
-      { name: 'Madurai' },
-      { name: 'Mayiladuthurai' },
-      { name: 'Nagapattinam' },
-      { name: 'Namakkal' },
-      { name: 'Nilgiris' },
-      { name: 'Perambalur' },
-      { name: 'Pudukkottai' },
-      { name: 'Ramanathapuram' },
-      { name: 'Ranipet' },
-      { name: 'Salem' },
-      { name: 'Sivaganga' },
-      { name: 'Tenkasi' },
-      { name: 'Thanjavur' },
-      { name: 'Theni' },
-      { name: 'Thoothukudi' },
-      { name: 'Tiruchirappalli' },
-      { name: 'Tirunelveli' },
-      { name: 'Tirupathur' },
-      { name: 'Tiruppur' },
-      { name: 'Tiruvallur' },
-      { name: 'Tiruvannamalai' },
-      { name: 'Tiruvarur' },
-      { name: 'Vellore' },
-      { name: 'Viluppuram' },
-      { name: 'Virudhunagar' }
-    ];
-
-    return of(districts).pipe(delay(100));
+    // Load districts from JSON file
+    return this.http.get<any[]>('/assets/districts.json').pipe(delay(100));
   }
 
   /**
