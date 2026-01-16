@@ -2,6 +2,7 @@
 import { debounceTime } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Component, OnDestroy, OnInit, Input, ViewChild } from '@angular/core';
+import { trigger, transition, style, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -25,7 +26,18 @@ import { CommonFormComponent } from '../common-form/common-form.component';
   standalone: true,
   imports: [CommonModule, FormsModule, TabsModule, ButtonModule, CheckboxModule, BestPracticesTabComponent, PoliciesTabComponent, DataTabComponent, FilterSidebarComponent, PoliciesFormComponent, ActionButtonsComponent, CommonFormComponent],
   templateUrl: './admin-console.component.html',
-  styleUrls: ['./admin-console.component.scss']
+  styleUrls: ['./admin-console.component.scss'],
+  animations: [
+    trigger('slideIn', [
+      transition(':enter', [
+        style({ transform: 'translateX(-100%)' }),
+        animate('300ms ease-in', style({ transform: 'translateX(0)' }))
+      ]),
+      transition(':leave', [
+        animate('300ms ease-out', style({ transform: 'translateX(-100%)' }))
+      ])
+    ])
+  ]
 })
 export class AdminConsoleComponent implements OnInit, OnDestroy {
   editData: any = null;

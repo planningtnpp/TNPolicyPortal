@@ -1,7 +1,5 @@
-<!-- <app-custom-loader *ngIf="isLoading"></app-custom-loader> -->
 <div>
   <p-confirmDialog class="practice-confirm-dialog"></p-confirmDialog>
-  <!-- Loader - Show while API is loading -->
   <div class="loader-container" *ngIf="isLoading">
     <div class="loader">
       <div class="spinner"></div>
@@ -9,7 +7,6 @@
     </div>
   </div>
 
-  <!-- Main Content - Show after API call completes -->
   <div class="best-practices-container" *ngIf="dataLoaded">
     <ng-container *ngIf="filteredPractices.length > 0; else noData">
       <div class="practices-grid">

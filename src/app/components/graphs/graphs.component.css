@@ -1,0 +1,67 @@
+#animations-example .column tbody {
+  overflow-y: hidden; /* remove this to see how it works */
+}
+#animations-example .column tbody th {
+  background-color: #fff;
+  z-index: 1;
+}
+/* #animations-example .column tbody td {
+  animation: moving-bars 2s linear infinite;
+} */
+/* @keyframes moving-bars {
+  0%  { transform: translateY( 100% ); }
+  30% { transform: translateY( 0 ); }
+} */
+.graphs-container {
+  margin: 2rem 0;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0001;
+}
+
+.toggle-btn {
+  background: #e0e0e0;
+  border: none;
+  padding: 0.5rem 1.5rem;
+  border-radius: 20px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.toggle-btn.active {
+  background: #4158D0;
+  color: #fff;
+}
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tabs-switch {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 2rem;
+}
+.tab-btn {
+  flex: 1;
+  text-align: center;
+  padding: 1rem 0;
+  font-weight: 600;
+  color: #4158D0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active {
+  background: linear-gradient(90deg, #8BC6EC 0%, #4158D0 100%);
+  color: #fff;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 2px 8px #4158d022;
+}

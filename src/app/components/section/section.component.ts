@@ -2,28 +2,35 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationService } from '../../services/navigation.service';
+import { SectorService } from '../../services/sector.service';
 import { OverviewComponent } from '../overview/overview.component';
 import { TnMapComponent } from '../tn-map/tn-map.component';
 import { CustomLoaderComponent } from '../custom-loader/custom-loader.component';
 import { StatsService } from '../../services/stats.service';
+import { GraphsComponent } from '../graphs/graphs.component';
 
 @Component({
   selector: 'app-section',
   standalone: true,
-  imports: [CommonModule, OverviewComponent,CustomLoaderComponent,TnMapComponent],
+  imports: [CommonModule, OverviewComponent,TnMapComponent, CustomLoaderComponent, GraphsComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })
 export class SectionComponent implements OnInit{
   mapReady = false;
 
-  constructor(public nav: NavigationService,public statsService: StatsService) {}
+  constructor(public nav: NavigationService, public statsService: StatsService,
+     public sectorService: SectorService) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.statsService.loading = true;
+    try {
+      await this.statsService.initializeStats();
+    } catch (error) {
+      console.error('Failed to initialize stats:', error);
+    }
+    console.log('Section Component Initialized', this.statsService.stats);
   }
-  onDistrictSelect(districtId: string) {
-}
 
 }
 

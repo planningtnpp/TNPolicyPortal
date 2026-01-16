@@ -1,0 +1,18 @@
+<div class="graphs-container">
+  <h2>Graphs</h2>
+  <!-- Tabs Switch -->
+  <div class="tabs-switch">
+    <div class="tab-btn" [class.active]="selectedGraphType === 'bestPractices'" (click)="selectedGraphType = 'bestPractices'">BEST PRACTICES</div>
+    <div class="tab-btn" [class.active]="selectedGraphType === 'policies'" (click)="selectedGraphType = 'policies'">POLICIES</div>
+  </div>
+  <!-- Best Practices Bar Chart -->
+  <div *ngIf="selectedGraphType === 'bestPractices'">
+    <div class="card">
+      <p-chart type="bar" [data]="data" [options]="options"></p-chart>
+    </div>
+  </div>
+  <!-- Add your graph visualizations here -->
+  <div *ngIf="selectedGraphType !== 'bestPractices'" style="height: 300px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+    <span style="color: #888; font-size: 1.2rem;">Graph visualizations will appear here.</span>
+  </div>
+</div>

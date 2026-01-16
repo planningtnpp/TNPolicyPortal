@@ -1,6 +1,8 @@
 <app-custom-loader *ngIf="statsService.loading"></app-custom-loader>
-<div class="section-container">
+<div class="section-container" *ngIf="!statsService.loading">
   <div class="animated-bg"></div>
   <app-overview></app-overview>
   <app-tn-map></app-tn-map>
+  <app-graphs [stats]="statsService.stats"></app-graphs>
+
 </div>

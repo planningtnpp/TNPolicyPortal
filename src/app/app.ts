@@ -14,10 +14,5 @@ import { StatsService } from './services/stats.service';
   standalone: true
 })
 export class App {
-  constructor(private statsService: StatsService) {
-    // Initialize stats on app startup
-    this.statsService.initializeStats().catch(error => {
-      console.error('Failed to initialize stats:', error);
-    });
-  }
+  constructor(private statsService: StatsService) {}
 }
