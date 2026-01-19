@@ -1,5 +1,4 @@
 <div class="graphs-container">
-  <h2>Graphs</h2>
   <!-- Tabs Switch -->
   <div class="tabs-switch">
     <div class="tab-btn" [class.active]="selectedGraphType === 'bestPractices'" (click)="selectedGraphType = 'bestPractices'">BEST PRACTICES</div>
@@ -7,8 +6,13 @@
   </div>
   <!-- Best Practices Bar Chart -->
   <div *ngIf="selectedGraphType === 'bestPractices'">
-    <div class="card">
-      <p-chart type="bar" [data]="data" [options]="options"></p-chart>
+    <div class="card" style="height: 500px;">
+      <p-chart class="home-chart" type="bar" [data]="bestPracticesChartData" [options]="options"></p-chart>
+    </div>
+  </div>
+    <div *ngIf="selectedGraphType === 'policies'">
+    <div class="card" style="height: 500px;">
+      <p-chart class="home-chart" type="bar" [data]="policiesChartData" [options]="options"></p-chart>
     </div>
   </div>
   <!-- Add your graph visualizations here -->

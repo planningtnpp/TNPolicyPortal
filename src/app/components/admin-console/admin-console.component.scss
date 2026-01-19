@@ -657,7 +657,8 @@
   } 
 
   &.active {
-    background: linear-gradient(135deg, #84b2d9  0%, #0d3b5c 100%);    color: #fff;
+    background: linear-gradient(135deg, #0d3b5c  0%, #0d3b5c 100%);    
+    color: #fff;
     box-shadow: none;
     transform: none;
     border-bottom: 3px solid var(--primary);

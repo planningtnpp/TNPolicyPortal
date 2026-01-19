@@ -249,7 +249,10 @@
         background: #fafbfc;
 
         .practice-badge {
-          background: linear-gradient(135deg, var(--tn-primary) 0%, var(--tn-primary-light) 100%);          color: white;
+          // background: linear-gradient(135deg, #0d3b5c 0%, #0d3b5c 100%);
+          // color: #fff;
+          color:black;
+    background: linear-gradient(180deg, #4ab5b2 0%, #4ab5b2 50%, #4ab5b2 100%);
           padding: 0.2rem 0.5rem;
           border-radius: 20px;
           font-size: 0.70rem;
