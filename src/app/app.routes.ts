@@ -8,6 +8,7 @@ import { IndividualPolicyComponent } from './components/individual-policy/indivi
 import { AuthGuard } from './guards/auth.guard';
 import { PoliciesComponent } from './components/policies/policies.component';
 import { DataComponent } from './components/data/data.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -18,5 +19,7 @@ export const routes: Routes = [
 	{ path: 'individual-policy', component: IndividualPolicyComponent },
 	{ path: 'charts', component: ChartComponent },
 	{ path: 'admin', component: AdminConsoleComponent, canActivate: [AuthGuard] },
-	{ path: 'policies', component: PoliciesComponent }
+	{ path: 'policies', component: PoliciesComponent },
+	{ path: 'dashboard', component: DashboardComponent }
+
 ];

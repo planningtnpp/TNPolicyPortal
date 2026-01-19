@@ -1,0 +1,9 @@
+<div class="dashboard-container">
+  <h1 class="dashboard-title">Sectors Dashboard</h1>
+  <div class="dashboard-sectors-grid">
+    <div class="dashboard-sector-card" *ngFor="let sector of sectors" (click)="onSectorCardClick(sector)">
+      <img [src]="sector.image" [alt]="sector.label" class="dashboard-sector-image" />
+      <div class="dashboard-sector-name">{{ sector.label }}</div>
+    </div>
+  </div>
+</div>
