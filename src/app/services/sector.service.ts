@@ -149,7 +149,7 @@ export class SectorService {
    * @param count - Number of records per page (required)
    * @returns Promise with array of best practice results
    */
-  async searchBestPractices(filters: any, page: number = 1, count: number = 10): Promise<any> {
+  async searchBestPractices(filters: any, page: number = 1, count: number = 1000): Promise<any> {
     const normalizedFilters =
       typeof filters === 'string'
         ? (filters.trim() ? { name: filters.trim() } : {})
@@ -170,7 +170,7 @@ export class SectorService {
    * @param count - Number of records per page (required)
    * @returns Promise with array of policy results
    */
-  async searchPolicies(name?: string, page: number = 1, count: number = 10): Promise<any> {
+  async searchPolicies(name?: string, page: number = 1, count: number = 1000): Promise<any> {
     return this.searchPolicy(name ?? '', page, count);
   }
 
@@ -180,7 +180,7 @@ export class SectorService {
    * @param page - Page number
    * @param count - Page size
    */
-  async searchPolicy(filters: any, page: number = 1, count: number = 10): Promise<any> {
+  async searchPolicy(filters: any, page: number = 1, count: number = 1000): Promise<any> {
     const normalizedFilters =
       typeof filters === 'string'
         ? (filters.trim() ? { name: filters.trim() } : {})
@@ -206,7 +206,7 @@ export class SectorService {
    * @param page - Page number
    * @param count - Page size
    */
-  async searchData(filters: any, page: number = 1, count: number = 100): Promise<any> {
+  async searchData(filters: any, page: number = 1, count: number = 1000): Promise<any> {
     const normalizedFilters =
       typeof filters === 'string'
         ? (filters.trim() ? { name: filters.trim() } : {})

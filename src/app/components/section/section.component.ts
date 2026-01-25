@@ -8,11 +8,13 @@ import { TnMapComponent } from '../tn-map/tn-map.component';
 import { CustomLoaderComponent } from '../custom-loader/custom-loader.component';
 import { StatsService } from '../../services/stats.service';
 import { GraphsComponent } from '../graphs/graphs.component';
+import { BuildingBlockComponent } from '../building-block/building-block.component';
 
 @Component({
   selector: 'app-section',
   standalone: true,
-  imports: [CommonModule, OverviewComponent,TnMapComponent, CustomLoaderComponent, GraphsComponent],
+  imports: [CommonModule, OverviewComponent,
+    TnMapComponent, CustomLoaderComponent, GraphsComponent, BuildingBlockComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })

@@ -13,7 +13,7 @@ export const HEALTH_POWERBI_URL = '';
 export const SOCIAL_POWERBI_URL = '';
 export const INDUSTRIES_POWERBI_URL = '';
 export const ENERGY_POWERBI_URL = '';
-export const URBAN_POWERBI_URL = '';
+export const URBAN_POWERBI_URL = 'https://app.powerbi.com/view?r=eyJrIjoiOTI0M2MwZWUtMWE4YS00MjJjLWFiYzgtMDhmZjkzNzg2NjZmIiwidCI6ImZhYjc2MGZmLWE2OWItNDNjYi1hYzBjLTIyYTVmODM1ZGM0NSJ9';
 export const ECONOMICS_POWERBI_URL = '';
 export const RURAL_POWERBI_URL = '';
 export const WATER_POWERBI_URL = '';

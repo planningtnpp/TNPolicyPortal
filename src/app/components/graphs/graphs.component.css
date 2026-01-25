@@ -60,7 +60,7 @@
   transition: background 0.2s, color 0.2s;
 }
 .tab-btn.active {
-  background: linear-gradient(90deg, #8BC6EC 0%, #4158D0 100%);
+  background: linear-gradient(135deg, #0d3b5c 0%, #0d3b5c 100%);
   color: #fff;
   border-radius: 4px 4px 0 0;
   box-shadow: 0 2px 8px #4158d022;

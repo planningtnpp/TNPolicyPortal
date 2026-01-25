@@ -2,6 +2,11 @@
 <div class="section-container" *ngIf="!statsService.loading">
   <div class="animated-bg"></div>
   <app-overview></app-overview>
+  <app-building-block
+    title="Building Block Title"
+    description="This is a sample description for the building block component."
+    icon="assets/img/education.png"
+  ></app-building-block>
   <app-tn-map></app-tn-map>
   <app-graphs [stats]="statsService.stats"></app-graphs>
 
