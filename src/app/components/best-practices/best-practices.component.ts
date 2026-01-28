@@ -1,12 +1,11 @@
+
 import { ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { AdminConsoleComponent } from '../admin-console/admin-console.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SectorsGalleryComponent } from '../sectors-gallery/sectors-gallery.component';
 import { SectorService } from '../../services/sector.service';
-// import { BestPracticesTabComponent } from '../best-practices-tab/best-practices-tab.component';
-// import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.component';
-import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
 import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 
 @Component({
@@ -176,10 +175,19 @@ export class BestPracticesComponent implements OnInit {
     { name: 'West Bengal', abbreviation: 'WB', count: 334 }
   ];
 
-  constructor(public sectorService: SectorService) {
+  constructor(public sectorService: SectorService, private router: Router) {
     this.filteredResults = this.allResults;
     this.loadDistricts('Tamil Nadu');
     this.sectorService.initializeSectors();
+  }
+
+
+  navigateToPolicies() {
+    this.router.navigate(['/policies']);
+  }
+
+  navigateToData() {
+    this.router.navigate(['/data']);
   }
 
   ngOnInit() {
@@ -191,7 +199,7 @@ export class BestPracticesComponent implements OnInit {
 
   loadBestPractices() {
     // Fetch best practices data to get total records count
-    this.sectorService.searchBestPractices('', 1, 100).then((results: any) => {
+    this.sectorService.searchBestPractices('', 1, 1000).then((results: any) => {
       if (results && results.data) {
         const bestPracticesStat = this.stats.find(stat => stat.label === 'Best Practices');
         if (bestPracticesStat) {

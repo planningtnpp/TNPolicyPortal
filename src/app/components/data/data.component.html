@@ -27,8 +27,8 @@
     </div>
 
     <div class="quick-links">
-      <a class="quick-link" routerLink="/policies">Go To<br /><strong>Policy</strong></a>
-      <a class="quick-link" routerLink="/best-practices">Go To<br /><strong>Best Practices</strong></a>
+      <a class="quick-link" (click)="navigateToPolicies()" style="cursor: pointer;">Go To<br /><strong>Policies</strong></a>
+      <a class="quick-link" (click)="navigateToBestPractices()" style="cursor: pointer;">Go To<br /><strong>Best Practices</strong></a>
     </div>
   </div>
 </section>

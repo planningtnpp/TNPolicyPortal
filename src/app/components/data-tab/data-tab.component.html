@@ -29,30 +29,10 @@
 
   <!-- Main Content - Show after API call completes -->
   <div *ngIf="dataLoaded">
-    <div class="practices-header">
-      <div class="search-container">
-        <i class="pi pi-search"></i>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Search Data Catalogue by sector and content"
-          [(ngModel)]="dataSearchQuery"
-          (input)="searchData(dataSearchQuery)"
-        >
-      </div>
-      <app-action-buttons
-        type="data"
-        [isEditDisabled]="!isEditEnabledData()"
-        [isDeleteDisabled]="!isDeleteEnabledData()"
-        (uploadClicked)="openUploadForm()"
-        (editClicked)="onEditData(null)"
-        (deleteClicked)="onDeleteData(null)"
-        (uploadFormSubmitted)="onDataUploaded($event)"
-      ></app-action-buttons>
-    </div>
+   
 
     <div class="data-results-info">
-      <p>Showing 1 to {{ filteredData.length }} out of {{ dataCatalog.length }} results found</p>
+      <p>Showing 1 to {{ filteredData.length }} out of {{ filteredData.length }} results found</p>
     </div>
 
     <div class="data-catalog-list">
@@ -77,11 +57,14 @@
       </div>
 
       <div class="data-description">
-        <p>{{ item.description }}</p>
+        <p class="description-text">{{ item.description }}</p>
       </div>
 
       <div class="data-item-footer">
         <div class="data-info">
+          <span class="info-badge" *ngIf="item.sectors">
+            <i class="pi pi-tag"></i> {{ item.sectors }}
+          </span>
           <span class="info-badge" *ngIf="item.dataType">
             <i class="pi pi-database"></i> {{ item.dataType }}
           </span>
@@ -93,13 +76,13 @@
           </span>
         </div>
         <div class="data-actions">
-          <button class="btn-source">
+          <button class="btn-source" (click)="openFileInNewWindow(item.fileUrl)" type="button">
             <i class="pi pi-external-link"></i>
-            Go to Source
+            View
           </button>
-          <button class="btn-explore">
+          <button class="btn-explore" (click)="downloadFile(item.fileUrl, item.name)" type="button">
             <i class="pi pi-arrow-right"></i>
-            Explore More
+            Download
           </button>
         </div>
       </div>

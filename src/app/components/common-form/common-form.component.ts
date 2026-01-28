@@ -28,6 +28,7 @@ interface FormData {
   sectors: string;
   subSectors: string;
   crossCuttingThemes: string;
+  source?: string;
   sdg: string[];
   description: string;
   isPrivate: boolean;
@@ -139,9 +140,9 @@ export class CommonFormComponent implements OnInit, OnChanges {
         this.validationErrors.set('state', 'State is required for State scope');
       }
       // Validate Department
-      if (!this.policyFormData.department) {
-        this.validationErrors.set('department', 'Department is required');
-      }
+      // if (!this.policyFormData.department) {
+      //   this.validationErrors.set('department', 'Department is required');
+      // }
       // Validate Sectors
       if (!this.policyFormData.sectors) {
         this.validationErrors.set('sectors', 'Sector is required');
@@ -235,6 +236,15 @@ export class CommonFormComponent implements OnInit, OnChanges {
   sdgGoalOptions: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
   yearOptions: Array<{ label: string; value: string }> = [];
+  sourceOptions: Array<{ label: string; value: string }> = [
+    { label: 'District', value: 'District' },
+    { label: 'Published (News/Media)', value: 'Published (News/Media)' },
+    { label: 'NGO', value: 'NGO' },
+    { label: 'Organisation', value: 'Organisation' },
+    { label: 'Institution', value: 'Institution' },
+    { label: 'Startup', value: 'Startup' },
+    { label: 'Other', value: 'Other' }
+  ];
   departmentOptions: Array<{ label: string; value: string }> = [
     { label: 'Adi Dravidar and Tribal Welfare Department abd Tribal Welfare Department Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
     { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
@@ -995,19 +1005,19 @@ export class CommonFormComponent implements OnInit, OnChanges {
     }
     
     // Validate Sub-Sectors (only if a sector is selected)
-    if (this.formData.sectors && !this.formData.subSectors) {
-      this.validationErrors.set('subSectors', 'Sub-Sectors is required');
-    }
+    // if (this.formData.sectors && !this.formData.subSectors) {
+    //   this.validationErrors.set('subSectors', 'Sub-Sectors is required');
+    // }
     
-    // Validate Cross-cutting Themes
-    if (!this.formData.crossCuttingThemes) {
-      this.validationErrors.set('crossCuttingThemes', 'Cross-cutting Themes is required');
-    }
+    // // Validate Cross-cutting Themes
+    // if (!this.formData.crossCuttingThemes) {
+    //   this.validationErrors.set('crossCuttingThemes', 'Cross-cutting Themes is required');
+    // }
     
     // Validate SDG
-    if (!this.formData.sdg || this.formData.sdg.length === 0) {
-      this.validationErrors.set('sdg', 'SDG is required');
-    }
+    // if (!this.formData.sdg || this.formData.sdg.length === 0) {
+    //   this.validationErrors.set('sdg', 'SDG is required');
+    // }
     
     // Validate Description
     if (!this.formData.description) {
@@ -1068,6 +1078,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     formData.append('sectors', this.formData.sectors);
     formData.append('subSectors', this.formData.subSectors);
     formData.append('crossCuttingThemes',this.formData.crossCuttingThemes);
+    formData.append('source', this.formData.source || '');
     if (Array.isArray(this.formData.sdg) && this.formData.sdg.length > 0) {
       formData.append('sdg', this.formData.sdg.join(','));
     }
@@ -1240,6 +1251,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     if (!this.validateDataForm()) {
       return;
     }
+    this.isSubmitting = true;
 
     const formData = new FormData();
     formData.append('name', this.dataFormData.name);
@@ -1277,6 +1289,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
         summary: 'Error',
         detail: 'Failed to upload data. Please try again.'
       });
+      this.isSubmitting = false;
     }
   }
 

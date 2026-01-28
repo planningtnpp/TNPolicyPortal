@@ -163,26 +163,33 @@
 /* Quick links on the right side */
 .quick-links {
   position: absolute;
-  right: 24px;
-  top: 42%;
-  transform: translateY(-50%);
+  right: 40px;
+  top: 120px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   z-index: 3;
 }
 
 .quick-link {
-  width:auto;
-  display: inline-block;
-  background: linear-gradient(180deg,#0b72a3,#045a86);
-  color: white;
-  padding: 18px 22px;
+  display: block;
+  background: #0077b6;
+  color: #fff;
+  padding: 18px 32px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-align: center;
   text-decoration: none;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-  text-align: left;
-  font-weight: 700;
+  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.quick-link:hover {
+  background: #00b4d8;
+  color: #fff;
+  box-shadow: 0 4px 24px 0 rgba(0,0,0,0.18);
 }
 
 /* Featured Best Practices Section */

@@ -159,7 +159,7 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
     }
     
     // Call API to search best practices
-    await this.sectorService.searchBestPractices(requestFilters, 1, 100).then((results: any) => {
+    await this.sectorService.searchBestPractices(requestFilters, 1, 1000).then((results: any) => {
       // Handle response structure: { status, message, data: { bestPracticesData: [] } }
       if (results && results.data && Array.isArray(results.data.bestPracticesData)) {
         this.filteredPractices = results.data.bestPracticesData;

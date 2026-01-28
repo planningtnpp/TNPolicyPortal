@@ -3,7 +3,6 @@ import { FilterSidebarComponent } from '../filter-sidebar/filter-sidebar.compone
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActionButtonsComponent } from '../action-buttons/action-buttons.component';
 import { SectorService } from '../../services/sector.service';
 import { DialogModule } from 'primeng/dialog';
 import { CommonFormComponent } from '../common-form/common-form.component';
@@ -11,7 +10,7 @@ import { CommonFormComponent } from '../common-form/common-form.component';
 @Component({
   selector: 'app-data-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, ActionButtonsComponent, DialogModule, CommonFormComponent],
+  imports: [CommonModule, FormsModule, DialogModule, CommonFormComponent],
   templateUrl: './data-tab.component.html',
   styleUrls: ['./data-tab.component.scss']
 })
@@ -24,6 +23,11 @@ export class DataTabComponent implements OnInit, OnDestroy {
   private appliedDataFilters: any = {};
 
   ngOnInit(): void {
+
+       this.refreshSubscription = this.sectorService.dataRefresh$.subscribe(() => {
+      this.searchData(this.dataSearchQuery);
+    });
+
     // Subscribe to applied filters from the service (published by FilterSidebar host components)
     this.filtersSubscription = this.sectorService.dataFilters$.subscribe((filters) => {
       this.appliedDataFilters = filters ?? {};
@@ -184,6 +188,27 @@ export class DataTabComponent implements OnInit, OnDestroy {
 
   onDeleteData(item: any, event?: Event) {
     this.onDeleteDataEvent.emit(item);
+  }
+
+  openFileInNewWindow(fileUrl: string): void {
+    if (!fileUrl) {
+      return;
+    }
+    // Use Microsoft Office Online viewer for Excel files
+    const officeViewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`;
+    window.open(officeViewerUrl, '_blank');
+  }
+
+  downloadFile(fileUrl: string, fileName: string): void {
+    if (!fileUrl) {
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = fileName || 'download';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   /**

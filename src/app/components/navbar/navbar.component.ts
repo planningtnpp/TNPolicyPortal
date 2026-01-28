@@ -24,6 +24,12 @@ export class NavbarComponent implements OnInit {
     // Initialization is now handled by NavbarRightComponent
   }
 
+  // Navigate to home on logo/title click
+  navigateToHome() {
+    this.router.navigate(['/home']);
+    this.isMobileMenuOpen = false;
+  }
+
   // 🔵 Toggle dropdown when clicked
   toggleDropdown(label: string, event: MouseEvent) {
     event.stopPropagation(); // prevent auto-close

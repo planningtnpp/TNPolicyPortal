@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SectorsGalleryComponent } from '../sectors-gallery/sectors-gallery.component';
 import { AdminConsoleComponent } from '../admin-console/admin-console.component';
@@ -20,7 +21,14 @@ export class DataComponent implements OnInit {
     { value: '0', label: 'Sectors' },
   ];
 
-  constructor(public sectorService: SectorService) {}
+  constructor(public sectorService: SectorService, private router: Router) {}
+  navigateToPolicies() {
+    this.router.navigate(['/policies']);
+  }
+
+  navigateToBestPractices() {
+    this.router.navigate(['/best-practices']);
+  }
 
   ngOnInit() {
     this.fetchDataStats();

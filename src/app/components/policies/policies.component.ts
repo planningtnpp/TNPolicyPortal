@@ -43,7 +43,7 @@ export class PoliciesComponent {
     }
 
     loadPolicies() {
-        this.sectorService.searchPolicies('', 1, 100).then((results: any) => {
+        this.sectorService.searchPolicies('', 1, 1000).then((results: any) => {
             if (results && results.data) {
                 const policiesStat = this.stats.find(stat => stat.label === 'Policies');
                 if (policiesStat) {
@@ -92,6 +92,14 @@ export class PoliciesComponent {
             (el as HTMLElement).focus?.();
         }
     }
+
+        navigateToBestPractices() {
+        this.router.navigate(['/best-practices']);
+    }
+
+     navigateToData() {
+    this.router.navigate(['/data']);
+  }
 }
 
 
