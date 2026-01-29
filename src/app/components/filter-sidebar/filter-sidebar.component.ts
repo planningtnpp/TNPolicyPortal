@@ -36,6 +36,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     districts: false,
     sectors: false,
     themes: false,
+    source: false,
     sdg: false,
     contentType: false,
     year: false,
@@ -50,6 +51,15 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
   sectorOptions: any[] = [];
   subSectorOptions: any[] = [];
   themeOptions = [...FILTER_OPTIONS.themes];
+  sourceOptions: any[] = [
+    { label: 'District', value: 'District', selected: false },
+    { label: 'Published (News/Media)', value: 'Published (News/Media)', selected: false },
+    { label: 'NGO', value: 'NGO', selected: false },
+    { label: 'Organisation', value: 'Organisation', selected: false },
+    { label: 'Institution', value: 'Institution', selected: false },
+    { label: 'Startup', value: 'Startup', selected: false },
+    { label: 'Other', value: 'Other', selected: false }
+  ];
   sdgOptions: any[] = [];
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   yearOptions: any[] = [];
@@ -125,6 +135,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
   sectorsSearch = '';
   subSectorsSearch = '';
   themesSearch = '';
+  sourceSearch = '';
   sdgSearch = '';
   contentTypeSearch = '';
   yearSearch = '';
@@ -141,6 +152,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
   filteredSectorOptions: any[] = [];
   filteredSubSectorOptions: any[] = [];
   filteredThemeOptions: any[] = [];
+  filteredSourceOptions: any[] = [];
   filteredSdgOptions: any[] = [];
   filteredContentTypeOptions: any[] = [];
   filteredYearOptions: any[] = [];
@@ -284,6 +296,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     this.filteredSectorOptions = [...this.sectorOptions];
     this.filteredSubSectorOptions = [...this.subSectorOptions];
     this.filteredThemeOptions = [...this.themeOptions];
+    this.filteredSourceOptions = [...this.sourceOptions];
     this.filteredSdgOptions = [...this.sdgOptions];
     this.filteredContentTypeOptions = [...this.contentTypeOptions];
     this.filteredYearOptions = [...this.yearOptions];
@@ -310,6 +323,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       districts: { options: this.districtOptions, filteredKey: 'filteredDistrictOptions' },
       sectors: { options: this.sectorOptions, filteredKey: 'filteredSectorOptions' },
       themes: { options: this.themeOptions, filteredKey: 'filteredThemeOptions' },
+      source: { options: this.sourceOptions, filteredKey: 'filteredSourceOptions' },
       sdg: { options: this.sdgOptions, filteredKey: 'filteredSdgOptions' },
       contentType: { options: this.contentTypeOptions, filteredKey: 'filteredContentTypeOptions' },
       year: { options: this.yearOptions, filteredKey: 'filteredYearOptions' },
@@ -536,6 +550,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       sectors: this.sectorOptions,
       sector: this.sectorOptions, // alias for single/plural
       themes: this.themeOptions,
+      source: this.sourceOptions,
       sdg: this.sdgOptions,
       contentType: this.contentTypeOptions,
       year: this.yearOptions,
@@ -572,6 +587,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       sectors: 'filteredSectorOptions',
       sector: 'filteredSectorOptions', // alias for single/plural
       themes: 'filteredThemeOptions',
+      source: 'filteredSourceOptions',
       sdg: 'filteredSdgOptions',
       contentType: 'filteredContentTypeOptions',
       year: 'filteredYearOptions',
@@ -654,6 +670,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       sector.subsectors?.forEach((sub: any) => sub.selected = false);
     });
     this.themeOptions?.forEach((opt: any) => opt.selected = false);
+    this.sourceOptions?.forEach((opt: any) => opt.selected = false);
     this.sdgOptions?.forEach((opt: any) => (opt.selected = false));
     this.contentTypeOptions?.forEach((opt: any) => opt.selected = false);
     this.yearOptions?.forEach((opt: any) => (opt.selected = false));
@@ -671,6 +688,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     this.sectorsSearch = '';
     this.subSectorsSearch = '';
     this.themesSearch = '';
+    this.sourceSearch = '';
     this.sdgSearch = '';
     this.contentTypeSearch = '';
     this.yearSearch = '';
@@ -745,6 +763,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     const selectedSectors = this.sectorOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     
     const selectedThemes = this.themeOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
+    const selectedSources = this.sourceOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.value) || [];
     const selectedSdgGoals = this.sdgOptions?.filter((opt: any) => opt.selected).map((opt: any) => opt.label) || [];
 
     // Build filter payload
@@ -756,6 +775,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
       district: selectedDistrict,
       sectors: selectedSectors,
       crossCuttingThemes: selectedThemes,
+      source: selectedSources,
       page: 1,
       count: 10
     };

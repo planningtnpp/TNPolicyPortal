@@ -631,6 +631,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
       }
 
       this.formData.crossCuttingThemes = this.editData.crossCuttingThemes || '';
+      this.formData.source = this.editData.source || '';
       this.formData.description = this.editData.description || '';
       this.formData.isPrivate = this.editData.private || false;
       // Add youtubeUrl for best practice

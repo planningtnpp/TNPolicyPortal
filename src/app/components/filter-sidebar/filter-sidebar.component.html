@@ -129,6 +129,25 @@
     </div>
   </div>
 
+  <!-- Source Filter -->
+  <div class="filter-section">
+    <h4 class="filter-title" (click)="toggleFilter('source')">
+      <span>Source</span>
+      <i class="pi pi-fw" [ngClass]="expandedFilters['source'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </h4>
+    <div class="filter-content" *ngIf="expandedFilters['source']">
+      <div class="filter-search">
+        <input #sourceInput type="text" placeholder="Search..." class="search-input" [(ngModel)]="sourceSearch" (input)="onSearchChange('source', sourceSearch)" (focus)="registerSearchInput('source', sourceInput)">
+      </div>
+      <div class="filter-options">
+        <label *ngFor="let option of filteredSourceOptions" class="filter-option">
+          <input type="checkbox" name="source" [value]="option.value" [checked]="option.selected" (change)="toggleOptionMultiSelect('source', option)">
+           <span appEllipsisTooltip>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- SDG Filter -->
   <div class="filter-section">
     <h4 class="filter-title" (click)="toggleFilter('sdg')">
