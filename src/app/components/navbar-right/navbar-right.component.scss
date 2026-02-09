@@ -4,6 +4,37 @@
   gap: 16px;
 }
 
+/* Book your Visit button in navbar-right */
+.building-block-book-link {
+  display: inline-block;
+  padding: 0.4rem 1.4rem;
+  background: linear-gradient(90deg, #ffb347 0%, #ffcc80 100%);
+  color: #2d2d2d;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 12px #ffb34744;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+
+.building-block-book-link:hover,
+.building-block-book-link:focus {
+  background: linear-gradient(90deg, #ff9800 0%, #ffd180 100%);
+  color: #fff;
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 24px #ffb34766;
+  text-decoration: none;
+}
+
+.building-block-book-link span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
 .icon-btn {
   background: none;
   border: none;

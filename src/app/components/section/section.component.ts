@@ -9,17 +9,26 @@ import { CustomLoaderComponent } from '../custom-loader/custom-loader.component'
 import { StatsService } from '../../services/stats.service';
 import { GraphsComponent } from '../graphs/graphs.component';
 import { BuildingBlockComponent } from '../building-block/building-block.component';
+import { CarouselModule } from 'primeng/carousel';
 
 @Component({
   selector: 'app-section',
   standalone: true,
-  imports: [CommonModule, OverviewComponent,
-    TnMapComponent, CustomLoaderComponent, GraphsComponent, BuildingBlockComponent],
+  imports: [
+    CommonModule,
+    CarouselModule,
+    OverviewComponent,
+    TnMapComponent,
+    CustomLoaderComponent,
+    GraphsComponent,
+    BuildingBlockComponent
+  ],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })
 export class SectionComponent implements OnInit{
   mapReady = false;
+  slides: string[] = ['overview', 'building'];
 
   constructor(public nav: NavigationService, public statsService: StatsService,
      public sectorService: SectorService) {}
