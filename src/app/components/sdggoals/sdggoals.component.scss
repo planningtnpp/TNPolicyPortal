@@ -15,7 +15,7 @@
   .sdg-logo {
     max-width: 60%;
     height: auto;
-    max-height: 350px;
+    max-height: 125px;
     object-fit: contain;
   }
 
@@ -302,7 +302,7 @@
 // Extra Large Devices (> 1440px)
 @media (min-width: 1441px) {
   .sdggoals-container {
-    padding: 50px 40px;
+    padding: 10px 40px;
   }
 
   .sdg-header {
