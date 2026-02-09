@@ -10,6 +10,7 @@ import { StatsService } from '../../services/stats.service';
 import { GraphsComponent } from '../graphs/graphs.component';
 import { BuildingBlockComponent } from '../building-block/building-block.component';
 import { CarouselModule } from 'primeng/carousel';
+import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
 
 @Component({
   selector: 'app-section',
@@ -21,7 +22,8 @@ import { CarouselModule } from 'primeng/carousel';
     TnMapComponent,
     CustomLoaderComponent,
     GraphsComponent,
-    BuildingBlockComponent
+    BuildingBlockComponent,
+    SdggoalsComponent
   ],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'

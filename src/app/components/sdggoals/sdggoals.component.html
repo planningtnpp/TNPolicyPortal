@@ -1,0 +1,20 @@
+<div class="sdggoals-container">
+  <div class="sdg-header">
+    <img src="assets/sdggoals/E_SDG_logo_UN_emblem_horizontal_WEB.jpg" alt="SDG Logo" class="sdg-logo">
+  </div>
+
+  <div class="sdg-grid">
+    <div *ngFor="let goal of sdgGoals" class="sdg-card-wrapper" [style.--card-color]="goal.color">
+      <div class="sdg-card-inner">
+        <div class="sdg-card sdg-card-front" [style.background-color]="goal.color">
+          <!-- <div class="sdg-number">{{ goal.id }}</div> -->
+          <img class="sdg-icon" [src]="goal.image" [alt]="goal.title">
+          <!-- <div class="sdg-title">{{ goal.title }}</div> -->
+        </div>
+        <div class="sdg-card sdg-card-back" [style.background-color]="goal.color">
+          <div class="sdg-description">{{ goal.description }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
