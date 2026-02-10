@@ -12,6 +12,7 @@ import { GraphsComponent } from '../graphs/graphs.component';
 import { BuildingBlockComponent } from '../building-block/building-block.component';
 import { CarouselModule } from 'primeng/carousel';
 import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
+import { StateLeveldetailsComponent } from '../state-leveldetails/state-leveldetails.component';
 
 @Component({
   selector: 'app-section',
@@ -21,11 +22,11 @@ import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
     CarouselModule,
     OverviewComponent,
     TnMapComponent,
-    // IndiaMapComponent,
     CustomLoaderComponent,
     GraphsComponent,
     BuildingBlockComponent,
-    SdggoalsComponent
+    SdggoalsComponent,
+    StateLeveldetailsComponent
   ],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'

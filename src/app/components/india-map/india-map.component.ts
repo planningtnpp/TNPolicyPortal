@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, NgZone } from '@angular/core';
+import { Component, AfterViewInit, NgZone, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -14,6 +14,8 @@ export class IndiaMapComponent implements AfterViewInit {
   tooltipText = '';
   tooltipX = 0;
   tooltipY = 0;
+
+  @Output() stateSelected = new EventEmitter<string>();
 
   private readonly stateNameByCode: { [code: string]: string } = {
     '1': 'Jammu and Kashmir',
@@ -51,7 +53,8 @@ export class IndiaMapComponent implements AfterViewInit {
     '33': 'Tamil Nadu',
     '34': 'Puducherry',
     '35': 'Andaman and Nicobar Islands',
-    '36': 'Telangana'
+    '36': 'Telangana',
+    '37': 'Ladakh'
   };
 
   constructor(private zone: NgZone) {}
@@ -70,6 +73,10 @@ export class IndiaMapComponent implements AfterViewInit {
       // Select all paths (states/districts)
       const paths = svgDoc.querySelectorAll('path');
 
+      let tamilNaduPath: SVGPathElement | null = null;
+      const defaultStateName = 'Tamil Nadu';
+      let selectedPath: SVGPathElement | null = null;
+
       paths.forEach((path: SVGPathElement) => {
         path.classList.add('district'); // add common class
 
@@ -78,27 +85,72 @@ export class IndiaMapComponent implements AfterViewInit {
           path.setAttribute('name', stateName);
         }
 
+        if (stateName === defaultStateName) {
+          tamilNaduPath = path;
+        }
+
         // Hover
         path.addEventListener('mouseenter', (event: MouseEvent) => {
+          // Temporarily remove highlight from selected state while hovering another
+          if (selectedPath && selectedPath !== path) {
+            selectedPath.classList.remove('hovered');
+          }
+
           path.classList.add('hovered');
           this.zone.run(() => this.showTooltip(stateName, event));
         });
 
         path.addEventListener('mouseleave', () => {
-          path.classList.remove('hovered');
-          this.zone.run(() => this.hideTooltip());
+          // If this is not the selected state, remove its hover and restore selected
+          if (selectedPath && selectedPath !== path) {
+            path.classList.remove('hovered');
+            selectedPath.classList.add('hovered');
+
+            // Show tooltip again for the selected state when leaving another state
+            const selectedName =
+              selectedPath.getAttribute('name') || this.getStateName(selectedPath as SVGPathElement);
+            this.zone.run(() => this.showTooltipAtPath(selectedPath as SVGPathElement, selectedName));
+          }
+
+          // If nothing is selected yet, hide the tooltip on leave
+          if (!selectedPath) {
+            this.zone.run(() => this.hideTooltip());
+          }
         });
 
         path.addEventListener('mousemove', (event: MouseEvent) => {
           this.zone.run(() => this.updateTooltipPosition(event));
         });
 
-        // Click
+        // Click - select and emit state name, keep tooltip visible for selected state
         path.addEventListener('click', () => {
-          const stateId = path.id; // e.g. st33
-          console.log('Clicked:', stateId);
+          const nameToEmit = stateName || this.getStateName(path);
+          this.zone.run(() => {
+            // Clear previous selection highlight
+            if (selectedPath && selectedPath !== path) {
+              selectedPath.classList.remove('hovered');
+            }
+            // Mark this path as selected
+            selectedPath = path;
+            path.classList.add('hovered');
+
+            // Show persistent tooltip for the selected state
+            this.showTooltipAtPath(path, nameToEmit);
+
+            this.stateSelected.emit(nameToEmit);
+          });
         });
       });
+
+      // Default select Tamil Nadu once SVG is ready
+      if (tamilNaduPath) {
+        selectedPath = tamilNaduPath as SVGPathElement;
+        selectedPath.classList.add('hovered');
+        this.zone.run(() => {
+          this.showTooltipAtPath(selectedPath as SVGPathElement, defaultStateName);
+          this.stateSelected.emit(defaultStateName);
+        });
+      }
     });
   }
 
@@ -123,6 +175,31 @@ export class IndiaMapComponent implements AfterViewInit {
     this.tooltipVisible = true;
     this.tooltipText = text;
     this.updateTooltipPosition(event);
+  }
+
+  private showTooltipAtPath(path: SVGPathElement, text: string): void {
+    if (!text) {
+      this.tooltipVisible = false;
+      return;
+    }
+
+    const wrapper = document.querySelector('.india-map-wrapper') as HTMLElement | null;
+    const rect = path.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    if (wrapper) {
+      const wrapperRect = wrapper.getBoundingClientRect();
+      this.tooltipX = centerX ;
+      this.tooltipY = centerY ;
+    } else {
+      this.tooltipX = centerX + 15;
+      this.tooltipY = centerY + 15;
+    }
+
+    this.tooltipVisible = true;
+    this.tooltipText = text;
   }
 
   private updateTooltipPosition(event: MouseEvent): void {

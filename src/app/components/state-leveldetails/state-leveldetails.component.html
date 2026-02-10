@@ -1,0 +1,37 @@
+<div class="state-leveldetails-wrapper">
+
+	<div class="state-cards">
+		<div class="cyber-card-wrapper">
+			<app-state-card
+				prompt="Best Practices"
+				titleLine1="BEST"
+				titleLine2="PRACTICES"
+				subtitleMain="View"
+				subtitleHighlight="BEST PRACTICES"
+				[count]="bestPracticesCount">
+			</app-state-card>
+		</div>
+
+		<div class="cyber-card-wrapper">
+			<app-state-card
+				prompt="Policies"
+				titleLine1="POLICIES"
+				subtitleMain="View"
+				subtitleHighlight="POLICIES"
+				[count]="policiesCount">
+			</app-state-card>
+		</div>
+
+		<div class="cyber-card-wrapper">
+			<app-state-card
+				prompt="Data"
+				titleLine1="DATA"
+				subtitleMain="View"
+				subtitleHighlight="DATA"
+				[count]="dataCount">
+			</app-state-card>
+		</div>
+	</div>
+
+	<app-india-map (stateSelected)="onStateSelected($event)"></app-india-map>
+</div>

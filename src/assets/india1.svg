@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="800" height="913" viewBox="0 0 800 913" stroke-linecap="round" stroke-linejoin="round">
 <style>
 	.district {
-		fill: #7BBDE8;
+		fill: #038f99;
 		stroke: #ffffff;
 		stroke-width: 1;
 		cursor: pointer;

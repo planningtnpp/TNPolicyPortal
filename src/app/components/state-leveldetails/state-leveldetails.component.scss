@@ -1,0 +1,58 @@
+.state-leveldetails-wrapper {
+	display: flex;
+	flex-direction: row;
+    align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	gap: 1.5rem;
+}
+
+.selected-state {
+	width: 100%;
+	margin-bottom: 1rem;
+	font-size: 1rem;
+	font-weight: 500;
+	color: #1a237e;
+}
+
+.selected-state-label {
+	opacity: 0.8;
+	margin-right: 0.35rem;
+}
+
+.selected-state-name {
+	font-weight: 600;
+}
+
+.state-leveldetails-wrapper app-india-map {
+	display: block;
+	width: 100%;
+	max-width: 700px;
+}
+
+.state-cards {
+	display: flex;
+	gap: 1rem;
+	justify-content: center;
+	width: 100%;
+}
+
+@media (max-width: 900px) {
+	.state-leveldetails-wrapper {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.state-cards {
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 600px) {
+	.state-cards {
+		flex-direction: column;
+		align-items: center;
+	}
+}
+
