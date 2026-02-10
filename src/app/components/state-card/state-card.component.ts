@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-state-card',
@@ -15,4 +16,13 @@ export class StateCardComponent {
   @Input() subtitleMain = '';
   @Input() subtitleHighlight = '';
   @Input() count: number | null = null;
+	@Input() routePath: string | null = null;
+
+	constructor(private router: Router) {}
+
+	onCardClick(): void {
+		if (this.routePath) {
+			this.router.navigate([this.routePath]);
+		}
+	}
 }
