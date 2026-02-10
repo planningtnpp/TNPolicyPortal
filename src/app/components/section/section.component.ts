@@ -5,6 +5,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { SectorService } from '../../services/sector.service';
 import { OverviewComponent } from '../overview/overview.component';
 import { TnMapComponent } from '../tn-map/tn-map.component';
+import { IndiaMapComponent } from '../india-map/india-map.component';
 import { CustomLoaderComponent } from '../custom-loader/custom-loader.component';
 import { StatsService } from '../../services/stats.service';
 import { GraphsComponent } from '../graphs/graphs.component';
@@ -20,6 +21,7 @@ import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
     CarouselModule,
     OverviewComponent,
     TnMapComponent,
+    // IndiaMapComponent,
     CustomLoaderComponent,
     GraphsComponent,
     BuildingBlockComponent,

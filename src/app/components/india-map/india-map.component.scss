@@ -1,0 +1,39 @@
+.india-map-wrapper {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+  position: relative;
+}
+
+object {
+  width: 100%;
+  height: auto;
+}
+
+.india-map-tooltip {
+  position: absolute;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 0.75rem;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 1000;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .india-map-tooltip {
+    font-size: 0.7rem;
+    padding: 3px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .india-map-tooltip {
+    font-size: 0.65rem;
+    max-width: 140px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}

@@ -1,0 +1,13 @@
+<div class="india-map-wrapper">
+  <object
+    id="indiaSvg"
+    type="image/svg+xml"
+    data="assets/india1.svg">
+  </object>
+  <div
+    class="india-map-tooltip"
+    *ngIf="tooltipVisible"
+    [ngStyle]="{ left: tooltipX + 'px', top: tooltipY + 'px' }">
+    {{ tooltipText }}
+  </div>
+</div>
