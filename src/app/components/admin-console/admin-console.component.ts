@@ -337,6 +337,16 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
     this.selectedAnalyticsSector = sector;
   }
 
+  // Placeholder for future AI assistance integration
+  onAskAi(): void {
+    // Integrate Ask AI workflow here (e.g., open modal)
+  }
+
+  // Navigate to main analytics dashboard route
+  goToAnalytics(): void {
+    this.router.navigateByUrl('/analytics');
+  }
+
   openUploadForm(formType: 'practice' | 'policy' | 'data') {
     this.currentFormType = formType;
     this.showUploadForm = true;

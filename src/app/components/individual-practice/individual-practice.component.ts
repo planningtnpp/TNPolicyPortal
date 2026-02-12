@@ -87,7 +87,7 @@ export class IndividualPracticeComponent implements OnInit, OnDestroy {
         try {
           newTab.document.title = 'Unable to open document';
           newTab.document.body.innerHTML = `
-            <div style="font-family: Arial, sans-serif; padding: 16px; line-height: 1.5;">
+            <div style="font-family: 'Poppins', sans-serif; padding: 16px; line-height: 1.5;">
               <h2 style="margin: 0 0 12px;">Unable to open the document</h2>
               <p style="margin: 0 0 8px;">The document could not be opened in a new tab (it may require authentication or be blocked by browser/network rules).</p>
               <p style="margin: 0;">Use the <strong>Download</strong> button to get the file.</p>

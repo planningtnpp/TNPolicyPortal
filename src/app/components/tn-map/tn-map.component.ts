@@ -94,7 +94,7 @@ loadGeoJson() {
     this.statsService.loading = false;
     return;
   }
-  this.http.get<any>('assets/TamilNadu.geojson').subscribe(geojson => {
+  this.http.get<any>('assets/TamilNadu1.geojson').subscribe(geojson => {
     this.geoJsonCache = geojson;
     this.renderMap(geojson);
     this.statsService.loading = false;
@@ -203,7 +203,7 @@ private renderMap(geojson: any) {
           font-size="10"
           fill="#222"
           pointer-events="none"
-          style="user-select:none; font-family: Arial, sans-serif;"
+          style="user-select:none; font-family: 'Poppins', sans-serif;"
         >${id}</text>
       `;
     }

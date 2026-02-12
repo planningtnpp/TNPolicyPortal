@@ -17,7 +17,7 @@
   position: absolute;
   inset: 0;
   /* Add a subtle dark gradient mask over the image for readability */
-  background-image: linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url('../../../assets/home.png');
+  background-image: url('../../../assets/home_landing.jpeg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -33,24 +33,31 @@
 .overview-title,
 .overview-content h1,
 .overview-content h2 {
-  color: #ffffff;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  color: #1b333b;
+  text-shadow: none;
+}
+
+.overview-content h1 {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+
 }
 
 .overview-subtitle {
-  color: #f0f4f8;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  color: #1b333b;
+  text-shadow: none;
 }
 
 .overview-stats {
   .stat-value {
-    color: #ffffff;
+    color: #1b333b;
     font-weight: 800;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
   .stat-label {
-    color: #eaf2f9;
+    color: #1b333b;
     font-weight: 600;
     letter-spacing: 0.5px;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -888,38 +895,20 @@
 .overview-hero {
   position: relative;
   padding: 48px 28px;
-  padding-top: 120px;
+  padding-top: 35px;
   min-height: calc(100vh - 100px);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 20%, #f093fb 40%, #4facfe 60%, #00f2fe 80%, #667eea 100%);
-  background-size: 400% 400%;
-  animation: practiceGradientShift 15s ease infinite;
-  color: white;
-  font-family: 'Work Sans', sans-serif;
+  background: transparent;
+  color: #1b333b;
+  font-family: inherit;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-}
-
-@keyframes practiceGradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.overview-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.25) 100%);
-  pointer-events: none;
-  z-index: 1;
 }
 
 .overview-content {
   position: relative;
   z-index: 2;
   max-width: 1200px;
-  margin: 0 auto;
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -930,14 +919,14 @@
   font-size: 64px;
   margin: 0 0 12px 0;
   font-weight: 800;
-  color: #fff;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  color: #1b333b;
+  text-shadow: none;
 }
 
 .overview-subtitle {
   font-size: 18px;
   margin: 0 0 22px 0;
-  color: rgba(255,255,255,0.92);
+  color: #1b333b;
 }
 
 .overview-stats {
@@ -949,7 +938,7 @@
 
 .overview-stat {
   text-align: left;
-  color: rgba(255,255,255,0.95);
+  color: #1b333b;
   padding: 0 28px;
 }
 
@@ -960,7 +949,7 @@
 
 .stat-label {
   font-size: 13px;
-  color: rgba(255,255,255,0.85);
+  color: #1b333b;
 }
 
 .arrow {
