@@ -15,6 +15,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { SectorService, BestPractice } from '../../services/sector.service';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
+import { ADMIN_SOURCE_OPTIONS } from '../../models/admin.constants';
 
 interface FormData {
   documentId?: string;
@@ -236,15 +237,10 @@ export class CommonFormComponent implements OnInit, OnChanges {
   sdgGoalOptions: Array<{ label: string; value: string }> = [];
   contentTypes: Array<{ label: string; value: string }> = [];
   yearOptions: Array<{ label: string; value: string }> = [];
-  sourceOptions: Array<{ label: string; value: string }> = [
-    { label: 'District', value: 'District' },
-    { label: 'Published (News/Media)', value: 'Published (News/Media)' },
-    { label: 'NGO', value: 'NGO' },
-    { label: 'Organisation', value: 'Organisation' },
-    { label: 'Institution', value: 'Institution' },
-    { label: 'Startup', value: 'Startup' },
-    { label: 'Other', value: 'Other' }
-  ];
+  sourceOptions: Array<{ label: string; value: string }> = ADMIN_SOURCE_OPTIONS.map(option => ({
+    label: option.label,
+    value: option.value
+  }));
   departmentOptions: Array<{ label: string; value: string }> = [
     { label: 'Adi Dravidar and Tribal Welfare Department abd Tribal Welfare Department Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
     { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
