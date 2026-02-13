@@ -50,6 +50,11 @@ export const FILTER_OPTIONS = {
     ],
   
   districts:[ {
+  label: "All Districts",
+  value: "All Districts",
+  selected: false
+},
+{
   label: "Ariyalur",
   value: "Ariyalur",
   selected: false
