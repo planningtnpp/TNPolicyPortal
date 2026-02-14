@@ -28,16 +28,16 @@ app-section {
   letter-spacing: 0.3px;
   
   // Premium glass effect overlay
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: 
-      radial-gradient(ellipse at 20% 50%, rgba(145, 209, 220, 0.15) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 80%, rgba(230, 126, 34, 0.08) 0%, transparent 50%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
-    pointer-events: none;
-  }
+  // &::before {
+  //   content: '';
+  //   position: absolute;
+  //   inset: 0;
+  //   background: 
+  //     radial-gradient(ellipse at 20% 50%, rgba(145, 209, 220, 0.15) 0%, transparent 50%),
+  //     radial-gradient(ellipse at 80% 80%, rgba(230, 126, 34, 0.08) 0%, transparent 50%),
+  //     linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
+  //   pointer-events: none;
+  // }
 
   // Subtle gradient overlay for depth
   &::after {
@@ -632,7 +632,6 @@ app-section {
               left: 0;
               right: 0;
               height: 4px;
-              background: linear-gradient(90deg, var(--tn-accent), transparent);
             }
 
             &:hover {

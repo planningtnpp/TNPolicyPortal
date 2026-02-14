@@ -9,7 +9,8 @@
 .overview-hero {
   position: relative;
   width: 100%;
-  min-height: 70vh;
+  /* Fill viewport at 16:9 while accounting for fixed navbar height */
+  // min-height: calc(min((100vh - var(--header-navbar-height)), (100vw * 9 / 16)));
   display: flex;
 }
 
@@ -38,7 +39,8 @@
 }
 
 .overview-content h1 {
-  font-size: 4rem;
+  /* Responsive heading size: grows/shrinks with viewport width */
+  font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 800;
   letter-spacing: 0.06em;
 
@@ -53,14 +55,22 @@
   .stat-value {
     color: #1b333b;
     font-weight: 800;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: color 0.3s ease, transform 0.3s ease;
+    // text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .stat-value:hover {
+    color: #4fa3e3;
+    transform: translateY(-2px) scale(1.05);
   }
 
   .stat-label {
     color: #1b333b;
     font-weight: 600;
     letter-spacing: 0.5px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    font-size: 13px;
+    // text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -69,7 +79,7 @@
   max-width: 100%;
   margin-left: 0;
   margin-right: 0;
-  background: linear-gradient(150deg, #91d1dc 0%, #e8f0f6 40%, #e0e8f2 100%);
+  // background: linear-gradient(150deg, #91d1dc 0%, #e8f0f6 40%, #e0e8f2 100%);
   min-height: auto;
   display: flex;
   flex-direction: column;
@@ -99,7 +109,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 50%, transparent 100%);
+    // background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 50%, transparent 100%);
     pointer-events: none;
     z-index: 0;
   }
@@ -108,24 +118,24 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 50%, rgba(0, 0, 0, 0.08) 100%);
+    // background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 50%, rgba(0, 0, 0, 0.08) 100%);
     pointer-events: none;
     z-index: 0;
   }
 }
 
-.animated-bg {
-  position: absolute;
-  inset: 0;
-  background: 
-    radial-gradient(circle at 20% 50%, rgba(255, 165, 0, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, rgba(26, 123, 126, 0.12) 0%, transparent 40%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
-  animation: shift 15s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
+// .animated-bg {
+//   position: absolute;
+//   inset: 0;
+//   background: 
+//     radial-gradient(circle at 20% 50%, rgba(255, 165, 0, 0.12) 0%, transparent 40%),
+//     radial-gradient(circle at 80% 80%, rgba(26, 123, 126, 0.12) 0%, transparent 40%),
+//     linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+//   animation: shift 15s ease-in-out infinite;
+//   pointer-events: none;
+//   z-index: 0;
+//   overflow: hidden;
+// }
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
@@ -279,7 +289,7 @@
     }
 
     &.highlight {
-      background: linear-gradient(135deg, #3acadf 0%, #5c3a92 100%);
+      // background: linear-gradient(135deg, #3acadf 0%, #5c3a92 100%);
       background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -569,7 +579,7 @@
 .gallery-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+  // background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
   display: flex;
   align-items: flex-end;
   padding: 24px;
@@ -700,7 +710,7 @@
     transform: translateX(-50%);
     width: 0;
     height: 3px;
-    background: linear-gradient(90deg, #00c8ff, #00e5ff);
+    // background: linear-gradient(90deg, #00c8ff, #00e5ff);
     border-radius: 2px;
     transition: all 0.4s ease;
 
@@ -896,7 +906,8 @@
   position: relative;
   padding: 48px 28px;
   padding-top: 35px;
-  min-height: calc(100vh - 100px);
+  /* Fixed hero height so background image appears same size on all screens */
+  min-height: 100vh;
   background: transparent;
   color: #1b333b;
   font-family: inherit;
@@ -932,7 +943,6 @@
 .overview-stats {
   display: flex;
   gap: 36px;
-  margin-top: 36px;
   align-items: center;
 }
 
@@ -943,7 +953,7 @@
 }
 
 .stat-value {
-  font-size: 36px;
+  font-size: clamp(10px, 3vw, 45px);
   font-weight: 800;
 }
 
@@ -956,6 +966,10 @@
   font-size: 1.2rem;
   margin-left: 6px;
   color: #ffe082;
+}
+
+.overview-main-title {
+  font-family: var(--font-inter);
 }
 
 @media (max-width: 900px) {

@@ -16,6 +16,7 @@ import {
   TRANSPORT_POWERBI_URL,
   IT_POWERBI_URL
 } from '../../models/dashboard.model';
+import { ADMIN_SECTORS } from '../../models/admin.constants';
 
 @Component({
   selector: 'app-dashboard',
@@ -25,6 +26,22 @@ import {
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
+  private readonly sectorImageMap: { [key: string]: string } = {
+    'Agriculture & Allied Sectors': 'assets/img/agriculture.png',
+    'Education and Youth Welfare': 'assets/img/education.png',
+    'Employment and Labour': 'assets/img/skilling.jpg',
+    'Health and Nutrition': 'assets/img/health.png',
+    'Social Welfare': 'assets/img/social.png',
+    Industries: 'assets/img/manufacturing.jpg',
+    Energy: 'assets/img/power.png',
+    'Urban Development & Land Use': 'assets/img/urbanization.jpg',
+    'Economics and Public finance': 'assets/img/economics.png',
+    'Rural Development and District Planning': 'assets/img/rural.png',
+    Water: 'assets/img/water.png',
+    'Tourism and Culture': 'assets/img/tourism.jpg',
+    Transport: 'assets/img/transport.png',
+    'IT & Electronics': 'assets/img/it.png'
+  };
   
   onSectorCardClick(sector: any) {
     const urlMap: { [key: string]: string } = {
@@ -48,22 +65,11 @@ export class DashboardComponent implements OnInit {
       window.open(url, '_blank');
     }
   }
-sectors = [
-  { label: 'Agriculture & Allied Sectors', value: 'Agriculture & Allied Sectors', selected: false, image: 'assets/img/agriculture.png' },
-  { label: 'Education and Youth Welfare', value: 'Education and Youth Welfare', selected: false, image: 'assets/img/education.png' },
-  { label: 'Employment and Labour', value: 'Employment and Labour', selected: false, image: 'assets/img/skilling.jpg' },
-  { label: 'Health and Nutrition', value: 'Health and Nutrition', selected: false, image: 'assets/img/health.png' },
-  { label: 'Social Welfare', value: 'Social Welfare', selected: false, image: 'assets/img/social.png' },
-  { label: 'Industries', value: 'Industries', selected: false, image: 'assets/img/manufacturing.jpg' },
-  { label: 'Energy', value: 'Energy', selected: false, image: 'assets/img/power.png' },
-  { label: 'Urban Development & Land Use', value: 'Urban Development & Land Use', selected: false, image: 'assets/img/urbanization.jpg' },
-  { label: 'Economics and Public finance', value: 'Economics and Public finance', selected: false, image: 'assets/img/economics.png' },
-  { label: 'Rural Development and District Planning', value: 'Rural Development and District Planning', selected: false, image: 'assets/img/rural.png' },
-  { label: 'Water', value: 'Water', selected: false, image: 'assets/img/water.png' },
-  { label: 'Tourism and Culture', value: 'Tourism and Culture', selected: false, image: 'assets/img/tourism.jpg' },
-  { label: 'Transport', value: 'Transport', selected: false, image: 'assets/img/transport.png' },
-  { label: 'IT & Electronics', value: 'IT & Electronics', selected: false, image: 'assets/img/it.png' }
-];
+
+  sectors = ADMIN_SECTORS.map(sector => ({
+    ...sector,
+    image: this.sectorImageMap[sector.value] || ''
+  }));
 
   constructor() {}
 

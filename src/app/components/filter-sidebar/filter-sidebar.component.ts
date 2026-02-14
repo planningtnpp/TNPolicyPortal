@@ -6,7 +6,7 @@ import { Component, Input, Output, EventEmitter, OnInit, ViewChild, QueryList, V
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FILTER_OPTIONS } from './filter-options.constants';
-import { ADMIN_SOURCE_OPTIONS } from '../../models/admin.constants';
+import { ADMIN_SOURCE_OPTIONS, ADMIN_TN_DISTRICTS, ADMIN_IMPLEMENTATION_OPTIONS, ADMIN_DEPARTMENTS } from '../../models/admin.constants';
 import { State } from 'country-state-city';
 import { EllipsisTooltipDirective } from '../../directives/ellipsis-tooltip.directive';
 import { SectorService } from '../../services/sector.service';
@@ -20,9 +20,17 @@ import { SectorService } from '../../services/sector.service';
 })
 export class FilterSidebarComponent implements OnInit, OnChanges {
     ngOnChanges(changes: SimpleChanges): void {
-      if (changes['pageSelected'] && changes['pageSelected'].currentValue === 'data') {
-        this.initializeSectors();
-        this.initializeFilteredOptions();
+      // Whenever the parent switches between Best Practice / policy / data tabs,
+      // collapse all filter sections and reinitialize data-tab specific options.
+      if (changes['pageSelected']) {
+        Object.keys(this.expandedFilters).forEach(key => {
+          this.expandedFilters[key] = false;
+        });
+
+        if (changes['pageSelected'].currentValue === 'data') {
+          this.initializeSectors();
+          this.initializeFilteredOptions();
+        }
       }
     }
   @Input() sidebarCollapsed: boolean = false;
@@ -45,10 +53,10 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     scope: false
   };
 
-  implementationOptions = [...FILTER_OPTIONS.implementation];
+  implementationOptions = ADMIN_IMPLEMENTATION_OPTIONS.map(opt => ({ ...opt }));
   countriesOptions: any[] = [];
   stateOptions: any[] = [];
-  districtOptions: any[] = [...FILTER_OPTIONS.districts];
+  districtOptions: any[] = ADMIN_TN_DISTRICTS.map(d => ({ ...d, selected: false }));
   sectorOptions: any[] = [];
   subSectorOptions: any[] = [];
   themeOptions = [...FILTER_OPTIONS.themes];
@@ -57,49 +65,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
   contentTypeOptions = [...FILTER_OPTIONS.contentType];
   yearOptions: any[] = [];
   // ministryOptions removed
-  departmentOptions: any[] = [
-    { label: 'Adi Dravidar and Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
-    { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
-    { label: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department', value: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department' },
-    { label: 'BC, MBC & Minorities Welfare Department', value: 'BC, MBC & Minorities Welfare Department' },
-    { label: 'Commercial Taxes and Registration Department', value: 'Commercial Taxes and Registration Department' },
-    { label: 'Co-operation, Food and Consumer Protection Department', value: 'Co-operation, Food and Consumer Protection Department' },
-    { label: 'Energy Department', value: 'Energy Department' },
-    { label: 'Environment, Climate Change and Forests Department', value: 'Environment, Climate Change and Forests Department' },
-    { label: 'Finance Department', value: 'Finance Department' },
-    { label: 'Handlooms, Handicrafts, Textiles and Khadi Department', value: 'Handlooms, Handicrafts, Textiles and Khadi Department' },
-    { label: 'Health and Family Welfare Department', value: 'Health and Family Welfare Department' },
-    { label: 'Higher Education Department', value: 'Higher Education Department' },
-    { label: 'Highways and Minor Ports Department', value: 'Highways and Minor Ports Department' },
-    { label: 'Home, Prohibition and Excise Department', value: 'Home, Prohibition and Excise Department' },
-    { label: 'Housing and Urban Development Department', value: 'Housing and Urban Development Department' },
-    { label: 'Human Resources Management Department', value: 'Human Resources Management Department' },
-    { label: 'Industries, Investment Promotion & Commerce Department', value: 'Industries, Investment Promotion & Commerce Department' },
-    { label: 'Information Technology and Digital Services Department', value: 'Information Technology and Digital Services Department' },
-    { label: 'Labour Welfare and Skill Development Department', value: 'Labour Welfare and Skill Development Department' },
-    { label: 'Law Department', value: 'Law Department' },
-    { label: 'Legislative Assembly Department', value: 'Legislative Assembly Department' },
-    { label: 'Micro, Small and Medium Enterprises Department', value: 'Micro, Small and Medium Enterprises Department' },
-    { label: 'Mudalvarin Mugavari Department', value: 'Mudalvarin Mugavari Department' },
-    { label: 'Municipal Administration and Water Supply Department', value: 'Municipal Administration and Water Supply Department' },
-    { label: 'Natural Resources Department', value: 'Natural Resources Department' },
-    { label: 'Planning, Development and Special Initiatives Department', value: 'Planning, Development and Special Initiatives Department' },
-    { label: 'Public Department', value: 'Public Department' },
-    { label: 'Public (Elections) Department', value: 'Public (Elections) Department' },
-    { label: 'Public Works Department', value: 'Public Works Department' },
-    { label: 'Revenue and Disaster Management Department', value: 'Revenue and Disaster Management Department' },
-    { label: 'Rural Development and Panchayat Raj Department', value: 'Rural Development and Panchayat Raj Department' },
-    { label: 'School Education Department', value: 'School Education Department' },
-    { label: 'Social Reforms Department', value: 'Social Reforms Department' },
-    { label: 'Social Welfare and Women Empowerment Department', value: 'Social Welfare and Women Empowerment Department' },
-    { label: 'Special Programme Implementation Department', value: 'Special Programme Implementation Department' },
-    { label: 'Tamil Development and Information Department', value: 'Tamil Development and Information Department' },
-    { label: 'Tourism, Culture and Religious Endowments Department', value: 'Tourism, Culture and Religious Endowments Department' },
-    { label: 'Transport Department', value: 'Transport Department' },
-    { label: 'Water Resources Department', value: 'Water Resources Department' },
-    { label: 'Welfare of Differently Abled Persons Department', value: 'Welfare of Differently Abled Persons Department' },
-    { label: 'Youth Welfare and Sports Development Department', value: 'Youth Welfare and Sports Development Department' }
-  ];
+  departmentOptions: any[] = ADMIN_DEPARTMENTS.map(d => ({ ...d, selected: false }));
   scopeOptions: any[] = [
     { label: 'National', value: 'National', selected: false },
     { label: 'State', value: 'State', selected: false },
@@ -607,7 +573,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
 
   fetchDistrictsByState(stateCode: string) {
     try {
-      const districts = [...FILTER_OPTIONS.districts];
+      const districts = ADMIN_TN_DISTRICTS.map(d => ({ ...d, selected: false }));
       // Sort districts alphabetically by label
       const sortedDistricts = districts.sort((a, b) => a.label.localeCompare(b.label));
       
@@ -654,7 +620,7 @@ export class FilterSidebarComponent implements OnInit, OnChanges {
     this.selectedImplementationLevel = null;
     this.countriesOptions?.forEach((opt: any) => opt.selected = false);
     this.stateOptions?.forEach((opt: any) => opt.selected = false);
-    this.districtOptions = [...FILTER_OPTIONS.districts];
+    this.districtOptions = ADMIN_TN_DISTRICTS.map(d => ({ ...d, selected: false }));
     this.districtOptions?.forEach((opt: any) => opt.selected = false);
     this.sectorOptions?.forEach((opt: any) => opt.selected = false);
     this.nestedSectors?.forEach((sector: any) => {

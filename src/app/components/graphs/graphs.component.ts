@@ -42,20 +42,9 @@ export class GraphsComponent implements OnInit {
     const bestPracticesData = this.stats.bestPractices.data.bestPracticesData;
     import('../../components/filter-sidebar/filter-options.constants').then(module => {
       const sectors = module.FILTER_OPTIONS.sectors.map((s: any) => s.label || s.name);
-      // Create a horizontal linear gradient for the bars
-      const canvas = document.createElement('canvas');
-      canvas.width = 400;
-      canvas.height = 40;
-      const ctx = canvas.getContext('2d');
-      let gradient: CanvasGradient | string = '#6C63FF';
-      if (ctx) {
-        const tnPrimary = getComputedStyle(document.documentElement).getPropertyValue('--tn-primary') || '#6C63FF';
-        const tnPrimaryLight = getComputedStyle(document.documentElement).getPropertyValue('--tn-primary-light') || '#A7C7E7';
-        gradient = ctx.createLinearGradient(0, 0, 400, 0);
-        gradient.addColorStop(0, tnPrimary.trim());
-        gradient.addColorStop(1, tnPrimaryLight.trim());
-      }
-      const colorPalette = Array(sectors.length).fill(gradient);
+      // Use the requested TN accent color for all bars
+      const barColor = '#83c5be';
+      const colorPalette = Array(sectors.length).fill(barColor);
       // Count best practices per sector
       const sectorCounts: { [key: string]: number } = {};
       sectors.forEach((sector: string) => { sectorCounts[sector] = 0; });
@@ -143,20 +132,9 @@ export class GraphsComponent implements OnInit {
     const policiesData = this.stats.policies.data.policyData;
     import('../../components/filter-sidebar/filter-options.constants').then(module => {
       const sectors = module.FILTER_OPTIONS.sectors.map((s: any) => s.label || s.name);
-      // Create a horizontal linear gradient for the bars
-      const canvas = document.createElement('canvas');
-      canvas.width = 400;
-      canvas.height = 40;
-      const ctx = canvas.getContext('2d');
-      let gradient: CanvasGradient | string = '#6C63FF';
-      if (ctx) {
-        const tnPrimary = getComputedStyle(document.documentElement).getPropertyValue('--tn-primary') || '#6C63FF';
-        const tnPrimaryLight = getComputedStyle(document.documentElement).getPropertyValue('--tn-primary-light') || '#A7C7E7';
-        gradient = ctx.createLinearGradient(0, 0, 400, 0);
-        gradient.addColorStop(0, tnPrimary.trim());
-        gradient.addColorStop(1, tnPrimaryLight.trim());
-      }
-      const colorPalette = Array(sectors.length).fill(gradient);
+      // Use the requested TN accent color for all bars
+      const barColor = '#83c5be';
+      const colorPalette = Array(sectors.length).fill(barColor);
       // Count policies per sector
       const sectorCounts: { [key: string]: number } = {};
       sectors.forEach((sector: string) => { sectorCounts[sector] = 0; });

@@ -53,11 +53,11 @@ export class ChartComponent implements OnInit {
           label: 'Sales',
           data: [120, 150, 170, 140, 190],
           fill: false,
-          borderColor: '#667eea',
-          backgroundColor: 'rgba(102, 126, 234, 0.1)',
+          borderColor: '#83c5be',
+          backgroundColor: 'rgba(131, 197, 190, 0.1)',
           tension: 0.4,
           pointRadius: 6,
-          pointBackgroundColor: '#667eea',
+          pointBackgroundColor: '#83c5be',
           pointBorderColor: '#fff',
           pointBorderWidth: 2
         }
@@ -277,16 +277,16 @@ export class ChartComponent implements OnInit {
           label: 'Dataset 1',
           data: [120, 150, 170, 140, 190],
           fill: true,
-          backgroundColor: 'rgba(102, 126, 234, 0.2)',
-          borderColor: '#667eea',
+          backgroundColor: '#83c5be',
+          borderColor: '#83c5be',
           borderWidth: 2
         },
         {
           label: 'Dataset 2',
           data: [100, 130, 150, 160, 180],
           fill: true,
-          backgroundColor: 'rgba(118, 75, 162, 0.2)',
-          borderColor: '#764ba2',
+          backgroundColor: '#83c5be',
+          borderColor: '#83c5be',
           borderWidth: 2
         }
       ]

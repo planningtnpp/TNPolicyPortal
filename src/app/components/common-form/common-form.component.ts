@@ -15,7 +15,9 @@ import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { SectorService, BestPractice } from '../../services/sector.service';
 import { FILTER_OPTIONS } from '../filter-sidebar/filter-options.constants';
+import { ADMIN_IMPLEMENTATION_OPTIONS } from '../../models/admin.constants';
 import { ADMIN_SOURCE_OPTIONS } from '../../models/admin.constants';
+import { ADMIN_DEPARTMENTS } from '../../models/admin.constants';
 
 interface FormData {
   documentId?: string;
@@ -241,49 +243,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
     label: option.label,
     value: option.value
   }));
-  departmentOptions: Array<{ label: string; value: string }> = [
-    { label: 'Adi Dravidar and Tribal Welfare Department abd Tribal Welfare Department Tribal Welfare Department', value: 'Adi Dravidar and Tribal Welfare Department' },
-    { label: 'Agriculture – Farmers Welfare Department', value: 'Agriculture – Farmers Welfare Department' },
-    { label: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department', value: 'Animal Husbandry, Dairying, Fisheries and Fishermen Welfare Department' },
-    { label: 'BC, MBC & Minorities Welfare Department', value: 'BC, MBC & Minorities Welfare Department' },
-    { label: 'Commercial Taxes and Registration Department', value: 'Commercial Taxes and Registration Department' },
-    { label: 'Co-operation, Food and Consumer Protection Department', value: 'Co-operation, Food and Consumer Protection Department' },
-    { label: 'Energy Department', value: 'Energy Department' },
-    { label: 'Environment, Climate Change and Forests Department', value: 'Environment, Climate Change and Forests Department' },
-    { label: 'Finance Department', value: 'Finance Department' },
-    { label: 'Handlooms, Handicrafts, Textiles and Khadi Department', value: 'Handlooms, Handicrafts, Textiles and Khadi Department' },
-    { label: 'Health and Family Welfare Department', value: 'Health and Family Welfare Department' },
-    { label: 'Higher Education Department', value: 'Higher Education Department' },
-    { label: 'Highways and Minor Ports Department', value: 'Highways and Minor Ports Department' },
-    { label: 'Home, Prohibition and Excise Department', value: 'Home, Prohibition and Excise Department' },
-    { label: 'Housing and Urban Development Department', value: 'Housing and Urban Development Department' },
-    { label: 'Human Resources Management Department', value: 'Human Resources Management Department' },
-    { label: 'Industries, Investment Promotion & Commerce Department', value: 'Industries, Investment Promotion & Commerce Department' },
-    { label: 'Information Technology and Digital Services Department', value: 'Information Technology and Digital Services Department' },
-    { label: 'Labour Welfare and Skill Development Department', value: 'Labour Welfare and Skill Development Department' },
-    { label: 'Law Department', value: 'Law Department' },
-    { label: 'Legislative Assembly Department', value: 'Legislative Assembly Department' },
-    { label: 'Micro, Small and Medium Enterprises Department', value: 'Micro, Small and Medium Enterprises Department' },
-    { label: 'Mudalvarin Mugavari Department', value: 'Mudalvarin Mugavari Department' },
-    { label: 'Municipal Administration and Water Supply Department', value: 'Municipal Administration and Water Supply Department' },
-    { label: 'Natural Resources Department', value: 'Natural Resources Department' },
-    { label: 'Planning, Development and Special Initiatives Department', value: 'Planning, Development and Special Initiatives Department' },
-    { label: 'Public Department', value: 'Public Department' },
-    { label: 'Public (Elections) Department', value: 'Public (Elections) Department' },
-    { label: 'Public Works Department', value: 'Public Works Department' },
-    { label: 'Revenue and Disaster Management Department', value: 'Revenue and Disaster Management Department' },
-    { label: 'Rural Development and Panchayat Raj Department', value: 'Rural Development and Panchayat Raj Department' },
-    { label: 'School Education Department', value: 'School Education Department' },
-    { label: 'Social Reforms Department', value: 'Social Reforms Department' },
-    { label: 'Social Welfare and Women Empowerment Department', value: 'Social Welfare and Women Empowerment Department' },
-    { label: 'Special Programme Implementation Department', value: 'Special Programme Implementation Department' },
-    { label: 'Tamil Development and Information Department', value: 'Tamil Development and Information Department' },
-    { label: 'Tourism, Culture and Religious Endowments Department', value: 'Tourism, Culture and Religious Endowments Department' },
-    { label: 'Transport Department', value: 'Transport Department' },
-    { label: 'Water Resources Department', value: 'Water Resources Department' },
-    { label: 'Welfare of Differently Abled Persons Department', value: 'Welfare of Differently Abled Persons Department' },
-    { label: 'Youth Welfare and Sports Development Department', value: 'Youth Welfare and Sports Development Department' }
-  ];
+  departmentOptions: Array<{ label: string; value: string }> = ADMIN_DEPARTMENTS;
   private subSectorsMap: any = {};
 
   imagePreview: string | null = null;
@@ -335,7 +295,7 @@ export class CommonFormComponent implements OnInit, OnChanges {
    */
   initializeFilterOptions(): void {
     // Implementation Levels - already in correct format with label/value
-    this.implementationLevels = Array.isArray(FILTER_OPTIONS.implementation) ? FILTER_OPTIONS.implementation : [];
+    this.implementationLevels = Array.isArray(ADMIN_IMPLEMENTATION_OPTIONS) ? ADMIN_IMPLEMENTATION_OPTIONS : [];
 
     // States - Extract name and create label/value pairs
     this.states = Array.isArray(FILTER_OPTIONS.states)

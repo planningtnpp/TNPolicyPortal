@@ -1,6 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'primeicons/primeicons.css';
 
+@import './variable';
+
 /* Import professional government-style fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -30,15 +32,9 @@ svg {
 /* Ensure app-root fills the viewport */
 app-root, .app-container { min-height: 100vh; }
 
-:root { --navbar-height: 72px; }
-
-@media (max-width: 768px) {
-	:root { --navbar-height: 64px; }
-}
-
 /* Make room for fixed navbar so router-outlet is not hidden */
 .app-container {
-	padding-top: var(--navbar-height);
+	padding-top: var(--header-navbar-height);
 }
 
 /* Tamil Nadu Government Theme Colors */

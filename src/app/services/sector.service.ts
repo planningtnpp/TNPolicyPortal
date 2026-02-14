@@ -78,39 +78,6 @@ export class SectorService {
 
   constructor(private http: HttpClient, private authService: AuthService, private router: Router) { }
 
-  /**
-   * Fetch sector data by sector name and district
-   * Currently returns mock data
-   * TODO: Replace with actual API call once endpoint is ready
-   * @param sectorName - Name of the sector
-   * @param district - Selected district (default: 'All')
-   * @returns Observable<SectorData>
-   */
-  getSectorData(sectorName: string, district: string = 'All'): Observable<SectorData> {
-    // Mock API response data for each sector
-    const mockSectorDataMap: Map<string, SectorData> = new Map([
-      ['Manufacturing', { bestPractices: 166, datasets: 66, policies: 431, starterKits: 5 }],
-      ['MSME', { bestPractices: 142, datasets: 54, policies: 389, starterKits: 8 }],
-      ['Skill Livelihoods and Labour Welfare', { bestPractices: 128, datasets: 48, policies: 356, starterKits: 6 }],
-      ['Tourism', { bestPractices: 95, datasets: 42, policies: 278, starterKits: 4 }],
-      ['Education', { bestPractices: 189, datasets: 78, policies: 512, starterKits: 12 }],
-      ['Energy', { bestPractices: 152, datasets: 61, policies: 423, starterKits: 7 }],
-      ['Urbanization', { bestPractices: 118, datasets: 55, policies: 334, starterKits: 5 }],
-      ['Agriculture and Allied Services', { bestPractices: 174, datasets: 72, policies: 468, starterKits: 10 }],
-      ['Health and Nutrition', { bestPractices: 156, datasets: 69, policies: 445, starterKits: 9 }],
-      ['Water and Wash', { bestPractices: 134, datasets: 58, policies: 387, starterKits: 6 }]
-    ]);
-
-    const sectorData = mockSectorDataMap.get(sectorName) || { bestPractices: 0, datasets: 0, policies: 0, starterKits: 0 };
-
-    // Simulating API call with delay
-    return of(sectorData).pipe(delay(300));
-
-    /* 
-    // Future implementation with actual API:
-    // return this.http.get<SectorData>(`/api/sectors/${sectorName}?district=${district}`);
-    */
-  }
 
   /**
    * Get all sectors
@@ -132,14 +99,6 @@ export class SectorService {
     this.router.navigate(['/admin'], { state: { activeTab: activeTab } });
   }
 
-  /**
-   * Get all districts
-   * @returns Observable with list of districts
-   */
-  getAllDistricts(): Observable<any[]> {
-    // Load districts from JSON file
-    return this.http.get<any[]>('/assets/districts.json').pipe(delay(100));
-  }
 
   /**
    * Search best practices with pagination

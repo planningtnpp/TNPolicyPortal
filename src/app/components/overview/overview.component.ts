@@ -61,9 +61,7 @@ export class OverviewComponent implements OnInit {
     this.galleryImages = shuffled.slice(0, 4);
   }
 
-  onStatClick(stat: Stat): void {
-    if (stat.label === 'Best Practices') {
-      this.router.navigate(['/best-practices']);
-    }
+  navigateTo(path: string): void {
+    this.router.navigate(['/' + path]);
   }
 }

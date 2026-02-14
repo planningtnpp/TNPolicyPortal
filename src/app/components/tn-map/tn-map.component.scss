@@ -2,19 +2,23 @@
 .tn-map-responsive-layout {
   display: flex;
   flex-direction: row;
-  gap: 2rem;
+  gap: 1.5rem;
   align-items: flex-start;
   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline: clamp(1.5rem, 4vw, 3rem);
 }
 
 .tn-map-right-panel {
-  min-width: 320px;
-  max-width: 600px;
+  min-width: 300px;
+  max-width: 460px;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 2rem;
   align-items: flex-start;
+  padding: 1.5rem 1.75rem;
 }
 
 .tn-map-card-container {
@@ -61,7 +65,7 @@
 }
 .tn-map-container {
   width: 100%;
-  max-width: 500px;
+  max-width: 640px;
 
   svg {
     width: 100%;
@@ -69,22 +73,44 @@
   }
 
   path {
-    fill: #e0e0e0;
-    stroke: #555;
-    stroke-width: 0.5;
     cursor: pointer;
     transition: fill 0.2s, filter 0.2s, transform 0.2s;
     transform-origin: center;
   }
 
-  path:hover {
-    fill: #FFD700;
-    filter: drop-shadow(0 0 6px #333a);
-    transform: scale(1.05);
-    transition: fill 0.2s, filter 0.2s, transform 0.2s;
-  }
+  /* Hover/selection visuals are controlled directly in the generated SVG */
+}
 
-  path.selected {
-    fill: #4caf50;
-  }
+/* Themed key state indicators card */
+.tn-map-stats-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--tn-surface);
+  border: 1px solid var(--tn-border);
+  box-shadow: var(--tn-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tn-map-stat-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.5rem;
+  align-items: center;
+  font-size: 0.95rem;
+  color: var(--tn-text);
+}
+
+.tn-map-stat-label {
+  font-weight: var(--tn-fw-medium);
+  white-space: nowrap;
+}
+
+.tn-map-stat-value {
+  font-weight: var(--tn-fw-semibold);
+  color: var(--tn-primary);
+  justify-self: end;
 }

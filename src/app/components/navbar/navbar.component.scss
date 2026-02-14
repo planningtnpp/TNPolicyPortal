@@ -8,7 +8,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 12vh;
+  height: var(--header-navbar-height);
   left: 0;
   right: 0;
   font-family: 'Poppins', sans-serif;
@@ -1003,7 +1003,7 @@
   .dropdown-panel {
     min-width: 0;
     width: min(92vw, 900px);
-    max-height: calc(100vh - var(--navbar-height) - 24px);
+    max-height: calc(100vh - var(--header-navbar-height) - 24px);
     overflow: auto;
   }
 }

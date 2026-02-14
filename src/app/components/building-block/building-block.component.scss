@@ -3,8 +3,8 @@
   display: inline-block;
   margin-top: 1.5rem;
   padding: 0.75rem 2rem;
-  background: linear-gradient(90deg, #ffb347 0%, #ffcc80 100%);
-  color: #2d2d2d;
+  background: #1f3b4d;
+  color: #ffffff;
   font-weight: 700;
   font-size: 1.15rem;
   border-radius: 2rem;
@@ -20,10 +20,10 @@
   white-space: nowrap;
 }
 .building-block-book-link:hover, .building-block-book-link:focus {
-  background: linear-gradient(90deg, #ff9800 0%, #ffd180 100%);
+  background: #83c5be;
   color: #fff;
   transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 6px 24px #ffb34766;
+  box-shadow: 0 6px 24px rgba(131, 197, 190, 0.5);
   text-decoration: none;
 }
 .building-block-book-link span {
@@ -39,7 +39,6 @@
   align-items: stretch;
   width: 100%;
   min-height: 480px;
-  background: linear-gradient(90deg, #fbeee6 0%, #f3e6fb 100%);
   border-radius: 1.5rem;
   box-shadow: 0 2px 24px #4158d022;
   overflow: hidden;
@@ -60,7 +59,6 @@
   padding: 2rem;
   z-index: 1;
   height: 100vh;
-  background: linear-gradient(135deg, #f3e6fb 0%, #e6d4f5 100%);
 }
 
 .building-block-right-image {
