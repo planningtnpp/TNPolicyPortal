@@ -6,19 +6,24 @@
   align-items: flex-start;
   width: 100%;
   max-width: 1200px;
-  margin: 0 auto;
   padding-inline: clamp(1.5rem, 4vw, 3rem);
+  height: fit-content;
 }
 
 .tn-map-right-panel {
   min-width: 300px;
-  max-width: 460px;
+  max-width: 600px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1rem;
   align-items: flex-start;
-  padding: 1.5rem 1.75rem;
+  padding: 0 1.75rem 1.5rem 1.75rem;
+  max-height: calc(100vh - 300px);
+}
+
+.district-data-section{
+  overflow-y: auto;
 }
 
 .tn-map-card-container {
@@ -66,10 +71,11 @@
 .tn-map-container {
   width: 100%;
   max-width: 640px;
+  flex-shrink: 0;
 
   svg {
     width: 100%;
-    height: 32rem;
+    height: clamp(20rem, 50vh, 26rem);
   }
 
   path {

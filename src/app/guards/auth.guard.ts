@@ -9,13 +9,33 @@ export class AuthGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): boolean {
+  ): boolean | Promise<boolean> {
     if (this.auth.isAuthenticated()) {
+      // Wait for background image to load before allowing access
+      this.waitForBackgroundImageLoad();
       return true;
     }
 
     // Redirect to home if not authenticated
     this.router.navigateByUrl('/home');
     return false;
+  }
+
+  // Wait for the background image to load
+  private waitForBackgroundImageLoad(): void {
+    const imageUrl = 'assets/home_landing.jpeg';
+    const img = new Image();
+    
+    img.onload = () => {
+      // Image loaded successfully
+      console.log('Background image loaded');
+    };
+    
+    img.onerror = () => {
+      // Image failed to load
+      console.warn('Background image failed to load');
+    };
+    
+    img.src = imageUrl;
   }
 }

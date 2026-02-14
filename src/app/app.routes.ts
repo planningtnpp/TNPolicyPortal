@@ -13,7 +13,7 @@ import { AboutUsComponent } from './components/about-us/about-us.component';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
-	{ path: 'home', component: SectionComponent, canActivate: [AuthGuard] },
+	{ path: 'home', component: SectionComponent },
 	{ path: 'about-us', component: AboutUsComponent },
 	{ path: 'best-practices', component: BestPracticesComponent },
 	{ path: 'data', component: DataComponent },

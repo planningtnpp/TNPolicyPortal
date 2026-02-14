@@ -17,7 +17,6 @@
   padding: 1rem;
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 2px 8px #0001;
 }
 
 .toggle-btn {
@@ -44,12 +43,12 @@
   display: flex;
   gap: 0;
   border-bottom: 2px solid #e0e0e0;
-  margin-bottom: 2rem;
+  margin-bottom: 0.5rem;
 }
 .tab-btn {
   flex: 1;
   text-align: center;
-  padding: 1rem 0;
+  padding: 0.5rem 0;
   font-weight: 600;
   color: #4158D0;
   background: none;

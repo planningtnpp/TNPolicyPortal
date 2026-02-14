@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import * as d3 from 'd3';
+import * as XLSX from 'xlsx';
 
 import { StatsService } from '../../services/stats.service';
 import { SectorService } from '../../services/sector.service';
@@ -35,6 +36,10 @@ export class TnMapComponent {
   filteredBestPracticesCount: number = 0;
   filteredPoliciesCount: number = 0;
 
+  districtDataMap: Map<string, any[]> = new Map();
+  selectedDistrictData: any[] = [];
+  districtTableColumns: string[] = [];
+
   @Output() districtSelected = new EventEmitter<string>();
   @Output() dropdownChanged = new EventEmitter<{district: string, sector: string}>();
 
@@ -49,6 +54,7 @@ export class TnMapComponent {
     this.selectedSector = 'All';
     this.loadGeoJson();
     this.loadDropdowns();
+    this.loadDistrictExcelData();
     // Listen for stats changes and update counts
     const statsInterval = setInterval(() => {
       if (this.stats && this.stats.bestPractices && this.stats.bestPractices.data && Array.isArray(this.stats.bestPractices.data.bestPracticesData)) {
@@ -138,6 +144,7 @@ export class TnMapComponent {
     this.selectedDistrict = event.target.value;
     this.syncMapSelectionWithSelectedDistrict();
     this.updateFilteredCounts();
+    this.updateSelectedDistrictData();
     this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
   }
 
@@ -231,6 +238,7 @@ private renderMap(geojson: any) {
       );
       this.selectedDistrict = matched ? matched.value : clickedName;
       this.updateFilteredCounts();
+      this.updateSelectedDistrictData();
       this.dropdownChanged.emit({ district: this.selectedDistrict, sector: this.selectedSector });
       this.districtSelected.emit(this.selectedDistrict);
     }
@@ -296,6 +304,59 @@ private renderMap(geojson: any) {
       this.filteredPoliciesCount = filteredPolicies.length;
     } else {
       this.filteredPoliciesCount = 0;
+    }
+  }
+
+  // Load district data from Excel file
+  private loadDistrictExcelData(): void {
+    this.http.get('assets/districtData.xlsx', { responseType: 'arraybuffer' }).subscribe(
+      (data: ArrayBuffer) => {
+        try {
+          const workbook = XLSX.read(new Uint8Array(data), { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+          // Organize data by district
+          if (Array.isArray(jsonData)) {
+            jsonData.forEach((row: any) => {
+              const districtName = row['District'] || row['district'] || '';
+              if (districtName) {
+                if (!this.districtDataMap.has(districtName)) {
+                  this.districtDataMap.set(districtName, []);
+                }
+                this.districtDataMap.get(districtName)!.push(row);
+              }
+            });
+
+            // Get column names from first row, excluding S.No and District
+            if (jsonData.length > 0) {
+              const allColumns = Object.keys(jsonData[0] as Record<string, any>);
+              this.districtTableColumns = allColumns.filter(col => 
+                col.toLowerCase() !== 's.no.' && 
+                col.toLowerCase() !== 'district'
+              );
+            }
+
+            // Update data for currently selected district
+            this.updateSelectedDistrictData();
+          }
+        } catch (error) {
+          console.error('Error parsing Excel file:', error);
+        }
+      },
+      (error) => {
+        console.error('Error loading Excel file:', error);
+      }
+    );
+  }
+
+  // Update the table data for the selected district
+  private updateSelectedDistrictData(): void {
+    if (this.selectedDistrict === 'All Districts' || this.selectedDistrict === 'All') {
+      this.selectedDistrictData = [];
+    } else {
+      this.selectedDistrictData = this.districtDataMap.get(this.selectedDistrict) || [];
     }
   }
 }

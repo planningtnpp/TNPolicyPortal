@@ -1,6 +1,7 @@
+
 <div class="tn-map-responsive-layout">
   <!-- Map on the left -->
-  <div style="flex: 1 1 auto; max-width: 50%;">
+  <div style="flex: 1 1 auto; min-width: 0;">
     <div
       class="tn-map-container"
       #mapContainer
@@ -8,44 +9,36 @@
       (click)="onMapClick($event)">
     </div>
   </div>
-  <!-- Dropdowns and card grid on the right -->
-  <div class="tn-map-right-panel">
-    <div style="width: 100%; text-align: left; margin-bottom: 1.5rem;">
-      <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; color: #1f3b4d; letter-spacing: 0.03em;">Explore by District</h2>
-      <div style="font-size: 1rem; color: #333; font-weight: 400;">Select a District to view its knowledge resources</div>
-      <div style="margin-top: 0.4rem; font-size: 0.95rem; color: #555;">Selected District: {{ selectedDistrictLabel }}</div>
-    </div>
-    <!-- District dropdown only -->
-    <div class="tn-map-dropdowns" style="display: flex; flex-direction: row; gap: 1.5rem; align-items: flex-start; margin-bottom: 1.5rem;">
-      <div>
-        <label for="districtDropdown" style="font-weight: 500; margin-right: 0.5rem;">District</label>
-        <select id="districtDropdown" [value]="selectedDistrict" (change)="onDistrictChange($event)">
-          <option *ngFor="let d of districts" [value]="d.value">{{ d.label }}</option>
-        </select>
+  <!-- Data on the right -->
+  <div class="tn-map-right-panel" style="display: flex; flex-direction: column;">
+    <!-- Header and Dropdown (Fixed, not scrollable) -->
+    <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-shrink: 0;">
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: #1f3b4d; letter-spacing: 0.03em; margin: 0;">Explore by District</h2>
+      <!-- District dropdown -->
+      <div class="tn-map-dropdowns" style="display: flex; flex-direction: row; gap: 1.5rem; align-items: center;">
+        <div>
+          <label for="districtDropdown" style="font-weight: 500; margin-right: 0.5rem;">District</label>
+          <select id="districtDropdown" [value]="selectedDistrict" (change)="onDistrictChange($event)">
+            <option *ngFor="let d of districts" [value]="d.value">{{ d.label }}</option>
+          </select>
+        </div>
       </div>
     </div>
-    <!-- Key state indicators (themed) -->
-    <div class="tn-map-stats-card">
-      <div class="tn-map-stat-row">
-        <span class="tn-map-stat-label">Population</span>
-        <span class="tn-map-stat-value">-</span>
-      </div>
-      <div class="tn-map-stat-row">
-        <span class="tn-map-stat-label">GSDP</span>
-        <span class="tn-map-stat-value">-</span>
-      </div>
-      <div class="tn-map-stat-row">
-        <span class="tn-map-stat-label">Demographic Dividends</span>
-        <span class="tn-map-stat-value">-</span>
-      </div>
-      <div class="tn-map-stat-row">
-        <span class="tn-map-stat-label">Literacy Rate</span>
-        <span class="tn-map-stat-value">-</span>
-      </div>
-      <div class="tn-map-stat-row">
-        <span class="tn-map-stat-label">Forest Cover</span>
-        <span class="tn-map-stat-value">-</span>
+    
+    <!-- District Data Table (Scrollable) -->
+    <div *ngIf="selectedDistrictData && selectedDistrictData.length > 0; else noDataTemplate" class="district-data-section" style="flex: 1; overflow-y: auto; min-height: 400px; max-height: 80vh;">
+      <div *ngFor="let row of selectedDistrictData; let i = index" style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+        <div *ngFor="let column of districtTableColumns" style="display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #e0e0e0; gap: 20px;">
+          <span class="tn-map-stat-label" style="flex: 1; font-weight: 500; color: #555; word-break: break-word;">{{ column }}</span>
+          <span class="tn-map-stat-value" style="flex: 0 0 auto; color: #1f3b4d; font-weight: 600; text-align: right; word-break: break-word; max-width: 600px;">{{ row[column] }}</span>
+        </div>
       </div>
     </div>
+    
+    <ng-template #noDataTemplate>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 250px; color: #999; font-size: 2rem; font-weight: 700; text-align: center;">
+        Select a District to view stats
+      </div>
+    </ng-template>
   </div>
 </div>

@@ -2,7 +2,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="800" height="913" viewBox="0 0 800 913" stroke-linecap="round" stroke-linejoin="round">
 <style>
 	.district {
-		fill: #1f3b4d;
 		stroke: #ffffff;
 		stroke-width: 1;
 		cursor: pointer;
@@ -10,7 +9,7 @@
 	}
 
 	.district.hovered {
-		fill: #83c5be;
+		fill: #1f3b4d;
 		stroke: #000000;
 		stroke-width: 2;
 	}

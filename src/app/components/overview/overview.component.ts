@@ -54,30 +54,6 @@ export class OverviewComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.loadGalleryImages();
-    await this.waitForBackgroundImageLoad();
-  }
-
-  // Wait for the background image to load before redirecting
-  private waitForBackgroundImageLoad(): Promise<void> {
-    return new Promise((resolve) => {
-      const imageUrl = 'assets/home_landing.jpeg';
-      const img = new Image();
-      
-      img.onload = () => {
-        // Image loaded successfully
-        this.router.navigateByUrl('/home');
-        resolve();
-      };
-      
-      img.onerror = () => {
-        // Image failed to load, still redirect
-        console.warn('Background image failed to load');
-        this.router.navigateByUrl('/home');
-        resolve();
-      };
-      
-      img.src = imageUrl;
-    });
   }
 
 

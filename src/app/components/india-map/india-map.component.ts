@@ -54,7 +54,8 @@ export class IndiaMapComponent implements AfterViewInit {
     '34': 'Puducherry',
     '35': 'Andaman and Nicobar Islands',
     '36': 'Telangana',
-    '37': 'Ladakh'
+    '37': 'Ladakh',
+    '38': 'Goa'
   };
 
   constructor(private zone: NgZone) {}
