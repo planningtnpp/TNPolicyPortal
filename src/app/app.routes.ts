@@ -9,10 +9,12 @@ import { AuthGuard } from './guards/auth.guard';
 import { PoliciesComponent } from './components/policies/policies.component';
 import { DataComponent } from './components/data/data.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { AboutUsComponent } from './components/about-us/about-us.component';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
-	{ path: 'home', component: SectionComponent },
+	{ path: 'home', component: SectionComponent, canActivate: [AuthGuard] },
+	{ path: 'about-us', component: AboutUsComponent },
 	{ path: 'best-practices', component: BestPracticesComponent },
 	{ path: 'data', component: DataComponent },
 	{ path: 'individual-practice', component: IndividualPracticeComponent },

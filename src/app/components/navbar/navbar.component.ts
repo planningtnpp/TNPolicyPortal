@@ -50,6 +50,13 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
+    if (label === 'About Us') {
+      this.router.navigateByUrl('/about-us');
+      this.hoveredDropdown = null;
+      this.isMobileMenuOpen = false;
+      return;
+    }
+
     if (label === 'console') {
       if (!this.auth.isAuthenticated) {
         this.auth.open();

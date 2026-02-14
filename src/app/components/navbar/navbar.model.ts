@@ -12,6 +12,7 @@ export interface NavItem {
 
 export const NAVBAR_ITEMS: NavItem[] = [
   { label: 'Home' },
+  { label: 'About Us' },
   {
     label: 'Repository',
     hasDropdown: true,

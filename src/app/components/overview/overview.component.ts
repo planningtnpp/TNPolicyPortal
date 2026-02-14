@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { StatsService, Stat } from '../../services/stats.service';
@@ -19,6 +19,8 @@ interface GalleryImage {
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
+  @ViewChild('heroBg') heroBg: ElementRef | undefined;
+  
   get stats() {
     return this.statsService.stats;
   }
@@ -52,6 +54,30 @@ export class OverviewComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.loadGalleryImages();
+    await this.waitForBackgroundImageLoad();
+  }
+
+  // Wait for the background image to load before redirecting
+  private waitForBackgroundImageLoad(): Promise<void> {
+    return new Promise((resolve) => {
+      const imageUrl = 'assets/home_landing.jpeg';
+      const img = new Image();
+      
+      img.onload = () => {
+        // Image loaded successfully
+        this.router.navigateByUrl('/home');
+        resolve();
+      };
+      
+      img.onerror = () => {
+        // Image failed to load, still redirect
+        console.warn('Background image failed to load');
+        this.router.navigateByUrl('/home');
+        resolve();
+      };
+      
+      img.src = imageUrl;
+    });
   }
 
 
