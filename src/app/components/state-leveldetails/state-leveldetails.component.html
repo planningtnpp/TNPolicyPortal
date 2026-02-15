@@ -1,40 +1,43 @@
+
 <div class="state-leveldetails-wrapper">
+<div>
+	<div class="selected-state-display">{{ selectedStateName | uppercase }}</div>
 
 	<div class="state-cards">
-		<div class="cyber-card-wrapper">
+		<div class="cyber-card-wrapper" (click)="navigateToBestPractices()">
 			<app-state-card
 				prompt="Best Practices"
 				titleLine1="BEST"
 				titleLine2="PRACTICES"
 				subtitleMain="View"
 				subtitleHighlight="BEST PRACTICES"
-				[count]="bestPracticesCount"
-				routePath="/best-practices">
+				[count]="bestPracticesData">
 			</app-state-card>
 		</div>
 
-		<div class="cyber-card-wrapper">
+		<div class="cyber-card-wrapper" (click)="navigateToPolicies()">
 			<app-state-card
 				prompt="Policies"
 				titleLine1="POLICIES"
 				subtitleMain="View"
 				subtitleHighlight="POLICIES"
-				[count]="policiesCount"
+				[count]="policiesData"
 				routePath="/policies">
 			</app-state-card>
 		</div>
 
-		<div class="cyber-card-wrapper data-card">
+		<div class="cyber-card-wrapper data-card" (click)="navigateToData()">
 			<app-state-card
 				prompt="Data"
 				titleLine1="DATA"
 				subtitleMain="View"
 				subtitleHighlight="DATA"
-				[count]="dataCount"
+				[count]="dataSetsData"
 				routePath="/data">
 			</app-state-card>
 		</div>
 	</div>
+</div>
 
 	<app-india-map (stateSelected)="onStateSelected($event)"></app-india-map>
 </div>

@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { IndiaMapComponent } from '../india-map/india-map.component';
 import { StateCardComponent } from '../state-card/state-card.component';
 import { StatsService } from '../../services/stats.service';
@@ -13,8 +15,17 @@ import { StatsService } from '../../services/stats.service';
 })
 export class StateLeveldetailsComponent {
   selectedStateName: string | null = 'Tamil Nadu';
+  bestPracticesData: number = 0;
+  policiesData: number = 0;
+  dataSetsData: number = 0;
+  starterKitsData: number = 0;
+  forumData: number = 0;
+  resourcesData: number = 0;
 
-  constructor(public statsService: StatsService) {}
+  constructor(
+    public statsService: StatsService,
+    private http: HttpClient
+  ) {}
 
   get stats() {
     return this.statsService.stats;
@@ -69,7 +80,38 @@ export class StateLeveldetailsComponent {
     return list.filter((item: any) => (item.state || '').toLowerCase() === state).length;
   }
 
-  onStateSelected(stateName: string): void {
+  async onStateSelected(stateName: string): Promise<void> {
     this.selectedStateName = stateName;
+
+    // Fetch data from NITI Aayog API
+    try {
+      const encodedStateName = encodeURIComponent(stateName);
+      const nitiUrl = `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`;
+      const response = await firstValueFrom(this.http.get<any>(nitiUrl));
+      if (response) {
+        // Update global variables with NITI API response
+        this.bestPracticesData = response.best_practices || 0;
+        this.policiesData = response.policies || 0;
+        this.dataSetsData = response.dataSets || 0;
+        this.starterKitsData = response.starter_kits || 0;
+        this.forumData = response.forum || 0;
+        this.resourcesData = response.resources || 0;
+      }
+    } catch (error) {
+      console.error('Error fetching state data from NITI:', error);
+    }
+  }
+
+    navigateToBestPractices(): void {
+    window.open('https://www.nitiforstates.gov.in/best-practice-landing', '_blank');
+  }
+
+  navigateToPolicies(): void {
+    window.open('https://www.nitiforstates.gov.in/policy_landing_page', '_blank');
+  }
+
+  navigateToData(): void {
+    window.open('https://www.nitiforstates.gov.in/data-landing', '_blank');
   }
 }
+

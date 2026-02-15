@@ -32,7 +32,7 @@ export class StatsService {
     { number: 0, label: 'Data' }
   ]);
 
-  constructor(private sectorService: SectorService) {}
+  constructor(public sectorService: SectorService) {}
 
   /**
    * Initialize and cache statistics from API and best practices
