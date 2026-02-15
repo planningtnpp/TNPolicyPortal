@@ -23,11 +23,30 @@
   background-position: center;
   background-repeat: no-repeat;
   z-index: 0;
+  backface-visibility: hidden;
+  perspective: 1000px;
+  contain: layout style paint;
+  opacity: 0;
+  transition: opacity 0.3s ease-in;
+
+  &.loaded {
+    opacity: 1;
+  }
 }
 
 .overview-content {
   position: relative;
   z-index: 1;
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Readability over background image */
