@@ -9,7 +9,7 @@ import { StatsService } from '../../services/stats.service';
 @Component({
   selector: 'app-state-leveldetails',
   standalone: true,
-  imports: [CommonModule, IndiaMapComponent, StateCardComponent],
+  imports: [CommonModule, IndiaMapComponent],
   templateUrl: './state-leveldetails.component.html',
   styleUrl: './state-leveldetails.component.scss'
 })
@@ -112,6 +112,16 @@ export class StateLeveldetailsComponent {
 
   navigateToData(): void {
     window.open('https://www.nitiforstates.gov.in/data-landing', '_blank');
+  }
+
+  navigateToStarterKits(): void {
+    window.open('https://www.nitiforstates.gov.in/starter_kits', '_blank');
+  }
+
+  onButtonClick(): void {
+    // Redirect to NITI state page with dynamic state parameter
+    const encodedStateName = encodeURIComponent(this.selectedStateName || 'Tamil Nadu');
+    window.open(`https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`, '_blank');
   }
 }
 

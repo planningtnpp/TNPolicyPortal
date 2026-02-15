@@ -4,38 +4,38 @@
 	<div class="selected-state-display">{{ selectedStateName | uppercase }}</div>
 
 	<div class="state-cards">
-		<div class="cyber-card-wrapper" (click)="navigateToBestPractices()">
-			<app-state-card
-				prompt="Best Practices"
-				titleLine1="BEST"
-				titleLine2="PRACTICES"
-				subtitleMain="View"
-				subtitleHighlight="BEST PRACTICES"
-				[count]="bestPracticesData">
-			</app-state-card>
-		</div>
+		<button class="button" (click)="navigateToBestPractices()">
+			<div class="button-content">
+				<span class="button-count">{{ bestPracticesData }}</span>
+				<span class="button-label">Best Practices</span>
+			</div>
+			<span class="button-arrow">→</span>
+		</button>
+		<button class="button" (click)="navigateToPolicies()">
+			<div class="button-content">
+				<span class="button-count">{{ policiesData }}</span>
+				<span class="button-label">Policies</span>
+			</div>
+			<span class="button-arrow">→</span>
+		</button>
+		<button class="button" (click)="navigateToData()">
+			<div class="button-content">
+				<span class="button-count">{{ dataSetsData }}</span>
+				<span class="button-label">Data</span>
+			</div>
+			<span class="button-arrow">→</span>
+		</button>
+		<button class="button" (click)="navigateToStarterKits()">
+			<div class="button-content">
+				<span class="button-count">{{ starterKitsData }}</span>
+				<span class="button-label">Starter Kits</span>
+			</div>
+			<span class="button-arrow">→</span>
+		</button>
+	</div>
 
-		<div class="cyber-card-wrapper" (click)="navigateToPolicies()">
-			<app-state-card
-				prompt="Policies"
-				titleLine1="POLICIES"
-				subtitleMain="View"
-				subtitleHighlight="POLICIES"
-				[count]="policiesData"
-				routePath="/policies">
-			</app-state-card>
-		</div>
-
-		<div class="cyber-card-wrapper data-card" (click)="navigateToData()">
-			<app-state-card
-				prompt="Data"
-				titleLine1="DATA"
-				subtitleMain="View"
-				subtitleHighlight="DATA"
-				[count]="dataSetsData"
-				routePath="/data">
-			</app-state-card>
-		</div>
+	<div class="explore-more-text">
+		<p>Explore more at <a href="https://www.nitiforstates.gov.in" target="_blank">NITI Aayog States</a></p>
 	</div>
 </div>
 

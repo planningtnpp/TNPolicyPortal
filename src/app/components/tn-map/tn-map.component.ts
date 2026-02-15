@@ -179,12 +179,12 @@ private renderMap(geojson: any) {
 
   let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
   svg += '<defs>';
-  // Glossy gradient across the whole map (light highlight to deeper teal)
+  // Professional blue gradient (light to dark blue)
   svg += `<linearGradient id="${districtGradientId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${width}" y2="${height}">`;
-  svg += `<stop offset="0%" stop-color="#ffffff"/>`;      // top highlight
-  svg += `<stop offset="35%" stop-color="#e9fcff"/>`;      // soft light band
-  svg += `<stop offset="70%" stop-color="#83c5be"/>`;      // main teal
-  svg += `<stop offset="100%" stop-color="#5a9299"/>`;     // slightly deeper edge
+  svg += `<stop offset="0%" stop-color="#2d5a7d"/>`;      // light blue highlight
+  svg += `<stop offset="35%" stop-color="#4a90b8"/>`;     // soft blue band
+  svg += `<stop offset="70%" stop-color="#4a90b8"/>`;     // main professional blue
+  svg += `<stop offset="100%" stop-color="#2d5a7d"/>`;    // deeper blue edge
   svg += `</linearGradient>`;
   // Add a filter for box shadow
   svg += `<filter id="districtShadow" x="-20%" y="-20%" width="140%" height="140%">`;
@@ -201,12 +201,12 @@ private renderMap(geojson: any) {
         d="${d}"
         id="${id}"
         fill="url(#${districtGradientId})"
-        stroke="#333"
+        stroke="#ffffff"
         stroke-width="1.5"
         class="district"
         filter=""
         onmouseover="this.setAttribute('fill', '#1f3b4d'); this.setAttribute('stroke', '#fff'); this.setAttribute('stroke-width', '2'); this.setAttribute('filter', 'url(#districtShadow)');"
-        onmouseout="if (this.getAttribute('data-selected') !== 'true') { this.setAttribute('fill', 'url(#${districtGradientId})'); this.setAttribute('stroke', '#333'); this.setAttribute('stroke-width', '1.5'); this.setAttribute('filter', ''); }"
+        onmouseout="if (this.getAttribute('data-selected') !== 'true') { this.setAttribute('fill', 'url(#${districtGradientId})'); this.setAttribute('stroke', '#ffffff'); this.setAttribute('stroke-width', '1.5'); this.setAttribute('filter', ''); }"
       >
         <title>${id}</title>
       </path>
@@ -247,7 +247,7 @@ private renderMap(geojson: any) {
   private clearDistrictSelection(el: SVGElement) {
     el.removeAttribute('data-selected');
     el.setAttribute('fill', 'url(#districtFill)');
-    el.setAttribute('stroke', '#333');
+    el.setAttribute('stroke', '#ffffff');
     el.setAttribute('stroke-width', '1.5');
     el.setAttribute('filter', '');
   }

@@ -16,12 +16,9 @@
       <h2 style="font-size: 1.5rem; font-weight: 700; color: #1f3b4d; letter-spacing: 0.03em; margin: 0;">Explore by District</h2>
       <!-- District dropdown -->
       <div class="tn-map-dropdowns" style="display: flex; flex-direction: row; gap: 1.5rem; align-items: center;">
-        <div>
-          <label for="districtDropdown" style="font-weight: 500; margin-right: 0.5rem;">District</label>
-          <select id="districtDropdown" [value]="selectedDistrict" (change)="onDistrictChange($event)">
-            <option *ngFor="let d of districts" [value]="d.value">{{ d.label }}</option>
-          </select>
-        </div>
+        <select id="districtDropdown" class="district-select" [value]="selectedDistrict" (change)="onDistrictChange($event)">
+          <option *ngFor="let d of districts" [value]="d.value">{{ d.label }}</option>
+        </select>
       </div>
     </div>
     
