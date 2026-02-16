@@ -6,12 +6,12 @@
   </div>
   <!-- Best Practices Bar Chart -->
   <div *ngIf="selectedGraphType === 'bestPractices'">
-    <div class="card" style="height: 520px; margin: 0 auto; max-width: 1200px; border: none;">
+    <div class="card" style="height: 520px; margin: 0 auto;border: none;">
       <p-chart class="home-chart" type="bar" [data]="bestPracticesChartData" [options]="options"></p-chart>
     </div>
   </div>
     <div *ngIf="selectedGraphType === 'policies'">
-    <div class="card" style="height: 520px; margin: 0 auto; max-width: 1200px; border: none;">
+    <div class="card" style="height: 520px; margin: 0 auto; border: none;">
       <p-chart class="home-chart" type="bar" [data]="policiesChartData" [options]="options"></p-chart>
     </div>
   </div>

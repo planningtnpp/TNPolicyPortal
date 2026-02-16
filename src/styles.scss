@@ -31,7 +31,7 @@ svg {
 
 /* Ensure app-root fills the viewport */
 app-root, .app-container { min-height: 100vh; 
-    max-width: 1600px;
+max-width: var(--max-container-width);
     margin: 0 auto;}
 
 /* Make room for fixed navbar so router-outlet is not hidden */

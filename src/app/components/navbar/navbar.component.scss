@@ -1,6 +1,6 @@
 .navbar {
   width: 100%;
-  max-width: 1600px;
+ max-width: var(--max-container-width);
   margin: 0 auto;
   box-sizing: border-box;
   background: #4c8b96;
