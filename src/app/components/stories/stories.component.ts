@@ -27,12 +27,13 @@ export class StoriesComponent implements OnInit {
       this.stories = data
         .map((stat: any) => {
           const id = stat.documentId;
-       const  title= stat.name;
-         const  description = stat.description;
-        const   image = stat.imageUrl;
-        return { id, title, description, image ,...stat};
+          const title = stat.name;
+          const description = stat.description;
+          const image = stat.imageUrl;
+          return { id, title, description, image, ...stat };
         })
-        .slice(0, 10);
+        .filter((item: any) => item.image !== undefined && item.image !== null)
+        .slice(0, 12);
       
       // Prefetch all images
       this.prefetchImages();
