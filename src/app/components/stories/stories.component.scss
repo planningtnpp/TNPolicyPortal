@@ -1,0 +1,264 @@
+.stories {
+  position: relative;
+  min-height: 600px;
+  width: 100%;
+  padding: 2rem;
+  background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=600&fit=crop') center/cover no-repeat fixed;
+  background-attachment: fixed;
+  font-family: 'Poppins', sans-serif;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #1f3b4d;
+    z-index: 1;
+  }
+  
+  ::ng-deep {
+    .p-carousel {
+      position: relative;
+      z-index: 2;
+    }
+  }
+}
+
+.story-card {
+  width: 135%;
+
+  position: relative;
+  z-index: 2;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  display: flex;
+  min-height: 500px;
+  height: 100%;
+  animation: fadeInCard 0.8s ease-in-out forwards;
+  
+  &__image {
+        position: relative;
+    left: 50px;
+    top: 20%;
+    flex: 0 0 40%;
+    overflow: hidden;
+    z-index: 3;
+
+    
+    img {
+      width: 60%;
+      height: 60%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+  }
+  
+  &__content {
+    flex: 1 1 65%;
+    border-radius:10px;
+    padding: 2rem;
+    padding-left: 20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    left: -27%;
+    background: linear-gradient(-45deg, #ffffff, #f8f9fa, #f0f2f5, #aaf1e9);
+    background-size: 400% 400%;
+    animation: gradientShift 8s ease infinite;
+    position: relative;
+  }
+  
+  &__title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    color: #2a2a2a;
+    margin-bottom: 1rem;
+  }
+  
+  &__description {
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 6.4rem;
+  }
+  
+  &__button {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+    color: white;
+    padding: 0.85rem 2.5rem;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: fit-content;
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    cursor: pointer;
+    border: none;
+    pointer-events: auto;
+    z-index: 3;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+    }
+  }
+  
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 1rem;
+  }
+  
+  &__author {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #4a90e2;
+  }
+  
+  &__date {
+    font-size: 0.85rem;
+    color: #999;
+  }
+}
+
+@media (max-width: 768px) {
+  .story-card {
+    flex-direction: column;
+    
+    &__image {
+      flex: 0 0 250px;
+      min-height: 250px;
+    }
+  }
+}
+
+// Animations for carousel navigation
+::ng-deep {
+  .p-carousel-button {
+    transition: all 0.3s ease;
+    
+    &.p-carousel-prev {
+      animation: slideInLeft 0.5s ease-out;
+      
+      &:hover {
+        animation: bounceLeft 0.6s ease-in-out;
+      }
+    }
+    
+    &.p-carousel-next {
+      animation: slideInRight 0.5s ease-out;
+      
+      &:hover {
+        animation: bounceRight 0.6s ease-in-out;
+      }
+    }
+  }
+  
+  // Change the actual carousel sliding transition
+  .p-carousel-items-content {
+    transition: transform 800ms cubic-bezier(.22,.61,.36,1) !important;
+  }
+  
+  // Scale effect for active items
+  .p-carousel-viewport .p-carousel-items {
+    .p-carousel-item {
+      transform: scale(0.85);
+      transition: transform 400ms ease;
+      opacity: 0.8;
+    }
+    
+    .p-carousel-item.p-carousel-item-active {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounceLeft {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes bounceRight {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes fadeInCard {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOutCard {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+

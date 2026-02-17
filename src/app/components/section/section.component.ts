@@ -13,6 +13,8 @@ import { BuildingBlockComponent } from '../building-block/building-block.compone
 import { CarouselModule } from 'primeng/carousel';
 import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
 import { StateLeveldetailsComponent } from '../state-leveldetails/state-leveldetails.component';
+import { BestPracticesStoriesComponent } from '../best-practices-stories/best-practices-stories.component';
+import { StoriesComponent } from '../stories/stories.component';
 
 @Component({
   selector: 'app-section',
@@ -26,7 +28,9 @@ import { StateLeveldetailsComponent } from '../state-leveldetails/state-leveldet
     GraphsComponent,
     BuildingBlockComponent,
     SdggoalsComponent,
-    StateLeveldetailsComponent
+    StateLeveldetailsComponent,
+    // BestPracticesStoriesComponent,
+    StoriesComponent
   ],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'

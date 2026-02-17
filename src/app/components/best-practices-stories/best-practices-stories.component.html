@@ -1,0 +1,31 @@
+<div class="blog-slider" [style.--bg-image]="'url(' + currentSlide.image + ')'">>
+  <div class="blog-slider__bg"></div>
+  
+  <div class="blog-slider__container">
+    <div class="blog-slider__wrp">
+      <div class="blog-slider__item" *ngFor="let slide of slides; let i = index">
+        
+        <div class="blog-slider__img">
+          <img [src]="slide.image" alt="Blog image">
+        </div>
+
+        <div class="blog-slider__content">
+          <span class="blog-slider__code">{{ slide.date }}</span>
+          <div class="blog-slider__title">{{ slide.title }}</div>
+          <div class="blog-slider__text">{{ slide.text }}</div>
+          <a href="#" class="blog-slider__button">READ MORE</a>
+          
+          <div class="blog-slider__dots">
+            <span class="blog-slider__dot" 
+              *ngFor="let dot of slides; let j = index"
+              [class.active]="i === j"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <button class="blog-slider__btn blog-slider__btn--prev prev">❮</button>
+    <button class="blog-slider__btn blog-slider__btn--next next">❯</button>
+  </div>
+</div>
