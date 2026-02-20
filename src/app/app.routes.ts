@@ -10,6 +10,7 @@ import { PoliciesComponent } from './components/policies/policies.component';
 import { DataComponent } from './components/data/data.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { AboutUsComponent } from './components/about-us/about-us.component';
+import { SectorIndividualPageComponent } from './components/sector-individual-page/sector-individual-page.component';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -19,6 +20,7 @@ export const routes: Routes = [
 	{ path: 'data', component: DataComponent },
 	{ path: 'individual-practice', component: IndividualPracticeComponent },
 	{ path: 'individual-policy', component: IndividualPolicyComponent },
+	{ path: 'sector/:sectorName', component: SectorIndividualPageComponent },
 	{ path: 'charts', component: ChartComponent },
 	{ path: 'admin', component: AdminConsoleComponent, canActivate: [AuthGuard] },
 	{ path: 'policies', component: PoliciesComponent },

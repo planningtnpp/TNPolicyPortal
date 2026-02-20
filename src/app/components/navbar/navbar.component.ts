@@ -104,6 +104,16 @@ export class NavbarComponent implements OnInit {
   // when a panel card is clicked (e.g. Best Practices), navigate appropriately
   onPanelCardClick(p: DropdownCard) {
     const title = (p?.title || '').toLowerCase();
+    
+    // Check if this is from the Sectors panel by checking the current hovered dropdown
+    if (this.hoveredDropdown === 'Sectors') {
+      const sectorName = encodeURIComponent(p.title);
+      this.router.navigate(['/sector', sectorName]);
+      this.hoveredDropdown = null;
+      this.isMobileMenuOpen = false;
+      return;
+    }
+    
     if (title.includes('best practice') || title.includes('best practices')) {
       this.router.navigateByUrl('/best-practices');
     } else if (title.includes('policy')) {

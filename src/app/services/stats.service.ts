@@ -86,4 +86,32 @@ export class StatsService {
       this.stats$.next([...currentStats]);
     }
   }
+
+  /**
+   * Get best practices from API
+   * @returns Promise with best practices data
+   */
+  async getBestPractices(): Promise<any> {
+    try {
+      const response = await this.sectorService.searchBestPractices({});
+      return response?.data?.bestPracticesData || [];
+    } catch (error) {
+      console.error('Error fetching best practices:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get policies from API
+   * @returns Promise with policies data
+   */
+  async getPolicies(): Promise<any> {
+    try {
+      const response = await this.sectorService.searchPolicy({});
+      return response?.data?.policyData || [];
+    } catch (error) {
+      console.error('Error fetching policies:', error);
+      return [];
+    }
+  }
 }

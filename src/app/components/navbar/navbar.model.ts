@@ -1,3 +1,5 @@
+import { ADMIN_SECTORS } from '../../models/admin.constants';
+
 export interface DropdownCard {
   title: string;
   icon: string;
@@ -10,6 +12,42 @@ export interface NavItem {
   panelType?: 'cards' | 'list';
   panelItems?: DropdownCard[] | string[];
 }
+
+// Mapping of sector titles to their icons
+export const SECTOR_ICON_MAP: { [key: string]: string } = {
+  'Agriculture & Allied Sectors': 'assets/sectors/Agriculture.webp',
+  'Education and Youth Welfare': 'assets/sectors/Education.webp',
+  'Employment and Labour': 'assets/sectors/Employment.webp',
+  'Health and Nutrition': 'assets/sectors/Health.webp',
+  'Social Welfare': 'assets/sectors/Welfare.webp',
+  'Industries': 'assets/sectors/Industries.webp',
+  'Energy': 'assets/sectors/Energy.webp',
+  'Urban Development & Land Use': 'assets/sectors/Urban.webp',
+  'Economics and Public finance': 'assets/sectors/Economics.webp',
+  'Rural Development and District Planning': 'assets/sectors/Rural.webp',
+  'Water': 'assets/sectors/Water.webp',
+  'Tourism and Culture': 'assets/sectors/Tourism.webp',
+  'Transport': 'assets/sectors/Transport.webp',
+  'IT & Electronics': 'assets/sectors/It.webp'
+};
+
+// Sector descriptions
+export const SECTOR_DESCRIPTION_MAP: { [key: string]: string } = {
+  'Agriculture & Allied Sectors': 'Policies, schemes, and initiatives for agricultural development and farming practices',
+  'Education and Youth Welfare': 'Educational policies and youth welfare programs and initiatives',
+  'Employment and Labour': 'Employment generation and labor welfare policies',
+  'Health and Nutrition': 'Healthcare and nutrition policies and schemes for well-being',
+  'Social Welfare': 'Social welfare schemes and support programs for citizens',
+  'Industries': 'Industrial development and manufacturing policies',
+  'Energy': 'Energy generation and distribution policies',
+  'Urban Development & Land Use': 'Urban development and land use planning initiatives and regulations',
+  'Economics and Public finance': 'Economic policies, fiscal management, and financial planning strategies',
+  'Rural Development and District Planning': 'Rural development programs and district-level planning initiatives',
+  'Water': 'Water resources management and irrigation policies',
+  'Tourism and Culture': 'Tourism promotion and cultural preservation initiatives',
+  'Transport': 'Transportation infrastructure and mobility policies',
+  'IT & Electronics': 'Information technology and electronics sector development policies'
+};
 
 export const NAVBAR_ITEMS: NavItem[] = [
   { label: 'Home' },
@@ -38,48 +76,11 @@ export const NAVBAR_ITEMS: NavItem[] = [
   {
     label: 'Sectors',
     hasDropdown: true,
-    panelItems: [
-      {
-        title: 'Agriculture Policy and Planning',
-        icon: 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=500&h=350&fit=crop&q=80',
-        description: 'Policies, schemes, and initiatives for agricultural development and farming practices'
-      },
-      {
-        title: 'Education & Employment',
-        icon: 'https://images.unsplash.com/photo-1427504494785-cdfa6e60b537?w=500&h=350&fit=crop&q=80',
-        description: 'Educational policies and employment generation programs and initiatives'
-      },
-      {
-        title: 'Health and Social Welfare',
-        icon: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=500&h=350&fit=crop&q=80',
-        description: 'Healthcare and social welfare schemes for the well-being of citizens'
-      },
-      {
-        title: 'Industries Power and Transport',
-        icon: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=500&h=350&fit=crop&q=80',
-        description: 'Industrial development, power generation, and transportation infrastructure policies'
-      },
-      {
-        title: 'Urban & Land Use',
-        icon: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=500&h=350&fit=crop&q=80',
-        description: 'Urban development and land use planning initiatives and regulations'
-      },
-      {
-        title: 'Economics and public finance',
-        icon: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&h=350&fit=crop&q=80',
-        description: 'Economic policies, fiscal management, and financial planning strategies'
-      },
-      {
-        title: 'Rural Development & District Planning',
-        icon: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=500&h=350&fit=crop&q=80',
-        description: 'Rural development programs and district-level planning initiatives'
-      },
-      {
-        title: 'IT & Deep Tech',
-        icon: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&h=350&fit=crop&q=80',
-        description: 'Information technology and emerging technology adoption and policies'
-      }
-    ]
+    panelItems: ADMIN_SECTORS.map(sector => ({
+      title: sector.label,
+      icon: SECTOR_ICON_MAP[sector.label] || 'assets/sectors/default.webp',
+      description: SECTOR_DESCRIPTION_MAP[sector.label] || sector.value
+    })) as DropdownCard[]
   },
   {
     label: 'Resources',

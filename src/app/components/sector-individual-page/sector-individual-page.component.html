@@ -1,0 +1,119 @@
+<div class="sector-individual-container">
+  <div class="sector-layout">
+    <!-- Sidebar with all sectors -->
+    <aside class="sectors-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">🌐</div>
+        <h2 class="sidebar-title">Sectors</h2>
+      </div>
+      <div class="sectors-list">
+        <div 
+          *ngFor="let sector of allSectors"
+          class="sector-item"
+          [class.active]="sector.label === sectorName"
+          [style.backgroundImage]="sector.label === sectorName ? 'url(' + sector.icon + ')' : 'none'"
+          (click)="navigateToSector(sector.label)"
+          [title]="sector.label"
+        >
+          <span class="sector-name">{{ sector.label }}</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content area -->
+    <main class="sector-main-content">
+      <!-- Two Column Layout -->
+      <div class="content-sections">
+        <!-- Best Practices Section -->
+        <section class="best-practices-section">
+          <div class="section-header">
+            <h2 class="section-title">Best Practices</h2>
+          </div>
+          <div class="best-practices-container">
+            <ng-container *ngIf="bestPracticesLoading; else loadedPractices">
+              <div class="loading-message">
+                <div class="spinner"></div>
+                <p>Loading best practices...</p>
+              </div>
+            </ng-container>
+            <ng-template #loadedPractices>
+              <ng-container *ngIf="filteredPractices.length > 0; else noData">
+              <div class="practices-grid">
+                <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice)" [class.has-file]="practice.fileUrl">
+                  <div class="practice-card-image">
+                    <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">
+                    <div class="practice-overlay"></div>
+                  </div>
+                  <div class="practice-card-content">
+                    <span class="practice-badge" *ngIf="practice.sectors">{{ practice.sectors }}</span>
+                    <h3>{{ practice.name }}</h3>
+                    <div class="practice-footer">
+                      <div class="practice-meta">
+                        <span class="meta-item" [title]="getLocationDisplay(practice)">
+                          <i class="pi pi-map-marker"></i>
+                          <span class="meta-text">{{ getLocationDisplay(practice) }}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #noData>
+              <div class="no-data-message">
+                <div style="margin-top: 0.5rem; font-weight: 500; color: #888;text-align: center; font-size: 1rem;padding-top: 30px;">No Best Practices Found</div>
+              </div>
+            </ng-template>
+            </ng-template>
+          </div>
+        </section>
+
+        <!-- Policies Section -->
+        <section class="policies-section">
+          <div class="section-header">
+            <h2 class="section-title">Policies</h2>
+          </div>
+          <div class="policies-container">
+            <ng-container *ngIf="policiesLoading; else loadedPolicies">
+              <div class="loading-message">
+                <div class="spinner"></div>
+                <p>Loading policies...</p>
+              </div>
+            </ng-container>
+            <ng-template #loadedPolicies>
+              <ng-container *ngIf="filteredPolicies.length > 0; else noPolicies">
+              <div class="policies-grid">
+                <div *ngFor="let policy of filteredPolicies" class="policy-card" (click)="openPolicyFile(policy)" [class.has-file]="policy.fileUrl">
+                  <div class="policy-card-image">
+                    <img [src]="getPolicyImage(policy)" [alt]="policy.name" (error)="onImageError($event)">
+                    <div class="policy-overlay"></div>
+                  </div>
+                  <div class="policy-card-content">
+                    <span class="policy-badge" *ngIf="policy.sectors">{{ policy.sectors }}</span>
+                    <h3>{{ policy.name }}</h3>
+                    <div class="policy-footer">
+                      <div class="policy-meta">
+                        <span class="meta-item" [title]="getLocationDisplay(policy)">
+                          <i class="pi pi-map-marker"></i>
+                          <span class="meta-text">{{ getLocationDisplay(policy) }}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #noPolicies>
+              <div class="no-data-message">
+                <div style="margin-top: 0.5rem; font-weight: 500; color: #888;text-align: center; font-size: 1rem;padding-top: 30px;">No Policies Found</div>
+              </div>
+            </ng-template>
+            </ng-template>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+

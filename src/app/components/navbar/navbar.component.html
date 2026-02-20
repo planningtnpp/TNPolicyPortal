@@ -35,15 +35,17 @@
               *ngFor="let p of item.panelItems"
               (click)="onPanelCardClick(p); $event.stopPropagation()"
               role="button"
+              [style.backgroundImage]="item.label === 'Sectors' ? 'url(' + p.icon + ')' : 'none'"
+              [class.sectors-card]="item.label === 'Sectors'"
             >
               <div class="card-content">
                 <div class="card-header">
                   <h3>{{ p.title }}</h3>
                   <span class="arrow-right">➜</span>
                 </div>
-                <p class="card-description">{{ p.description }}</p>
+                <p class="card-description" *ngIf="item.label !== 'Sectors'">{{ p.description }}</p>
               </div>
-              <img [src]="p.icon" [alt]="p.title" class="card-icon" />
+              <img *ngIf="item.label !== 'Sectors'" [src]="p.icon" [alt]="p.title" class="card-icon" />
             </div>
           </div>
         </div>
