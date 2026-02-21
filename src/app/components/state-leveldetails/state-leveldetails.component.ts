@@ -84,7 +84,7 @@ export class StateLeveldetailsComponent {
     this.selectedStateName = stateName;
 
     // Fetch data from NITI Aayog API
-    try {
+   /* try {
       const encodedStateName = encodeURIComponent(stateName);
       const nitiUrl = `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`;
       const response = await firstValueFrom(this.http.get<any>(nitiUrl));
@@ -99,7 +99,7 @@ export class StateLeveldetailsComponent {
       }
     } catch (error) {
       console.error('Error fetching state data from NITI:', error);
-    }
+    } */
   }
 
     navigateToBestPractices(): void {

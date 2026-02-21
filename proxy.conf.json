@@ -1,6 +1,6 @@
 {
   "/tnpp": {
-    "target": "http://ec2-13-51-167-150.eu-north-1.compute.amazonaws.com:8080",
+    "target": "https://api.tnpolicyportal.com",
     "secure": false,
     "changeOrigin": true,
     "pathRewrite": {
