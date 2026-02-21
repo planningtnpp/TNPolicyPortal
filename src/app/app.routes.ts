@@ -12,6 +12,7 @@ import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { AboutUsComponent } from './components/about-us/about-us.component';
 import { SectorIndividualPageComponent } from './components/sector-individual-page/sector-individual-page.component';
 import { CustomgoogleformComponent } from './customgoogleform/customgoogleform';
+import { DynamicgoogleformComponent } from './dynamicgoogleform/dynamicgoogleform';
 
 export const routes: Routes = [
 	{ path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -26,6 +27,6 @@ export const routes: Routes = [
 	{ path: 'admin', component: AdminConsoleComponent, canActivate: [AuthGuard] },
 	{ path: 'policies', component: PoliciesComponent },
 	{ path: 'dashboard', component: DashboardComponent },
-	{ path: 'customgoogleform', component: CustomgoogleformComponent }
+	{ path: 'customgoogleform', component: DynamicgoogleformComponent }
 
 ];
