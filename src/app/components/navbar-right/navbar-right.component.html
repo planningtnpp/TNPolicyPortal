@@ -1,14 +1,12 @@
 <div class="navbar-right">
   <!-- <button class="icon-btn" title="Toggle theme" (click)="toggleTheme()">{{ isDark ? '☀️' : '🌙' }}</button> -->
   
-  <a
-      href="https://docs.google.com/forms/d/e/1FAIpQLSc8SBbCsJWppIDeD5eNakB5IE3YwGSDFnAd6p-aSREm3TKtlQ/viewform"
+  <button
       class="building-block-book-link"
-      target="_blank"
-      rel="noopener noreferrer"
+      (click)="navigateToBookingForm()"
     >
     <span> Book your Visit!</span>
-  </a>
+  </button>
 
   <!-- When authenticated: show user button with dropdown menu -->
   <div *ngIf="isAuthenticated" class="user-menu-container">

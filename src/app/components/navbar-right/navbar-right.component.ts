@@ -158,4 +158,8 @@ export class NavbarRightComponent implements OnInit {
     this.showCreateUserDialog = false;
     this.showUserMenu = false;
   }
+
+  navigateToBookingForm(): void {
+    this.router.navigate(['/customgoogleform']);
+  }
 }
