@@ -5,6 +5,16 @@ import { firstValueFrom } from 'rxjs';
 import { IndiaMapComponent } from '../india-map/india-map.component';
 import { StateCardComponent } from '../state-card/state-card.component';
 import { StatsService } from '../../services/stats.service';
+import { environment } from '../../../environments/environment';
+
+interface NitiStateResponse {
+  best_practices?: number;
+  policies?: number;
+  dataSets?: number;
+  starter_kits?: number;
+  forum?: number;
+  resources?: number;
+}
 
 @Component({
   selector: 'app-state-leveldetails',
@@ -21,6 +31,7 @@ export class StateLeveldetailsComponent {
   starterKitsData: number = 0;
   forumData: number = 0;
   resourcesData: number = 0;
+  private searchApiUrl = environment.searchApiUrl;
 
   constructor(
     public statsService: StatsService,
@@ -84,10 +95,15 @@ export class StateLeveldetailsComponent {
     this.selectedStateName = stateName;
 
     // Fetch data from NITI Aayog API
-   /* try {
-      const encodedStateName = encodeURIComponent(stateName);
-      const nitiUrl = `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`;
-      const response = await firstValueFrom(this.http.get<any>(nitiUrl));
+  try {
+    const encodedStateName = encodeURIComponent(stateName);
+    const nitiUrl = `${this.searchApiUrl}/fetchFromS3`;
+      const payload = {
+        externalURL: `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`
+      };
+      const response = await firstValueFrom(
+        this.http.post<NitiStateResponse>(nitiUrl, payload, { responseType: 'json' })
+      );
       if (response) {
         // Update global variables with NITI API response
         this.bestPracticesData = response.best_practices || 0;
@@ -99,7 +115,7 @@ export class StateLeveldetailsComponent {
       }
     } catch (error) {
       console.error('Error fetching state data from NITI:', error);
-    } */
+    } 
   }
 
     navigateToBestPractices(): void {

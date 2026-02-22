@@ -20,6 +20,27 @@
   position: relative;
 }
 
+
+/* Standard phones */
+@media (max-width: 768px) {
+  .best-practices-hero {
+    min-height: calc(100vh - 382px) !important;
+  }
+  .hero-side {
+  min-height: 0 !important;
+}
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .best-practices-hero {
+    min-height: calc(100vh - 382px) !important;
+  }
+  .hero-side {
+  min-height: 0 !important;
+}
+}
+
 @keyframes practiceGradientShift {
   0% {
     background-position: 0% 50%;

@@ -9,7 +9,7 @@ import { SectorsGalleryComponent } from '../sectors-gallery/sectors-gallery.comp
 @Component({
     selector: 'app-policies',
     standalone: true,
-    imports: [CommonModule, AdminConsoleComponent, SectorsGalleryComponent],
+    imports: [CommonModule, AdminConsoleComponent],
     templateUrl: './policies.component.html',
     styleUrls: ['./policies.component.scss']
 })

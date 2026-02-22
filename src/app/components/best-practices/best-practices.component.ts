@@ -11,7 +11,7 @@ import { NAVBAR_ITEMS } from '../navbar/navbar.model';
 @Component({
   selector: 'app-best-practices',
   standalone: true,
-  imports: [CommonModule, AdminConsoleComponent, SectorsGalleryComponent],
+  imports: [CommonModule, AdminConsoleComponent],
   templateUrl: './best-practices.component.html',
   styleUrl: './best-practices.component.scss'
 })

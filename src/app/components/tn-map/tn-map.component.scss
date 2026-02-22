@@ -45,11 +45,13 @@
   .tn-map-responsive-layout {
     flex-direction: column;
     align-items: stretch;
+        padding-left: 0;
   }
   .tn-map-right-panel {
     max-width: 100%;
     width: 100%;
     align-items: stretch;
+    max-height: 100%;
   }
   .tn-map-card-grid {
     grid-template-columns: 1fr;

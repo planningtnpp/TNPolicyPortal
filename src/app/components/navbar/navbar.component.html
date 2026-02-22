@@ -40,7 +40,7 @@
             >
               <div class="card-content">
                 <div class="card-header">
-                  <h3>{{ p.title }}</h3>
+                  <h3 class="navbar-title">{{ p.title }}</h3>
                   <span class="arrow-right">➜</span>
                 </div>
                 <p class="card-description" *ngIf="item.label !== 'Sectors'">{{ p.description }}</p>
@@ -84,7 +84,7 @@
           <div class="panel-card-mobile" *ngFor="let p of item.panelItems" (click)="onPanelCardClick(p); toggleMobileMenu()">
             <div class="card-content">
               <div class="card-header">
-                <h3>{{ p.title }}</h3>
+                <h3 class="navbar-title">{{ p.title }}</h3>
                 <span class="arrow-right">➜</span>
               </div>
             </div>

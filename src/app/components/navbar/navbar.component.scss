@@ -1243,10 +1243,18 @@
   }
 }
 
+@media (max-width: 900px) {
+    .navbar-title {
+    color: white !important;
+  }
+}
+
 @media (max-width: 768px) {
   .navbar {
     padding: 10px 14px;
   }
+
+
 
   .navbar-title-section {
     max-width: 45vw;
@@ -1298,8 +1306,8 @@
   .mobile-menu-icon {
     display: flex;
     position: absolute;
-    left: 16px;
-    top: 16px;
+    left: 222px;
+    top: 0;
   }
   .navbar-left .menu {
     display: none !important;
