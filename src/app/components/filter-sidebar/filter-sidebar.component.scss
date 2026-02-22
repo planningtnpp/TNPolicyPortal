@@ -1,4 +1,4 @@
-@import './variables.scss';
+@use './variables' as *;
 // Import modern fonts from Google Fonts
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -451,11 +451,6 @@
     margin-left: 0;
   }
 
-
-
-  .programmes-sidebar .filter-section {
-
-  }
 }
 
 @media (max-width: 768px) {

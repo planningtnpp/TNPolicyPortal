@@ -84,7 +84,7 @@ export class OverviewComponent implements OnInit {
     img.onerror = () => {
       console.error('Failed to load background image');
     };
-    img.src = 'assets/home_landing.png?v=' + Date.now();
+    img.src = 'assets/home_landing.webp';
   }
 
 

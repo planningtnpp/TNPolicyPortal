@@ -24,6 +24,25 @@ export class NavbarComponent implements OnInit {
     // Initialization is now handled by NavbarRightComponent
   }
 
+  onMobileNavClick(item: NavItem) {
+  // If no dropdown → treat as navigation
+  if (!item.hasDropdown) {
+    if (item.label === 'Home') {
+      this.router.navigateByUrl('/');
+    } 
+    else if (item.label === 'About Us') {
+      this.router.navigateByUrl('/about-us');
+    }
+
+    this.isMobileMenuOpen = false;
+    return;
+  }
+
+  // If dropdown → toggle accordion
+  this.mobileDropdownOpen =
+    this.mobileDropdownOpen === item.label ? null : item.label;
+}
+
   // Navigate to home on logo/title click
   navigateToHome() {
     this.router.navigate(['/home']);

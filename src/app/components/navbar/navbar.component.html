@@ -74,7 +74,7 @@
 <!-- Mobile dropdown menu -->
 <div class="mobile-dropdown" *ngIf="isMobileMenuOpen">
   <ng-container *ngFor="let item of navItems">
-    <div class="mobile-nav-item" (click)="mobileDropdownOpen = (mobileDropdownOpen === item.label ? null : item.label)">
+    <div class="mobile-nav-item" (click)="onMobileNavClick(item)">
       {{ item.label }}
       <span *ngIf="item.hasDropdown">▼</span>
     </div>

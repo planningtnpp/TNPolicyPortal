@@ -23,7 +23,7 @@ export class AuthGuard implements CanActivate {
 
   // Wait for the background image to load
   private waitForBackgroundImageLoad(): void {
-    const imageUrl = 'assets/home_landing.jpeg';
+    const imageUrl = 'assets/home_landing.webp';
     const img = new Image();
     
     img.onload = () => {
