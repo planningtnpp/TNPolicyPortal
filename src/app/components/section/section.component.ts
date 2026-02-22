@@ -38,6 +38,7 @@ import { StoriesComponent } from '../stories/stories.component';
 export class SectionComponent implements OnInit{
   mapReady = false;
   slides: string[] = ['overview', 'building'];
+  overviewImageLoaded = false;
 
   constructor(public nav: NavigationService, public statsService: StatsService,
      public sectorService: SectorService) {}
@@ -50,6 +51,10 @@ export class SectionComponent implements OnInit{
       console.error('Failed to initialize stats:', error);
     }
     console.log('Section Component Initialized', this.statsService.stats);
+  }
+
+  onOverviewImageLoaded(): void {
+    this.overviewImageLoaded = true;
   }
 
 }

@@ -296,8 +296,6 @@ private renderMap(geojson: any) {
           const districtMatch = this.isAllDistrictSelected() || (policy.district && policy.district.toLowerCase() === this.selectedDistrict.toLowerCase());
           // If sector is 'All', always match
           const sectorMatch = this.selectedSector === 'All' ? true : (policy.sectors && typeof policy.sectors === 'string' && policy.sectors.toLowerCase() === this.selectedSector.toLowerCase());
-          console.log('[Policy] District:', policy.district, '| Selected:', this.selectedDistrict, '| Match:', districtMatch);
-          console.log('[Policy] Sector:', policy.sectors, '| Selected:', this.selectedSector, '| Match:', sectorMatch);
           return districtMatch && sectorMatch;
         });
       }
