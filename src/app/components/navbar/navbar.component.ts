@@ -66,6 +66,8 @@ export class NavbarComponent implements OnInit {
     if (label === 'Home') {
       this.router.navigateByUrl('/');
       this.hoveredDropdown = null;
+      this.mobileDropdownOpen = null;
+      this.isMobileMenuOpen = false;
       return;
     }
 
@@ -83,12 +85,16 @@ export class NavbarComponent implements OnInit {
       }
       this.router.navigateByUrl('/admin');
       this.hoveredDropdown = null;
+      this.mobileDropdownOpen = null;
+      this.isMobileMenuOpen = false;
       return;
     }
 
     if (label === 'dashboard') {
       this.router.navigateByUrl('/analytics');
       this.hoveredDropdown = null;
+      this.mobileDropdownOpen = null;
+      this.isMobileMenuOpen = false;
       return;
     }
 
@@ -120,19 +126,33 @@ export class NavbarComponent implements OnInit {
            typeof items[0] === 'string';
   }
 
-  // when a panel card is clicked (e.g. Best Practices), navigate appropriately
-  onPanelCardClick(p: DropdownCard) {
+  // when a list-panel item (e.g. a state name) is clicked
+  onListItemClick(parentLabel: string, value: string, event: MouseEvent): void {
+    event.stopPropagation();
+
+    // TODO: add navigation logic here if required, based on parentLabel/value
+
+    // Close all menus/dropdowns after any list item click
+    this.hoveredDropdown = null;
+    this.mobileDropdownOpen = null;
+    this.isMobileMenuOpen = false;
+  }
+
+  // when a panel card is clicked (e.g. Best Practices or a Sector), navigate appropriately
+  onPanelCardClick(p: DropdownCard, parentLabel?: string) {
     const title = (p?.title || '').toLowerCase();
-    
-    // Check if this is from the Sectors panel by checking the current hovered dropdown
-    if (this.hoveredDropdown === 'Sectors') {
+    const sourceLabel = (parentLabel || this.hoveredDropdown || '').toLowerCase();
+
+    // Sectors panel (desktop or mobile)
+    if (sourceLabel === 'sectors') {
       const sectorName = encodeURIComponent(p.title);
       this.router.navigate(['/sector', sectorName]);
       this.hoveredDropdown = null;
+      this.mobileDropdownOpen = null;
       this.isMobileMenuOpen = false;
       return;
     }
-    
+
     if (title.includes('best practice') || title.includes('best practices')) {
       this.router.navigateByUrl('/best-practices');
     } else if (title.includes('policy')) {
@@ -146,6 +166,8 @@ export class NavbarComponent implements OnInit {
     }
     // close dropdown after selection
     this.hoveredDropdown = null;
+    this.mobileDropdownOpen = null;
+    this.isMobileMenuOpen = false;
   }
 
   // 🔥 Close dropdown when user clicks outside navbar dropdown
@@ -159,6 +181,14 @@ export class NavbarComponent implements OnInit {
     if (!clickedInsideNavbar && !clickedInsideDropdown) {
       this.hoveredDropdown = null;
     }
+  }
+
+  // Close all navbar menus when notified from sibling components (e.g., navbar-right)
+  @HostListener('window:closeNavbarMenus')
+  onCloseNavbarMenus() {
+    this.hoveredDropdown = null;
+    this.mobileDropdownOpen = null;
+    this.isMobileMenuOpen = false;
   }
 }
 

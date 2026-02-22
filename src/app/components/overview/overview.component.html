@@ -7,12 +7,13 @@
       (load)="onImageLoad()"
     />
   </div>
-  <div class="overview-content" *ngIf="backgroundLoaded" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 100%; gap: 2rem;">
-  <div style="text-align: center;"> 
-   <h1 class="overview-main-title">TAMILNADU POLICY PORTAL</h1></div>
-    <h2 class="overview-subtitle">A unified digital platform for policy documents, best practices,<br>
+  <div class="overview-content" *ngIf="backgroundLoaded">
+    <h1 class="overview-main-title">TAMILNADU POLICY PORTAL</h1>
+    <h2 class="overview-subtitle">
+      A unified digital platform for policy documents, best practices,<br>
       and data driven insights enabling informed governance<br>
-      and evidence based decision making</h2>
+      and evidence based decision making
+    </h2>
     <div class="overview-stats">
       <div class="overview-stat">
         <div class="stat-value" (click)="navigateTo('best-practices')">{{ 

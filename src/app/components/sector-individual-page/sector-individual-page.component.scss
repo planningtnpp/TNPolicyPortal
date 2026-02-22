@@ -50,7 +50,11 @@ $shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.15);
   }
 
   @media (max-width: 768px) {
-    display: none;
+    position: relative;
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    box-shadow: none;
   }
 }
 

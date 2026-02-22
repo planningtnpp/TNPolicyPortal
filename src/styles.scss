@@ -16,6 +16,20 @@ html, body {
 	letter-spacing: 0.3px;
 }
 
+@media (max-width: 768px) {
+
+  /* Disable swipe detection layer */
+  .p-carousel .p-carousel-items-content {
+    pointer-events: none;
+  }
+
+  /* But allow interaction inside slide content */
+  .p-carousel .p-carousel-item {
+    pointer-events: auto;
+  }
+
+}
+
 *,
 *::before,
 *::after {

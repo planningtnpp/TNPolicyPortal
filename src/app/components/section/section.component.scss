@@ -204,7 +204,6 @@ app-section {
 
   /* On mobile, allow vertical page scroll instead of swipe-changing slides */
   @media (max-width: 768px) {
-    .p-carousel,
     .p-carousel-items-content {
       touch-action: pan-y !important;
     }
@@ -217,6 +216,11 @@ app-section {
     transform: translateY(-50%) !important;
     z-index: 3 !important;
     display: none !important;
+
+    /* When interacting with prev/next buttons on mobile, don't scroll the page */
+    @media (max-width: 768px) {
+      touch-action: none !important;
+    }
   }
 
   .p-carousel-prev-button {

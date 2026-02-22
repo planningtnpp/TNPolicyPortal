@@ -9,9 +9,16 @@
 .overview-hero {
   position: relative;
   width: 100%;
-  /* Fill viewport at 16:9 while accounting for fixed navbar height */
-  // min-height: calc(min((100vh - var(--header-navbar-height)), (100vw * 9 / 16)));
   display: flex;
+  align-items: center;
+
+  /* Give the hero a healthy height so the image fills nicely */
+  min-height: 420px;
+
+  @media (max-width: 768px) {
+    /* On mobile, let the hero roughly fill the viewport below the navbar */
+    min-height: calc(100vh - var(--header-navbar-height));
+  }
 }
 
 .overview-hero-bg {
@@ -26,11 +33,36 @@
   height: 100%;
   object-fit: cover;
   display: block;
+
+  @media (max-width: 768px) {
+    /* Slightly zoom the artwork on mobile so it visually fills the hero */
+    transform: scale(1.2);
+    transform-origin: center top;
+  }
 }
 
 .overview-content {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 3rem 3rem;
+  max-width: 900px;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 2.5rem 1.5rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    padding: 2rem 1rem;
+    gap: 1.25rem;
+  }
 }
 
 @keyframes fadeIn {
@@ -50,23 +82,55 @@
   text-shadow: none;
 }
 
-.overview-content h1 {
+.overview-main-title {
   /* Responsive heading size: grows/shrinks with viewport width */
-  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
   font-weight: 800;
   letter-spacing: 0.06em;
+  margin: 0;
 
+  @media (max-width: 480px) {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+  }
 }
 
 .overview-subtitle {
   color: #1b333b;
   text-shadow: none;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+
+  @media (max-width: 768px) {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
 }
 
 .overview-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 480px) {
+    gap: 1rem;
+  }
+
   .stat-value {
-    color: #1b333b;
+    color: #143d60;
     font-weight: 800;
+    font-size: 1.4rem;
     cursor: pointer;
     transition: color 0.3s ease, transform 0.3s ease;
     // text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -78,11 +142,28 @@
   }
 
   .stat-label {
-    color: #1b333b;
+    color: #455a64;
     font-weight: 600;
     letter-spacing: 0.5px;
-    font-size: 13px;
+    font-size: 0.8rem;
     // text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.overview-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 90px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+
+  @media (max-width: 768px) {
+    padding: 0.4rem 0.8rem;
+  }
+
+  @media (max-width: 768px) {
+    align-items: center;
   }
 }
 
@@ -565,7 +646,6 @@
   @media (max-width: 600px) {
     max-width: 100%;
     max-width: 350px;
-    height: 220px;
   }
 
   @media (max-width: 480px) {
@@ -916,7 +996,6 @@
 /* --- Modern Hero Section Styling (from best practices) --- */
 .overview-hero {
   position: relative;
-  padding: 48px 28px;
   padding-top: 35px;
   /* Fixed hero height so background image appears same size on all screens */
   min-height: 100vh;
@@ -1004,7 +1083,6 @@
 @media (max-width: 600px) {
   .overview-hero {
     padding: 24px 0 16px 0;
-    min-height: 220px;
   }
   .overview-content {
     padding: 0 8px;

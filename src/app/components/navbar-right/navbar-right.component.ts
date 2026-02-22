@@ -67,6 +67,15 @@ export class NavbarRightComponent implements OnInit {
     });
   }
 
+  // Notify the main navbar to close any open menus/mobile panels
+  private closeNavbarMenus(): void {
+    try {
+      window.dispatchEvent(new CustomEvent('closeNavbarMenus'));
+    } catch {
+      // ignore if window is not available
+    }
+  }
+
   // Get native element for event listening
   private getNativeElement() {
     return (this as any).elementRef?.nativeElement || document.querySelector('app-navbar-right') || {};
@@ -88,6 +97,7 @@ export class NavbarRightComponent implements OnInit {
   toggleUserPanel(event: any) {
     event.stopPropagation();
     event.preventDefault();
+    this.closeNavbarMenus();
     this.showUserMenu = !this.showUserMenu;
     
     // Calculate dropdown position based on button location
@@ -160,6 +170,7 @@ export class NavbarRightComponent implements OnInit {
   }
 
   navigateToBookingForm(): void {
+    this.closeNavbarMenus();
     this.router.navigate(['/customgoogleform']);
   }
 }

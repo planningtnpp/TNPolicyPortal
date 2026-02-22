@@ -1,7 +1,7 @@
 <app-custom-loader *ngIf="statsService.loading"></app-custom-loader>
 <div class="section-container" *ngIf="!statsService.loading">
   <div class="animated-bg"></div>
-  <p-carousel
+  <!-- <p-carousel
     [value]="slides"
     [numVisible]="1"
     [numScroll]="1"
@@ -25,8 +25,16 @@
 
       </ng-container>
     </ng-template>
-  </p-carousel>
-        <div style="margin-top: 8%;">
+  </p-carousel> -->
+        <div>
+          <app-overview></app-overview>
+        </div> <div style="margin-top: 8%;">
+           <app-building-block
+            title="Building Block Title"
+            description="This is a sample description for the building block component."
+            icon="assets/img/education.png"
+          ></app-building-block>
+        </div> <div style="margin-top: 8%;">
           <app-tn-map></app-tn-map>
         </div>
         <!-- <div style="margin-top: 8%;">

@@ -30,10 +30,10 @@
           *ngIf="hoveredDropdown === item.label && isCardPanel(item.panelItems)"
         >
           <div class="panel-grid">
-          <div 
+            <div 
               class="panel-card" 
               *ngFor="let p of item.panelItems"
-              (click)="onPanelCardClick(p); $event.stopPropagation()"
+              (click)="onPanelCardClick(p, item.label); $event.stopPropagation()"
               role="button"
               [style.backgroundImage]="item.label === 'Sectors' ? 'url(' + p.icon + ')' : 'none'"
               [class.sectors-card]="item.label === 'Sectors'"
@@ -58,7 +58,11 @@
           <h3 class="panel-title">Explore {{ item.label }}</h3>
 
           <div class="states-grid-4rows">
-            <div class="state-item" *ngFor="let s of item.panelItems">
+            <div
+              class="state-item"
+              *ngFor="let s of item.panelItems"
+              (click)="onListItemClick(item.label, s, $event)"
+            >
               {{ s }}
               <span class="right-arrow">➜</span>
             </div>
@@ -81,7 +85,7 @@
     <div *ngIf="mobileDropdownOpen === item.label">
       <div *ngIf="isCardPanel(item.panelItems)">
         <div class="panel-grid-mobile">
-          <div class="panel-card-mobile" *ngFor="let p of item.panelItems" (click)="onPanelCardClick(p); toggleMobileMenu()">
+          <div class="panel-card-mobile" *ngFor="let p of item.panelItems" (click)="onPanelCardClick(p, item.label)">
             <div class="card-content">
               <div class="card-header">
                 <h3 class="navbar-title">{{ p.title }}</h3>
@@ -93,7 +97,7 @@
       </div>
       <div *ngIf="isListPanel(item.panelItems)">
         <div class="states-grid-mobile">
-          <div class="state-item-mobile" *ngFor="let s of item.panelItems" (click)="toggleMobileMenu()">
+          <div class="state-item-mobile" *ngFor="let s of item.panelItems" (click)="onListItemClick(item.label, s, $event)">
             {{ s }}
             <span class="right-arrow">➜</span>
           </div>
