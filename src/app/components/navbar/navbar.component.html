@@ -1,13 +1,6 @@
 <nav class="navbar">
   <div class="navbar-left">
     <img src="assets/Logo.png" alt="Tamil Nadu Logo" class="logo" (click)="navigateToHome()" style="cursor: pointer;" />
-<!--     
-    <div class="navbar-title-section" (click)="navigateToHome()" style="cursor: pointer;">
-      <div class="govt-title">Government of Tamil Nadu</div>
-      <div class="portal-title">Policy Portal</div>
-    </div> -->
-
-    <!-- Hamburger icon for mobile -->
     <div class="mobile-menu-icon" (click)="toggleMobileMenu()">
       <span class="bar"></span>
       <span class="bar"></span>
@@ -72,7 +65,9 @@
       </li>
     </ul>
   </div>
+  <div class="navbar-right-desktop">
     <app-navbar-right></app-navbar-right>
+  </div>
 </nav>
 
 <!-- Mobile dropdown menu -->

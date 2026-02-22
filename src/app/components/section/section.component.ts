@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationService } from '../../services/navigation.service';
 import { SectorService } from '../../services/sector.service';
@@ -10,7 +10,6 @@ import { CustomLoaderComponent } from '../custom-loader/custom-loader.component'
 import { StatsService } from '../../services/stats.service';
 import { GraphsComponent } from '../graphs/graphs.component';
 import { BuildingBlockComponent } from '../building-block/building-block.component';
-import { CarouselModule } from 'primeng/carousel';
 import { SdggoalsComponent } from '../sdggoals/sdggoals.component';
 import { StateLeveldetailsComponent } from '../state-leveldetails/state-leveldetails.component';
 import { BestPracticesStoriesComponent } from '../best-practices-stories/best-practices-stories.component';
@@ -21,7 +20,6 @@ import { StoriesComponent } from '../stories/stories.component';
   standalone: true,
   imports: [
     CommonModule,
-    CarouselModule,
     OverviewComponent,
     TnMapComponent,
     CustomLoaderComponent,
@@ -29,16 +27,17 @@ import { StoriesComponent } from '../stories/stories.component';
     BuildingBlockComponent,
     SdggoalsComponent,
     StateLeveldetailsComponent,
-    // BestPracticesStoriesComponent,
     StoriesComponent
   ],
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })
-export class SectionComponent implements OnInit{
+export class SectionComponent implements OnInit, OnDestroy {
   mapReady = false;
   slides: string[] = ['overview', 'building'];
   overviewImageLoaded = false;
+  activeSlideIndex = 0;
+  autoSlideTimer: any;
 
   constructor(public nav: NavigationService, public statsService: StatsService,
      public sectorService: SectorService) {}
@@ -51,6 +50,39 @@ export class SectionComponent implements OnInit{
       console.error('Failed to initialize stats:', error);
     }
     console.log('Section Component Initialized', this.statsService.stats);
+    this.startHeroAutoSlide();
+  }
+
+  ngOnDestroy(): void {
+    this.stopHeroAutoSlide();
+  }
+
+  startHeroAutoSlide(): void {
+    this.autoSlideTimer = setInterval(() => {
+      this.nextHeroSlide();
+    }, 100000);
+  }
+
+  stopHeroAutoSlide(): void {
+    if (this.autoSlideTimer) {
+      clearInterval(this.autoSlideTimer);
+    }
+  }
+
+  nextHeroSlide(): void {
+    this.activeSlideIndex = (this.activeSlideIndex + 1) % this.slides.length;
+  }
+
+  prevHeroSlide(): void {
+    this.activeSlideIndex = (this.activeSlideIndex - 1 + this.slides.length) % this.slides.length;
+  }
+
+  goToHeroSlide(index: number): void {
+    this.activeSlideIndex = index;
+  }
+
+  get activeSlide(): string {
+    return this.slides[this.activeSlideIndex];
   }
 
   onOverviewImageLoaded(): void {
@@ -58,5 +90,3 @@ export class SectionComponent implements OnInit{
   }
 
 }
-
- 

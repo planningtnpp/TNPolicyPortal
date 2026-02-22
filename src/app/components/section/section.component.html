@@ -1,55 +1,51 @@
 <app-custom-loader *ngIf="statsService.loading"></app-custom-loader>
 <div class="section-container" *ngIf="!statsService.loading">
   <div class="animated-bg"></div>
-  <!-- <p-carousel
-    [value]="slides"
-    [numVisible]="1"
-    [numScroll]="1"
-    [circular]="true"
-    [autoplayInterval]="100000"
-  >
-    <ng-template let-slide pTemplate="item">
-      <ng-container [ngSwitch]="slide">
-        <div *ngSwitchCase="'overview'">
-          <app-overview></app-overview>
-        </div>
+  
+  <!-- Custom Hero Carousel -->
+  <div class="hero-carousel">
+    <button type="button" class="hero-nav hero-nav-prev" (click)="prevHeroSlide()">‹</button>
+    <button type="button" class="hero-nav hero-nav-next" (click)="nextHeroSlide()">›</button>
 
-        <div *ngSwitchCase="'building'">
-          <app-building-block
-            title="Building Block Title"
-            description="This is a sample description for the building block component."
-            icon="assets/img/education.png"
-          ></app-building-block>
-        </div>
+    <div class="hero-slide" *ngIf="activeSlide === 'overview'">
+      <app-overview></app-overview>
+    </div>
 
+    <div class="hero-slide" *ngIf="activeSlide === 'building'">
+      <app-building-block
+        title="Building Block Title"
+        description="This is a sample description for the building block component."
+        icon="assets/img/education.png"
+      ></app-building-block>
+    </div>
 
-      </ng-container>
-    </ng-template>
-  </p-carousel> -->
-        <div>
-          <app-overview></app-overview>
-        </div> <div style="margin-top: 8%;">
-           <app-building-block
-            title="Building Block Title"
-            description="This is a sample description for the building block component."
-            icon="assets/img/education.png"
-          ></app-building-block>
-        </div> <div style="margin-top: 8%;">
-          <app-tn-map></app-tn-map>
-        </div>
-        <!-- <div style="margin-top: 8%;">
-          <app-best-practices-stories></app-best-practices-stories>
-        </div> -->
-        <div style="margin-top: 8%;">
-          <app-stories></app-stories>
-        </div>
-        <div style="margin-top: 8%;">
-          <app-state-leveldetails></app-state-leveldetails>
-        </div>
-        <div style="margin-top: 8%;">
-          <app-graphs [stats]="statsService.stats"></app-graphs>
-        </div>
-        <div style="margin-top: 8%;">
-          <app-sdggoals></app-sdggoals>
-        </div>
+    <div class="hero-carousel-controls">
+      <button *ngFor="let slide of slides; let i = index"
+              type="button"
+              class="hero-dot"
+              [class.active]="i === activeSlideIndex"
+              (click)="goToHeroSlide(i)">
+      </button>
+    </div>
+  </div>
+
+  <div style="margin-top: 8%;">
+    <app-tn-map></app-tn-map>
+  </div>
+
+  <div style="margin-top: 8%;">
+    <app-stories></app-stories>
+  </div>
+
+  <div style="margin-top: 8%;">
+    <app-state-leveldetails></app-state-leveldetails>
+  </div>
+
+  <div style="margin-top: 8%;">
+    <app-graphs [stats]="statsService.stats"></app-graphs>
+  </div>
+
+  <div>
+    <app-sdggoals></app-sdggoals>
+  </div>
 </div>

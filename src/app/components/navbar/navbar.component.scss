@@ -8,6 +8,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: nowrap;
   height: var(--header-navbar-height);
   left: 0;
   right: 0;
@@ -23,6 +24,12 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  position: relative;
+  flex-shrink: 0;
+
+  @media (max-width: 900px) {
+    gap: 12px;
+  }
 }
 
 .logo {
@@ -32,6 +39,16 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
   transition: transform 0.3s ease;
   flex-shrink: 0;
+
+  @media (max-width: 900px) {
+    width: 45px;
+    height: 45px;
+  }
+
+  @media (max-width: 480px) {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .logo:hover {
@@ -134,6 +151,8 @@
   font-size: 16px;
   align-items: center;
   overflow: visible;
+  flex-shrink: 1;
+  flex-wrap: nowrap;
 
   @media (max-width: 1024px) {
     font-size: 15px;
@@ -216,6 +235,20 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* Hide navbar-right on mobile since it's in the mobile dropdown */
+.navbar-right-desktop {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
 }
 
 .font-control {
@@ -899,7 +932,6 @@
   }
 
   .navbar-left {
-    width: 100%;
     gap: 15px;
   }
 
@@ -972,13 +1004,12 @@
   }
 
   .navbar-left {
-    width: 100%;
     gap: 10px;
   }
 
   .logo {
     width: 35px;
-    height: 35px;
+    height: 50px;
   }
 
   .site-title {
@@ -1305,9 +1336,8 @@
 @media (max-width: 900px) {
   .mobile-menu-icon {
     display: flex;
-    position: absolute;
-    left: 222px;
-    top: 0;
+    order: -1;
+    margin-right: auto;
   }
   .navbar-left .menu {
     display: none !important;

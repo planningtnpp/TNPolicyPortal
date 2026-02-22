@@ -15,6 +15,10 @@
   overflow: hidden;
   position: relative;
 
+  @media (max-width: 900px) {
+    height: 150px;
+  }
+
   .footer-bg {
     position: absolute;
     bottom: 0;

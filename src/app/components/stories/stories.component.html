@@ -1,27 +1,52 @@
 <div class="stories">
-  <p-carousel
-    [value]="stories"
-    [numVisible]="1"
-    [numScroll]="1"
-    [circular]="true"
-    [autoplayInterval]="5000"
-    [showIndicators]="true"
-    [showNavigators]="true"
-    indicatorsPosition="bottom"
-    containerClass="carousel-container"
-    [responsiveOptions]="responsiveOptions"
-  >
-    <ng-template let-story pTemplate="item">
-      <div class="story-card">
-        <div class="story-card__image">
-          <img [src]="story.image" [alt]="story.title">
-        </div>
-        <div class="story-card__content">
-          <h3 class="story-card__title">{{ story.title }}</h3>
-          <p class="story-card__description">{{ story.description }}</p>
-          <a (click)="openStory(story, $event)" class="story-card__button">READ MORE</a>
+  <div class="carousel-wrapper">
+    <!-- Carousel Container -->
+    <div class="carousel-container">
+      <!-- Slide -->
+      <div *ngIf="activeStory" class="carousel-slide">
+        <div class="story-card">
+          <div class="story-card__image">
+            <img [src]="activeStory.image" [alt]="activeStory.title">
+          </div>
+          <div class="story-card__content">
+            <h3 class="story-card__title">{{ activeStory.title }}</h3>
+            <p class="story-card__description">{{ activeStory.description }}</p>
+            <a (click)="openStory(activeStory, $event)" class="story-card__button">READ MORE</a>
+          </div>
         </div>
       </div>
-    </ng-template>
-  </p-carousel>
+    </div>
+
+    <!-- Prev Button -->
+    <button 
+      type="button"
+      class="carousel-nav carousel-nav--prev" 
+      (click)="prevSlide()"
+      aria-label="Previous story"
+    >
+      ‹
+    </button>
+
+    <!-- Next Button -->
+    <button 
+      type="button"
+      class="carousel-nav carousel-nav--next" 
+      (click)="nextSlide()"
+      aria-label="Next story"
+    >
+      ›
+    </button>
+
+    <!-- Indicators -->
+    <div class="carousel-indicators">
+      <button 
+        *ngFor="let story of stories; let i = index"
+        type="button"
+        class="carousel-indicator"
+        [class.active]="i === activeSlideIndex"
+        (click)="goToSlide(i)"
+        [attr.aria-label]="'Go to slide ' + (i + 1)"
+      ></button>
+    </div>
+  </div>
 </div>

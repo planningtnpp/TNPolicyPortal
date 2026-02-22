@@ -18,6 +18,17 @@
   letter-spacing: 0.03em;
   transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
   white-space: nowrap;
+  flex-shrink: 0;
+
+  @media (max-width: 1024px) {
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 768px) {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+  }
 }
 
 .building-block-book-link:hover,
