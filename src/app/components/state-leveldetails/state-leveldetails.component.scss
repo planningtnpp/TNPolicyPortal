@@ -187,8 +187,13 @@
 
 @media (max-width: 600px) {
 	.state-cards {
-		flex-direction: column;
-		align-items: center;
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 525px) {
+	.state-cards {
+		grid-template-columns: repeat(1, 1fr);
 	}
 }
 

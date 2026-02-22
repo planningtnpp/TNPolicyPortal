@@ -202,6 +202,14 @@ app-section {
     position: relative;
   }
 
+  /* On mobile, allow vertical page scroll instead of swipe-changing slides */
+  @media (max-width: 768px) {
+    .p-carousel,
+    .p-carousel-items-content {
+      touch-action: pan-y !important;
+    }
+  }
+
   .p-carousel-prev-button,
   .p-carousel-next-button {
     position: absolute !important;

@@ -28,7 +28,6 @@
 
 .story-card {
   width: 135%;
-
   position: relative;
   z-index: 2;
   border-radius: 12px;
@@ -40,7 +39,7 @@
   animation: fadeInCard 0.8s ease-in-out forwards;
   
   &__image {
-        position: relative;
+    position: relative;
     left: 50px;
     top: 20%;
     flex: 0 0 40%;
@@ -141,11 +140,69 @@
 
 @media (max-width: 768px) {
   .story-card {
+    width: 100%;
+    min-height: auto;
     flex-direction: column;
-    
+    border-radius: 16px;
+    overflow: hidden;
+
     &__image {
-      flex: 0 0 250px;
-      min-height: 250px;
+      position: static;
+      left: 0;
+      top: 0;
+      flex: 0 0 auto;
+      min-height: 220px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      img {
+        width: 100%;
+        height: 125px;
+        max-width: 100%;
+      }
+    }
+
+    &__content {
+      padding: 1.25rem 1.25rem;
+      padding-left: 1.25rem;
+      left: 0;
+      background: #ffffff;
+      animation: none;
+    }
+
+    &__title {
+      font-size: 1.4rem;
+    }
+
+    &__description {
+      font-size: 0.95rem;
+      max-height: none;
+      -webkit-line-clamp: 4;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stories {
+    padding: 1.25rem 0.75rem;
+    min-height: auto;
+    background-attachment: scroll;
+  }
+
+  .story-card {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+
+    &__content {
+      padding: 1rem 1rem;
+    }
+
+    &__title {
+      font-size: 1.25rem;
+    }
+
+    &__description {
+      font-size: 0.9rem;
     }
   }
 }

@@ -24,6 +24,43 @@
   max-height: calc(100vh - 300px);
 }
 
+.tn-map-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+}
+
+.tn-map-dropdowns {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.tn-map-heading {
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: #1f3b4d;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.tn-map-no-data {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  color: #999;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .district-data-section{
   overflow-y: auto;
 }
@@ -56,6 +93,33 @@
   .tn-map-card-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .tn-map-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .tn-map-dropdowns {
+    width: 100%;
+  }
+
+  .tn-map-heading {
+    font-size: 1rem;
+  }
+  .district-select {
+    padding: 0.5rem 1rem !important;
+    width: 100%;
+  }
+
+  .tn-map-no-data {
+    min-height: 125px;
+    align-items: flex-start;
+    font-size: 1rem;
+    padding: 35px 0;
   }
 }
 

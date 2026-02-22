@@ -112,10 +112,9 @@ export class GraphsComponent implements OnInit {
               display: false,
               drawBorder: false
             },
+            // Hide y-axis title to avoid overlapping the graph on small screens
             title: {
-              display: true,
-              text: 'Sector',
-              color: textColor
+              display: false
             }
           }
         }
@@ -202,10 +201,9 @@ export class GraphsComponent implements OnInit {
               display: false,
               drawBorder: false
             },
+            // Hide y-axis title to avoid overlapping the graph on small screens
             title: {
-              display: true,
-              text: 'Sector',
-              color: textColor
+              display: false
             }
           }
         }

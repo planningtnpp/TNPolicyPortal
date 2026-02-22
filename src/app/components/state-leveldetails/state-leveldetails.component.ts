@@ -94,28 +94,28 @@ export class StateLeveldetailsComponent {
   async onStateSelected(stateName: string): Promise<void> {
     this.selectedStateName = stateName;
 
-    // Fetch data from NITI Aayog API
-  try {
-    const encodedStateName = encodeURIComponent(stateName);
-    const nitiUrl = `${this.searchApiUrl}/fetchFromS3`;
-      const payload = {
-        externalURL: `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`
-      };
-      const response = await firstValueFrom(
-        this.http.post<NitiStateResponse>(nitiUrl, payload, { responseType: 'json' })
-      );
-      if (response) {
-        // Update global variables with NITI API response
-        this.bestPracticesData = response.best_practices || 0;
-        this.policiesData = response.policies || 0;
-        this.dataSetsData = response.dataSets || 0;
-        this.starterKitsData = response.starter_kits || 0;
-        this.forumData = response.forum || 0;
-        this.resourcesData = response.resources || 0;
-      }
-    } catch (error) {
-      console.error('Error fetching state data from NITI:', error);
-    } 
+  //   // Fetch data from NITI Aayog API
+  // try {
+  //   const encodedStateName = encodeURIComponent(stateName);
+  //   const nitiUrl = `${this.searchApiUrl}/fetchFromS3`;
+  //     const payload = {
+  //       externalURL: `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`
+  //     };
+  //     const response = await firstValueFrom(
+  //       this.http.post<NitiStateResponse>(nitiUrl, payload, { responseType: 'json' })
+  //     );
+  //     if (response) {
+  //       // Update global variables with NITI API response
+  //       this.bestPracticesData = response.best_practices || 0;
+  //       this.policiesData = response.policies || 0;
+  //       this.dataSetsData = response.dataSets || 0;
+  //       this.starterKitsData = response.starter_kits || 0;
+  //       this.forumData = response.forum || 0;
+  //       this.resourcesData = response.resources || 0;
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching state data from NITI:', error);
+  //   } 
   }
 
     navigateToBestPractices(): void {
