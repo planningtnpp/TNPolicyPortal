@@ -391,46 +391,47 @@ export class CommonFormComponent implements OnInit, OnChanges {
   }
 
   /**
-   * Fetch SDG goals from UN Stats API and map to PrimeNG MultiSelect options.
-   * Tries direct URL first, then falls back to dev proxy (if CORS blocks).
+   * Fetch SDG goals and map to PrimeNG MultiSelect options.
+   * Uses hardcoded values instead of API calls.
    */
   fetchSdgGoals(): void {
-    const directUrl = 'https://unstats.un.org/SDGAPI/v1/sdg/Goal/List';
-    const proxyUrl = '/sdgapi/SDGAPI/v1/sdg/Goal/List';
+    const sdgGoalsList = [
+      { code: '1', title: 'No Poverty' },
+      { code: '2', title: 'Zero Hunger' },
+      { code: '3', title: 'Good Health and Well-being' },
+      { code: '4', title: 'Quality Education' },
+      { code: '5', title: 'Gender Equality' },
+      { code: '6', title: 'Clean Water and Sanitation' },
+      { code: '7', title: 'Affordable and Clean Energy' },
+      { code: '8', title: 'Decent Work and Economic Growth' },
+      { code: '9', title: 'Industry, Innovation and Infrastructure' },
+      { code: '10', title: 'Reduced Inequalities' },
+      { code: '11', title: 'Sustainable Cities and Communities' },
+      { code: '12', title: 'Responsible Consumption and Production' },
+      { code: '13', title: 'Climate Action' },
+      { code: '14', title: 'Life Below Water' },
+      { code: '15', title: 'Life on Land' },
+      { code: '16', title: 'Peace, Justice and Strong Institutions' },
+      { code: '17', title: 'Partnerships for the Goals' }
+    ];
 
-    const mapToOptions = (items: SdgGoalApiItem[]) => {
-      this.sdgGoalOptions = (items || [])
-        .filter((g) => !!g?.code && !!g?.title)
-        .map((g) => ({
-          label: `Goal ${g.code}: ${SDG_SHORT_TITLES[String(g.code)] ?? g.title}`,
-          value: String(g.code)
-        }))
-        .sort((a, b) => {
-          const aNum = Number(a.value);
-          const bNum = Number(b.value);
-          if (Number.isFinite(aNum) && Number.isFinite(bNum)) {
-            return aNum - bNum;
-          }
-          return a.label.localeCompare(b.label);
-        });
+    this.sdgGoalOptions = (sdgGoalsList || [])
+      .filter((g) => !!g?.code && !!g?.title)
+      .map((g) => ({
+        label: `Goal ${g.code}: ${SDG_SHORT_TITLES[String(g.code)] ?? g.title}`,
+        value: String(g.code)
+      }))
+      .sort((a, b) => {
+        const aNum = Number(a.value);
+        const bNum = Number(b.value);
+        if (Number.isFinite(aNum) && Number.isFinite(bNum)) {
+          return aNum - bNum;
+        }
+        return a.label.localeCompare(b.label);
+      });
 
-      // Ensure the multiselect re-renders selected items after options arrive.
-      this.cdr.markForCheck();
-    };
-
-    this.http.get<SdgGoalApiItem[]>(directUrl).subscribe({
-      next: (items) => mapToOptions(items),
-      error: (err) => {
-        console.error('Error fetching SDG goals (direct):', err);
-        this.http.get<SdgGoalApiItem[]>(proxyUrl).subscribe({
-          next: (items) => mapToOptions(items),
-          error: (proxyErr) => {
-            console.error('Error fetching SDG goals (proxy):', proxyErr);
-            this.sdgGoalOptions = [];
-          }
-        });
-      }
-    });
+    // Ensure the multiselect re-renders selected items after options arrive.
+    this.cdr.markForCheck();
   }
 
   /**

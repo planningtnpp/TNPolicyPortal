@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GoogleFormService } from '../services/google-form.service';
 import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dynamicgoogleform',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePickerModule],
+  imports: [CommonModule, FormsModule, DatePickerModule, SelectModule],
   templateUrl: './dynamicgoogleform.html',
   styleUrl: './dynamicgoogleform.scss'
 })
@@ -63,6 +64,18 @@ export class DynamicgoogleformComponent implements OnInit {
   redirectCountdown = 3;
   private redirectIntervalId: any | null = null;
 
+  // Time slots for dropdown
+  timeSlots = [
+    { label: '10:00 AM', value: '10:00' },
+    { label: '11:00 AM', value: '11:00' },
+    { label: '12:00 PM', value: '12:00' },
+    { label: '1:00 PM', value: '13:00' },
+    { label: '2:00 PM', value: '14:00' },
+    { label: '3:00 PM', value: '15:00' },
+    { label: '4:00 PM', value: '16:00' },
+    { label: '5:00 PM', value: '17:00' }
+  ];
+
   constructor(private googleFormService: GoogleFormService, private router: Router) {}
 
   ngOnInit(): void {
@@ -111,6 +124,7 @@ export class DynamicgoogleformComponent implements OnInit {
 
   onVisitorTypeChange(type: string): void {
     this.formData.visitorType = type;
+    this.clearFieldErrors();
 
     if (type === 'Individual') {
       this.formData.numberOfVisitors = '1';
@@ -122,6 +136,8 @@ export class DynamicgoogleformComponent implements OnInit {
   goToNextStep(): void {
     if (this.currentStep === 1) {
       const isValid = this.validateVisitorDataStep();
+      console.log('Step 1 Validation Result:', isValid);
+      console.log('Form Errors:', this.fieldErrors);
       if (!isValid) {
         return;
       }
@@ -164,18 +180,20 @@ export class DynamicgoogleformComponent implements OnInit {
       return false;
     }
 
-    const numberOfVisitorsValue = this.formData.numberOfVisitors.trim();
-    if (!numberOfVisitorsValue) {
-      return false;
-    }
-    const numberOfVisitors = Number(numberOfVisitorsValue);
-    if (
-      Number.isNaN(numberOfVisitors) ||
-      !Number.isInteger(numberOfVisitors) ||
-      numberOfVisitors < 1 ||
-      numberOfVisitors > 30
-    ) {
-      return false;
+    // Only validate numberOfVisitors for Institution type
+    if (this.formData.visitorType === 'Institution') {
+      const numberOfVisitorsValue = (this.formData.numberOfVisitors || '').toString().trim();
+      if (!numberOfVisitorsValue) {
+        return false;
+      }
+      const numberOfVisitors = Number(numberOfVisitorsValue);
+      if (
+        Number.isNaN(numberOfVisitors) ||
+        !Number.isInteger(numberOfVisitors) ||
+        numberOfVisitors < 1
+      ) {
+        return false;
+      }
     }
 
     return true;
@@ -202,10 +220,8 @@ export class DynamicgoogleformComponent implements OnInit {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const minDate = new Date(today);
-    minDate.setDate(minDate.getDate() + 3);
 
-    if (date < minDate) {
+    if (date < today) {
       return false;
     }
 
@@ -283,23 +299,22 @@ export class DynamicgoogleformComponent implements OnInit {
     if (!this.formData.visitorType) {
       this.fieldErrors.visitorType = 'Please select type of visitor';
       isValid = false;
-    }
-
-    const numberOfVisitorsValue = this.formData.numberOfVisitors.trim();
-    if (!numberOfVisitorsValue) {
-      this.fieldErrors.numberOfVisitors = 'Please enter number of visitors';
-      isValid = false;
-    } else {
-      const numberOfVisitors = Number(numberOfVisitorsValue);
-
-      if (
-        Number.isNaN(numberOfVisitors) ||
-        !Number.isInteger(numberOfVisitors) ||
-        numberOfVisitors < 1 ||
-        numberOfVisitors > 30
-      ) {
-        this.fieldErrors.numberOfVisitors = 'Number of visitors must be between 1 and 30';
+    } else if (this.formData.visitorType === 'Institution') {
+      const numberOfVisitorsValue = (this.formData.numberOfVisitors || '').toString().trim();
+      if (!numberOfVisitorsValue) {
+        this.fieldErrors.numberOfVisitors = 'Please enter number of visitors';
         isValid = false;
+      } else {
+        const numberOfVisitors = Number(numberOfVisitorsValue);
+
+        if (
+          Number.isNaN(numberOfVisitors) ||
+          !Number.isInteger(numberOfVisitors) ||
+          numberOfVisitors < 1
+        ) {
+          this.fieldErrors.numberOfVisitors = 'Number of visitors must be at least 1';
+          isValid = false;
+        }
       }
     }
 
@@ -350,23 +365,22 @@ export class DynamicgoogleformComponent implements OnInit {
     if (!this.formData.visitorType) {
       this.fieldErrors.visitorType = 'Please select type of visitor';
       isValid = false;
-    }
-
-    const numberOfVisitorsValue = this.formData.numberOfVisitors.trim();
-    if (!numberOfVisitorsValue) {
-      this.fieldErrors.numberOfVisitors = 'Please enter number of visitors';
-      isValid = false;
-    } else {
-      const numberOfVisitors = Number(numberOfVisitorsValue);
-
-      if (
-        Number.isNaN(numberOfVisitors) ||
-        !Number.isInteger(numberOfVisitors) ||
-        numberOfVisitors < 1 ||
-        numberOfVisitors > 30
-      ) {
-        this.fieldErrors.numberOfVisitors = 'Number of visitors must be between 1 and 30';
+    } else if (this.formData.visitorType === 'Institution') {
+      const numberOfVisitorsValue = (this.formData.numberOfVisitors || '').toString().trim();
+      if (!numberOfVisitorsValue) {
+        this.fieldErrors.numberOfVisitors = 'Please enter number of visitors';
         isValid = false;
+      } else {
+        const numberOfVisitors = Number(numberOfVisitorsValue);
+
+        if (
+          Number.isNaN(numberOfVisitors) ||
+          !Number.isInteger(numberOfVisitors) ||
+          numberOfVisitors < 1
+        ) {
+          this.fieldErrors.numberOfVisitors = 'Number of visitors must be at least 1';
+          isValid = false;
+        }
       }
     }
 
@@ -379,11 +393,9 @@ export class DynamicgoogleformComponent implements OnInit {
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const minDate = new Date(today);
-      minDate.setDate(minDate.getDate() + 3);
 
-      if (date < minDate) {
-        this.fieldErrors.preferredDateOfVisit = 'Bookings must be at least 3 days in advance';
+      if (date < today) {
+        this.fieldErrors.preferredDateOfVisit = 'Past dates are not available for bookings';
         isValid = false;
       }
 
@@ -452,20 +464,7 @@ export class DynamicgoogleformComponent implements OnInit {
   private computeMinVisitDate(): Date {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
-    const date = new Date(today);
-    date.setDate(date.getDate() + 3);
-
-    while (true) {
-      const iso = date.toISOString().slice(0, 10);
-      const day = date.getDay();
-
-      if (day !== 0 && !this.governmentHolidays.includes(iso)) {
-        return date;
-      }
-
-      date.setDate(date.getDate() + 1);
-    }
+    return today;
   }
 
   private resetForm(): void {

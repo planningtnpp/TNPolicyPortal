@@ -137,7 +137,7 @@
       </div>
 
       <div class="step-content" *ngIf="currentStep === 2">
-        <div class="form-group two-column">
+        <div class="form-group">
           <label>Entity *</label>
           <div class="radio-group">
             <label class="radio-label">
@@ -165,20 +165,21 @@
             {{ fieldErrors.entity }}
           </div>
         </div>
-        <div class="form-group two-column">
+
+        <div class="form-group">
           <label for="nodalPerson">Nodal Person</label>
           <input
             type="text"
             id="nodalPerson"
             [(ngModel)]="formData.nodalPerson"
             name="nodalPerson"
-            placeholder="Your answer"
+            placeholder="Enter nodal person name"
             [disabled]="isSubmitting"
           />
         </div>
 
-        <div class="form-group two-column">
-          <label for="preferredDateOfVisit">Preferred Date Of Visit</label>
+        <div class="form-group">
+          <label for="preferredDateOfVisit">Preferred Date Of Visit *</label>
           <p-datepicker
             [(ngModel)]="preferredDateControl"
             name="preferredDateOfVisit"
@@ -191,30 +192,29 @@
             [readonlyInput]="true"
             styleClass="full-width"
             [disabled]="isSubmitting"
+            placeholder="Select a date"
           ></p-datepicker>
           <div class="field-error" *ngIf="fieldErrors.preferredDateOfVisit">
             {{ fieldErrors.preferredDateOfVisit }}
           </div>
         </div>
 
-        <div class="form-group two-column">
+        <div class="form-group">
           <label for="timeOfVisit">Preferred Time *</label>
-          <select
+          <p-select
             id="timeOfVisit"
             [(ngModel)]="formData.timeOfVisit"
             name="timeOfVisit"
+            [options]="timeSlots"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select a time"
             [disabled]="isSubmitting"
+            [styleClass]="'w-full'"
+            [filter]="false"
+            panelStyleClass="time-select-panel"
           >
-            <option value="">Select a time</option>
-            <option value="10:00">10:00 AM</option>
-            <option value="11:00">11:00 AM</option>
-            <option value="12:00">12:00 PM</option>
-            <option value="13:00">1:00 PM</option>
-            <option value="14:00">2:00 PM</option>
-            <option value="15:00">3:00 PM</option>
-            <option value="16:00">4:00 PM</option>
-            <option value="17:00">5:00 PM</option>
-          </select>
+          </p-select>
           <div class="field-error" *ngIf="fieldErrors.timeOfVisit">
             {{ fieldErrors.timeOfVisit }}
           </div>
@@ -226,8 +226,7 @@
             id="additionalInfo"
             [(ngModel)]="formData.additionalInfo"
             name="additionalInfo"
-            rows="3"
-            placeholder="Your answer"
+            placeholder="Enter any additional information"
             [disabled]="isSubmitting"
           ></textarea>
         </div>

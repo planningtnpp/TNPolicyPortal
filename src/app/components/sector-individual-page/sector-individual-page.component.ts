@@ -139,8 +139,7 @@ export class SectorIndividualPageComponent implements OnInit {
     if (typeof practice === 'object' && practice.imageUrl) {
       return practice.imageUrl;
     }
-    const practiceName = typeof practice === 'string' ? practice : practice.name;
-    return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(practiceName.substring(0, 20));
+    return 'assets/tnpolicy.webp';
   }
 
   getLocationDisplay(practice: any): string {

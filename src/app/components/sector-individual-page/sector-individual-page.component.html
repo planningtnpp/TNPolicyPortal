@@ -41,7 +41,7 @@
               <div class="practices-grid">
                 <div *ngFor="let practice of filteredPractices" class="practice-card" (click)="openPracticeFile(practice)" [class.has-file]="practice.fileUrl">
                   <div class="practice-card-image">
-                    <img [src]="getPracticeImage(practice)" [alt]="practice.name" (error)="onImageError($event)">
+                    <img [src]="getPracticeImage(practice)" [alt]="practice.name" >
                     <div class="practice-overlay"></div>
                   </div>
                   <div class="practice-card-content">
@@ -85,7 +85,7 @@
               <div class="policies-grid">
                 <div *ngFor="let policy of filteredPolicies" class="policy-card" (click)="openPolicyFile(policy)" [class.has-file]="policy.fileUrl">
                   <div class="policy-card-image">
-                    <img [src]="getPolicyImage(policy)" [alt]="policy.name" (error)="onImageError($event)">
+                    <img [src]="getPolicyImage(policy)" [alt]="policy.name" >
                     <div class="policy-overlay"></div>
                   </div>
                   <div class="policy-card-content">

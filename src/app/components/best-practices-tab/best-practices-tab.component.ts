@@ -109,21 +109,8 @@ export class BestPracticesTabComponent implements OnInit, OnDestroy {
       return practice.imageUrl;
     }
     
-    const practiceName = typeof practice === 'string' ? practice : practice.name;
-    
-    // If not found, generate a placeholder with practice name
-    return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(practiceName.substring(0, 20));
-  }
-
-  /**
-   * Handle image load errors with retry and fallback
-   * This function is called when an image fails to load
-   */
-  onImageError(event: any) {
-    // Set a placeholder image if the S3 image fails to load
-    event.target.src = 'https://via.placeholder.com/500x350?text=Image+Unavailable';
-    // Add a CSS class to indicate failed image
-    event.target.classList.add('image-failed');
+    // If not found, use default placeholder image
+    return 'assets/tnpolicy.webp';
   }
 
   getLocationDisplay(practice: BestPractice): string {

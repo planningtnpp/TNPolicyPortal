@@ -166,8 +166,8 @@ export class PoliciesTabComponent implements OnInit, OnDestroy {
       return policy.imageUrl;
     }
     
-    const policyName = typeof policy === 'string' ? policy : policy.name;
-    return 'https://via.placeholder.com/500x350?text=' + encodeURIComponent(policyName.substring(0, 20));
+    return 'assets/tnpolicy.webp';
+
   }
 
   onImageError(event: any) {
