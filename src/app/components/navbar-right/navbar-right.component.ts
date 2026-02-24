@@ -171,6 +171,6 @@ export class NavbarRightComponent implements OnInit {
 
   navigateToBookingForm(): void {
     this.closeNavbarMenus();
-    this.router.navigate(['/customgoogleform']);
+    this.router.navigate(['/bookYourVisit']);
   }
 }

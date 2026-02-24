@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { IndiaMapComponent } from '../india-map/india-map.component';
 import { StateCardComponent } from '../state-card/state-card.component';
 import { StatsService } from '../../services/stats.service';
+import { ExcelDataService } from '../../services/excel-data.service';
 import { environment } from '../../../environments/environment';
 
 interface NitiStateResponse {
@@ -23,7 +24,7 @@ interface NitiStateResponse {
   templateUrl: './state-leveldetails.component.html',
   styleUrl: './state-leveldetails.component.scss'
 })
-export class StateLeveldetailsComponent {
+export class StateLeveldetailsComponent implements OnInit {
   selectedStateName: string | null = 'Tamil Nadu';
   bestPracticesData: number = 0;
   policiesData: number = 0;
@@ -35,11 +36,17 @@ export class StateLeveldetailsComponent {
 
   constructor(
     public statsService: StatsService,
-    private http: HttpClient
+    private http: HttpClient,
+    private excelDataService: ExcelDataService
   ) {}
 
   get stats() {
     return this.statsService.stats;
+  }
+
+  ngOnInit(): void {
+    // Load initial state data when component loads
+    this.updateStateData(this.selectedStateName || 'Tamil Nadu');
   }
 
   get bestPracticesCount(): number {
@@ -93,29 +100,17 @@ export class StateLeveldetailsComponent {
 
   async onStateSelected(stateName: string): Promise<void> {
     this.selectedStateName = stateName;
+    await this.updateStateData(stateName);
+  }
 
-  //   // Fetch data from NITI Aayog API
-  // try {
-  //   const encodedStateName = encodeURIComponent(stateName);
-  //   const nitiUrl = `${this.searchApiUrl}/fetchFromS3`;
-  //     const payload = {
-  //       externalURL: `https://www.nitiforstates.gov.in/home_map_page_banner?mstate=${encodedStateName}`
-  //     };
-  //     const response = await firstValueFrom(
-  //       this.http.post<NitiStateResponse>(nitiUrl, payload, { responseType: 'json' })
-  //     );
-  //     if (response) {
-  //       // Update global variables with NITI API response
-  //       this.bestPracticesData = response.best_practices || 0;
-  //       this.policiesData = response.policies || 0;
-  //       this.dataSetsData = response.dataSets || 0;
-  //       this.starterKitsData = response.starter_kits || 0;
-  //       this.forumData = response.forum || 0;
-  //       this.resourcesData = response.resources || 0;
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching state data from NITI:', error);
-  //   } 
+  private async updateStateData(stateName: string): Promise<void> {
+    const excelData = await this.excelDataService.getStateData(stateName);
+    if (excelData) {
+      this.bestPracticesData = excelData.bestPractices;
+      this.policiesData = excelData.policies;
+      this.dataSetsData = excelData.data;
+      this.starterKitsData = excelData.starters;
+    }
   }
 
     navigateToBestPractices(): void {

@@ -120,6 +120,7 @@ export class DynamicgoogleformComponent implements OnInit {
     this.submitSuccess = false;
     this.preferredDateControl = null;
     this.currentStep = 1;
+    this.scrollToTop();
   }
 
   onVisitorTypeChange(type: string): void {
@@ -142,13 +143,19 @@ export class DynamicgoogleformComponent implements OnInit {
         return;
       }
       this.currentStep = 2;
+      this.scrollToTop();
     }
   }
 
   goToPreviousStep(): void {
     if (this.currentStep > 1) {
       this.currentStep = this.currentStep - 1;
+      this.scrollToTop();
     }
+  }
+
+  private scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   get canProceedToStep2(): boolean {
