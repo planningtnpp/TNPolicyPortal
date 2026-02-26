@@ -1,22 +1,19 @@
 <section class="sectors-gallery">
-  <p-carousel 
-    [value]="sectors"
-    [numVisible]="4"
-    [numScroll]="1"
-    [circular]="true"
-    [autoplayInterval]="0"
-    [showIndicators]="true"
-    [showNavigators]="true"
-    styleClass="custom-carousel"
-  >
-    <ng-template pTemplate="item" let-sector let-i="index">
-      <div class="sector-card" 
-           (click)="onSectorClick(sector)" 
-           tabindex="0"
-           [ngClass]="{'highlight-card': i === highlightIndex}">
-        <div class="sector-name">{{ sector.name }}</div>
-        <img [src]="sector.image" [alt]="sector.name" class="sector-image" />
+  <div class="cards-container">
+    <div class="card-container" 
+         *ngFor="let sector of sectors | slice:0:8" 
+         (click)="onSectorClick(sector)"
+         [ngClass]="{'card-selected': selectedSector?.label === sector.label}">
+      <div class="card">
+        <div class="front-content">
+          <p>{{ sector.label }}</p>
+        </div>
+        <div class="content">
+          <img [src]="SECTOR_ICON_MAP[sector.label] || 'assets/sectors/default.webp'" [alt]="sector.label" class="content-image" />
+          <p class="heading">{{ sector.label }}</p>
+          <p>Click to explore this sector's policies, programs, and initiatives across Tamil Nadu</p>
+        </div>
       </div>
-    </ng-template>
-  </p-carousel>
+    </div>
+  </div>
 </section>

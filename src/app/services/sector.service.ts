@@ -58,6 +58,7 @@ export class SectorService {
   dataFilters: any = {};
   dataFilters$ = new Subject<any>();
   dataRefresh$ = new Subject<void>();
+  clearSectorSelection$ = new Subject<boolean>();
   private apiUrl = environment.apiUrl;
   private searchApiUrl = environment.searchApiUrl;
 
@@ -232,6 +233,8 @@ export class SectorService {
       ...(this.bestPracticeQuery ?? {})
     };
     this.bestPracticesFilters$.next(this.bestPracticeFilters);
+    // Clear sector card selection when filters are applied from sidebar
+    this.clearSectorSelection$.next(true);
   }
 
   clearBestPracticesPayload(): void {
@@ -244,6 +247,8 @@ export class SectorService {
   applyPolicyFilters(filters: any): void {
     this.policyFilters = { ...(filters ?? {}) };
     this.policyFilters$.next(this.policyFilters);
+    // Clear sector card selection when filters are applied from sidebar
+    this.clearSectorSelection$.next(true);
   }
 
   clearPolicyFilters(): void {
@@ -343,6 +348,27 @@ export class SectorService {
   }
 
   /**
+   * Delete one or more data records
+   * @param payload - Object containing a documentId or documentIds
+   * @returns Promise with response
+   */
+  async deleteData(payload: { documentId?: string; documentIds?: string[] }): Promise<any> {
+    let params = new HttpParams();
+
+    if (payload?.documentId) {
+      params = params.set('documentId', payload.documentId);
+    }
+
+    if (payload?.documentIds?.length) {
+      for (const id of payload.documentIds) {
+        params = params.append('documentId', id);
+      }
+    }
+
+    return await firstValueFrom(this.http.post<any>(`${this.apiUrl}/deleteData`, null, { params }));
+  }
+
+  /**
    * Upload a file
    * @param formData - FormData containing the file
    * @returns Promise with response
@@ -389,5 +415,7 @@ export class SectorService {
   applyDataFilters(filters: any): void {
     this.dataFilters = { ...(filters ?? {}) };
     this.dataFilters$.next(this.dataFilters);
+    // Clear sector card selection when filters are applied from sidebar
+    this.clearSectorSelection$.next(true);
   }
 }

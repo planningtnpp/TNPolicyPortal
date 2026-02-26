@@ -264,7 +264,41 @@
               (uploadClicked)="openUploadForm('policy')"
             ></app-action-buttons>
           </div>
-          <!-- Applied filters for data (if any) can be added here if needed -->
+          <!-- Applied filters for data -->
+          <div class="applied-filters" *ngIf="lastDataPayload">
+            <div class="filters-list">
+              <ng-container *ngFor="let v of getAllFilterValues(lastDataPayload, 'sectors')">
+                <span class="filter-tag sector" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeDataFilter('sectors', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastDataPayload, 'countries')">
+                <span class="filter-tag country" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeDataFilter('countries', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastDataPayload, 'state')">
+                <span class="filter-tag state" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeDataFilter('state', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastDataPayload, 'year')">
+                <span class="filter-tag year" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeDataFilter('year', v)">&times;</button>
+                </span>
+              </ng-container>
+              <ng-container *ngFor="let v of getAllFilterValues(lastDataPayload, 'source')">
+                <span class="filter-tag source" *ngIf="v">
+                  {{ v }}
+                  <button type="button" class="filter-tag-close" (click)="removeDataFilter('source', v)">&times;</button>
+                </span>
+              </ng-container>
+            </div>
+          </div>
         </div>
         <app-data-tab
          [showAdminButtons]="showAdminButtons"

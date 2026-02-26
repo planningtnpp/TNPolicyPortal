@@ -5,14 +5,17 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SectorService } from '../../services/sector.service';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { CommonFormComponent } from '../common-form/common-form.component';
 
 @Component({
   selector: 'app-data-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, CommonFormComponent],
+  imports: [CommonModule, FormsModule, DialogModule, ConfirmDialogModule, CommonFormComponent],
   templateUrl: './data-tab.component.html',
-  styleUrls: ['./data-tab.component.scss']
+  styleUrls: ['./data-tab.component.scss'],
+  providers: [ConfirmationService]
 })
 export class DataTabComponent implements OnInit, OnDestroy {
   @Input() showAdminButtons: boolean = true;
@@ -89,7 +92,7 @@ export class DataTabComponent implements OnInit, OnDestroy {
   @Output() dataUploadedEvent = new EventEmitter<any>();
   @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
 
-  constructor(private sectorService: SectorService) {
+  constructor(private sectorService: SectorService, private confirmationService: ConfirmationService) {
     // Initialize loading flags
     this.isLoading = true;
     this.dataLoaded = false;
@@ -187,7 +190,28 @@ export class DataTabComponent implements OnInit, OnDestroy {
   }
 
   onDeleteData(item: any, event?: Event) {
-    this.onDeleteDataEvent.emit(item);
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    if (!item || !item.documentId) {
+      console.warn('Cannot delete data without documentId');
+      return;
+    }
+
+    this.confirmationService.confirm({
+      header: 'Confirm Delete',
+      message: `Delete "${item.name}"?`,
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        try {
+          await this.sectorService.deleteData({ documentId: item.documentId });
+          await this.searchData(this.dataSearchQuery);
+        } catch (error) {
+          console.error('Error deleting data:', error);
+        }
+      }
+    });
   }
 
   openFileInNewWindow(fileUrl: string): void {

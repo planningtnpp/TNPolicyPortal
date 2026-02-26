@@ -34,7 +34,11 @@
 </section>
 
 <!-- Sectors Gallery Section -->
-<app-sectors-gallery [sectors]="sectorService.sectors" (sectorCardClick)="onSectorCardClick($event)"></app-sectors-gallery>
+<app-sectors-gallery 
+  (sectorCardClick)="onSectorCardClick($event)"
+  (sectorSelected)="onSectorSelected($event)"
+  (sectorDeselected)="onSectorDeselected($event)"
+></app-sectors-gallery>
 
 <!-- Admin Console Section -->
 <section class="admin-console-section">

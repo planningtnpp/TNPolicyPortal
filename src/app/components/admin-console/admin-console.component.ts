@@ -589,6 +589,33 @@ export class AdminConsoleComponent implements OnInit, OnDestroy {
       this.filterSidebar.deselectPolicyFilterOption(arrKey, value);
     }
     this.sectorService.applyPolicyFilters(payload);
+    // Clear sector card selection if sector filter is removed
+    if ((key === 'sectors' || key === 'sector') && arrKey === 'sectors') {
+      // Notify all active tab components to clear sector selection
+      if (payload[arrKey].length === 0) {
+        // Emit event or call method to clear sector selection
+        this.sectorService.clearSectorSelection$.next(true);
+      }
+    }
+  }
+
+  removeDataFilter(key: string, value: string): void {
+    if (!this.lastDataPayload) return;
+    const payload = { ...this.lastDataPayload };
+    // Determine the correct key (singular/plural) in the payload
+    let arrKey = key;
+    if (!Array.isArray(payload[key]) && Array.isArray(payload[key + 's'])) {
+      arrKey = key + 's';
+    }
+    if (Array.isArray(payload[arrKey])) {
+      payload[arrKey] = payload[arrKey].filter((v: any) => v !== value);
+    }
+    this.lastDataPayload = payload;
+    // Uncheck the respective dropdown option in the sidebar (support both singular and plural)
+    if (this.filterSidebar && typeof this.filterSidebar.deselectDataFilterOption === 'function') {
+      this.filterSidebar.deselectDataFilterOption(arrKey, value);
+    }
+    this.sectorService.applyDataFilters(payload);
   }
 
       /**

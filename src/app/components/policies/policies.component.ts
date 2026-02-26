@@ -9,13 +9,14 @@ import { SectorsGalleryComponent } from '../sectors-gallery/sectors-gallery.comp
 @Component({
     selector: 'app-policies',
     standalone: true,
-    imports: [CommonModule, AdminConsoleComponent],
+    imports: [CommonModule, AdminConsoleComponent,SectorsGalleryComponent],
     templateUrl: './policies.component.html',
     styleUrls: ['./policies.component.scss']
 })
 
 export class PoliciesComponent {
     @ViewChild(AdminConsoleComponent) adminConsole!: AdminConsoleComponent;
+    @ViewChild(SectorsGalleryComponent) sectorsGalleryRef!: SectorsGalleryComponent;
 
     sidebarCollapsed = false;
     onClearFilters() { }
@@ -76,12 +77,32 @@ export class PoliciesComponent {
             const sidebar = this.adminConsole.filterSidebar;
             if (Array.isArray(sidebar.sectorOptions)) {
                 sidebar.sectorOptions.forEach(opt => opt.selected = false);
-                const match = sidebar.sectorOptions.find(opt => opt.label === sector.name || opt.value === sector.name);
+                const match = sidebar.sectorOptions.find(opt => opt.label === sector.label || opt.value === sector.label);
                 if (match) match.selected = true;
             }
             sidebar.applyFilters();
         }
         this.scrollToAdminConsole()
+    }
+
+    onSectorSelected(sectorLabel: string) {
+        // When a sector card is selected, update the filter in the sidebar
+        if (!this.adminConsole || !this.adminConsole.filterSidebar) return;
+        const sidebar = this.adminConsole.filterSidebar;
+        if (Array.isArray(sidebar.sectorOptions)) {
+            const match = sidebar.sectorOptions.find(opt => opt.label === sectorLabel || opt.value === sectorLabel);
+            if (match) match.selected = true;
+        }
+    }
+
+    onSectorDeselected(sectorLabel: string) {
+        // When a sector card is deselected, update the filter in the sidebar
+        if (!this.adminConsole || !this.adminConsole.filterSidebar) return;
+        const sidebar = this.adminConsole.filterSidebar;
+        if (Array.isArray(sidebar.sectorOptions)) {
+            const match = sidebar.sectorOptions.find(opt => opt.label === sectorLabel || opt.value === sectorLabel);
+            if (match) match.selected = false;
+        }
     }
 
     scrollToAdminConsole() {
