@@ -1,7 +1,7 @@
 
 <div class="tn-map-responsive-layout">
   <!-- Map on the left -->
-  <div style="flex: 1 1 auto; min-width: 0;">
+  <div class="tn-map" style="min-width: 0;">
     <div
       class="tn-map-container"
       #mapContainer
@@ -12,7 +12,7 @@
   <!-- Data on the right -->
   <div class="tn-map-right-panel" style="display: flex; flex-direction: column;">
     <!-- Header and Dropdown (Fixed, not scrollable) -->
-    <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-shrink: 0;">
+    <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2rem; flex-shrink: 0;">
       <h2 class="tn-map-heading">Explore by District</h2>
       <!-- District dropdown -->
       <div class="tn-map-dropdowns" style="display: flex; flex-direction: row; gap: 1.5rem; align-items: center;">
@@ -22,12 +22,18 @@
       </div>
     </div>
     
-    <!-- District Data Table (Scrollable) -->
+    <!-- District Data Cards (Scrollable) -->
     <div *ngIf="selectedDistrictData && selectedDistrictData.length > 0; else noDataTemplate" class="district-data-section" style="flex: 1; overflow-y: auto; min-height: 400px; max-height: 80vh;">
-      <div *ngFor="let row of selectedDistrictData; let i = index" style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
-        <div *ngFor="let column of districtTableColumns" style="display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #e0e0e0; gap: 20px;">
-          <span class="tn-map-stat-label" style="flex: 1; font-weight: 500; color: #555; word-break: break-word;">{{ column }}</span>
-          <span class="tn-map-stat-value" style="flex: 0 0 auto; color: #1f3b4d; font-weight: 600; text-align: right; word-break: break-word; max-width: 600px;">{{ row[column] }}</span>
+      <div *ngFor="let row of selectedDistrictData; let i = index" class="district-cards-grid">
+        <div *ngFor="let column of districtTableColumns" class="stat-card">
+          <div class="stat-card-header">
+            <img [src]="getCardImagePath(column)" [alt]="column" class="stat-card-icon">
+            <h4 class="stat-card-title">{{ column }}</h4>
+
+          </div>
+          <div class="stat-card-content">
+            <p class="stat-card-value">{{ row[column] }}</p>
+          </div>
         </div>
       </div>
     </div>

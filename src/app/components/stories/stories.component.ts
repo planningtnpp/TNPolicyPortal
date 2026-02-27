@@ -64,7 +64,9 @@ export class StoriesComponent implements OnInit, OnDestroy {
           const title = stat.name;
           const description = stat.description;
           const image = stat.imageUrl;
-          return { id, title, description, image, ...stat };
+          const sector = stat.sector || stat.Sector || stat.SECTOR || stat.sectorName || stat.SectorName;
+          const district = stat.district || stat.District || stat.DISTRICT || stat.districtName || stat.DistrictName;
+          return { id, title, description, image, sector, district, ...stat };
         })
         .filter((item: any) => item.image !== undefined && item.image !== null)
         .slice(0, 12);

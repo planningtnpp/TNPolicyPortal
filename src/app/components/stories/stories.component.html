@@ -11,7 +11,12 @@
           <div class="story-card__content">
             <h3 class="story-card__title">{{ activeStory.title }}</h3>
             <p class="story-card__description">{{ activeStory.description }}</p>
-            <a (click)="openStory(activeStory, $event)" class="story-card__button">READ MORE</a>
+            
+            <div class="story-card__footer">
+              <span *ngIf="activeStory.sectors" class="story-card__sector">{{ activeStory.sectors }}</span>
+              <span *ngIf="activeStory.district" class="story-card__district">{{ activeStory.district }}</span>
+              <a (click)="openStory(activeStory, $event)" class="story-card__button">READ MORE >></a>
+            </div>
           </div>
         </div>
       </div>

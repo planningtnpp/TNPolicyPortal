@@ -14,9 +14,9 @@
       class="login-btn authenticated" 
       title="User Menu"
       (click)="toggleUserPanel($event)"
-      [title]="currentUser?.email || 'Admin'"
+      [title]="(currentUser?.email || 'Admin').split('@')[0]"
     >
-      👤 <span class="user-email-text">{{ currentUser?.email || 'Admin' }}</span>
+      👤 <span class="user-email-text">{{ (currentUser?.email || 'Admin').split('@')[0] }}</span>
     </button>
 
     <!-- User Dropdown Menu -->
@@ -29,10 +29,10 @@
       [@.disabled]="true"
     >
       <div class="user-panel-content">
-        <div class="user-info">
+        <div class="user-info"> 
           <div class="user-avatar">👤</div>
           <div class="user-details">
-            <p class="user-email">{{ currentUser?.email || currentUser?.userId || 'Admin' }}</p>
+            <p class="user-email">{{ (currentUser?.email || currentUser?.userId || 'Admin').split('@')[0] }}</p>
           </div>
         </div>
         

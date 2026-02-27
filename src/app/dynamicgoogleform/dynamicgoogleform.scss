@@ -1,8 +1,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
+/* Responsive iframe container */
+.iframe-container {
+  width: 100%;
+  min-height: 600px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.iframe-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #bfcbda88;
+  border-radius: 4px;
+  flex: 1;
+  display: block;
+}
+
+/* Ensure app-dynamicgoogleform takes full height */
+app-dynamicgoogleform {
+  display: flex;
+  width: 100%;
+  min-height: 600px;
+}
+
 .form-page {
   min-height: 100vh;
-  padding: 0 16px;
+  width: 100%;
+  padding: 2rem 16px;
   background: #f4f5ff;
   display: flex;
   justify-content: center;

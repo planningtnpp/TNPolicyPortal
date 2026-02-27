@@ -357,4 +357,22 @@ private renderMap(geojson: any) {
       this.selectedDistrictData = this.districtDataMap.get(this.selectedDistrict) || [];
     }
   }
+
+  // Map column names to their corresponding image paths
+  getCardImagePath(columnName: string): string {
+    const cleanedName = columnName.trim();
+    const imageMap: { [key: string]: string } = {
+      'Area': 'assets/tnmap/area.webp',
+      'GDDP 2022-2023': 'assets/tnmap/gddp.webp',
+      'GI Tagged Product': 'assets/tnmap/gitaggedproduct.webp',
+      'Heritrage Landmark': 'assets/tnmap/heritagelandmark.webp',
+      'Literacy Rate': 'assets/tnmap/literacyrate.webp',
+      'Major Crops': 'assets/tnmap/majorcrops.webp',
+      'Major Industries': 'assets/tnmap/majorindustries.webp',
+      'Population': 'assets/tnmap/population.webp',
+      'Sex Ratio': 'assets/tnmap/sexratio.webp'
+    };
+    
+    return imageMap[cleanedName] || 'assets/tnmap/area.webp';
+  }
 }

@@ -40,6 +40,26 @@
   transition: transform 0.3s ease;
   flex-shrink: 0;
 
+  @media (min-width: 1400px) {
+    height: 53px;
+  }
+
+  @media (min-width: 1600px) {
+    height: 60px;
+  }
+
+  @media (min-width: 1800px) {
+    height: 64px;
+  }
+
+  @media (min-width: 2000px) {
+    height: 72px;
+  }
+
+  @media (min-width: 2200px) {
+    height: 74px;
+  }
+
   @media (max-width: 900px) {
     width: 45px;
     height: 45px;
@@ -153,6 +173,26 @@
   overflow: visible;
   flex-shrink: 1;
   flex-wrap: nowrap;
+
+  @media (min-width: 1400px) {
+    font-size: 18px;
+  }
+
+  @media (min-width: 1600px) {
+    font-size: 22px;
+  }
+
+  @media (min-width: 1800px) {
+    font-size: 24px;
+  }
+
+  @media (min-width: 2000px) {
+    font-size: 26px;
+  }
+
+  @media (min-width: 2200px) {
+    font-size: 32px;
+  }
 
   @media (max-width: 1024px) {
     font-size: 15px;
@@ -586,8 +626,10 @@
   z-index: 2;
 }
 
+  @media (max-width: 900px) {
 .panel-card[style*="background-image"] h3 {
   color: white !important;
+}
 }
 
 .panel-card:hover {
@@ -615,7 +657,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: black;
+  color: #00000091;
   letter-spacing: 0.3px;
   line-height: 1.4;
   min-height: 3.2em;
