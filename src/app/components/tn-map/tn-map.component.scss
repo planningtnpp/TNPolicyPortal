@@ -127,6 +127,8 @@
     width: 100%;
     align-items: stretch;
     max-height: 100%;
+        margin:0 auto;
+
   }
   .tn-map-card-grid {
     grid-template-columns: 1fr;
@@ -266,43 +268,34 @@
 /* District Cards Grid Layout */
 .district-cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  padding: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
   gap: 1.25rem;
   margin-bottom: 1.5rem;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1000px;
   justify-self: center;
   margin-left: auto;
   margin-right: auto;
 }
 
-/* Center last row when it has fewer than 4 items */
+/* Center last row when it has fewer than 3 items */
 /* For 1 item in last row */
-.stat-card:nth-child(4n+1):nth-last-child(1) {
-  grid-column: 2 / span 2;
+.stat-card:nth-child(3n+1):nth-last-child(1) {
+  grid-column: 2 / span 1;
 }
 
 /* For 2 items in last row */
-.stat-card:nth-child(4n+1):nth-last-child(2),
-.stat-card:nth-child(4n+2):nth-last-child(1) {
+.stat-card:nth-child(3n+1):nth-last-child(2),
+.stat-card:nth-child(3n+2):nth-last-child(1) {
   grid-column: auto;
 }
-.stat-card:nth-child(4n+1):nth-last-child(2) {
-  grid-column: 2 / span 1;
+.stat-card:nth-child(3n+1):nth-last-child(2) {
+  grid-column: 1 / span 1;
 }
-.stat-card:nth-child(4n+2):nth-last-child(1) {
+.stat-card:nth-child(3n+2):nth-last-child(1) {
   grid-column: 3 / span 1;
-}
-
-/* For 3 items in last row */
-.stat-card:nth-child(4n+1):nth-last-child(3) {
-  grid-column: 2 / span 1;
-}
-.stat-card:nth-child(4n+2):nth-last-child(2) {
-  grid-column: 3 / span 1;
-}
-.stat-card:nth-child(4n+3):nth-last-child(1) {
-  grid-column: 4 / span 1;
 }
 
 /* Individual Stat Card */
@@ -317,8 +310,7 @@
   text-align: center;
   box-shadow: 0 4px 12px rgba(45, 90, 125, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  height: 100%;
-  min-height: 190px;
+  min-height: 140px;
   position: relative;
   overflow: hidden;
 
@@ -356,7 +348,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.6rem;
   background: transparent;
   border-radius: 0;
@@ -424,124 +416,16 @@
 }
 
 /* Responsive adjustments for cards */
-@media (max-width: 1600px) {
+@media (max-width: 1800px) {
   .district-cards-grid {
-    grid-template-columns: repeat(5, 1fr);
-    gap: 1.1rem;
-  }
-
-  .stat-card {
-    min-height: 185px;
-    padding: 1.15rem 1rem;
-  }
-
-  .stat-card-icon {
-    width: 65px;
-    height: 65px;
-  }
-
-  .stat-card-value {
-    font-size: 0.75remrem;
-  }
-}
-
-@media (max-width: 1400px) {
-  .district-cards-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
     gap: 1rem;
   }
 
   .stat-card {
-    min-height: 180px;
-    padding: 1.05rem;
-  }
-
-  .stat-card-icon {
-    width: 40px;
-    height: 60px;
-  }
-
-  .stat-card-value {
-    font-size: 10.76rem
-    rem;
-  }
-}
-
-@media (max-width: 1200px) {
-  .district-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.95rem;
-  }
-
-  .stat-card {
-    min-height: 175px;
-    padding: 1rem;
-  }
-
-  .stat-card-icon {
-    width: 60px;
-    height: 60px;
-  }
-
-  .stat-card-title {
-    font-size: 0.75rem;
-  }
-
-  .stat-card-value {
-    font-size: 1.1rem;
-  }
-}
-
-@media (max-width: 900px) {
-  .district-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.875rem;
-  }
-
-  .stat-card {
-    min-height: 165px;
-    padding: 0.9rem;
-  }
-
-  .stat-card-header {
-    margin-bottom: 0.6rem;
-    padding: 0.6rem;
-  }
-
-  .stat-card-icon {
-    width: 55px;
-    height: 55px;
-  }
-
-  .stat-card-title {
-    font-size: 0.7rem;
-  }
-
-  .stat-card-value {
-    font-size: 0.75rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .district-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-  }
-
-  .stat-card {
-    min-height: 155px;
-    padding: 0.8rem;
-    border-radius: 12px;
-
-    &::before {
-      height: 4px;
-    }
-  }
-
-  .stat-card-header {
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
+    min-height: 130px;
+    padding: 0.95rem 0.9rem;
   }
 
   .stat-card-icon {
@@ -550,11 +434,229 @@
   }
 
   .stat-card-title {
+    font-size: 0.7rem;
+  }
+
+  .stat-card-value {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 1600px) {
+  .district-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.95rem;
+  }
+
+  .stat-card {
+    min-height: 125px;
+    padding: 0.9rem 0.85rem;
+  }
+
+  .stat-card-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .stat-card-title {
+    font-size: 0.68rem;
+  }
+
+  .stat-card-value {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 1400px) {
+  .district-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.9rem;
+    padding: 10px;
+  }
+
+  .stat-card {
+    height: 110px;
+    padding: 0.85rem 0.8rem;
+  }
+
+  .stat-card-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .stat-card-title {
     font-size: 0.65rem;
-    letter-spacing: 0.2px;
   }
 
   .stat-card-value {
     font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .district-cards-grid {
+    padding: 10px;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.85rem;
+  }
+
+  .stat-card {
+    min-height: 115px;
+    padding: 0.8rem 0.75rem;
+  }
+
+  .stat-card-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .stat-card-title {
+    font-size: 0.63rem;
+  }
+
+  .stat-card-value {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .district-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.875rem;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .stat-card {
+    min-height: 115px;
+    padding: 0.8rem 0.75rem;
+    grid-column: auto !important;
+  }
+
+  .stat-card-header {
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .stat-card-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .stat-card-title {
+    font-size: 0.62rem;
+  }
+
+  .stat-card-value {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .district-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0;
+  }
+
+  .stat-card {
+    min-height: 110px;
+    padding: 0.7rem;
+    border-radius: 12px;
+    grid-column: auto !important;
+
+    &::before {
+      height: 3px;
+    }
+  }
+
+  .stat-card-header {
+    margin-bottom: 0.4rem;
+    gap: 0.4rem;
+  }
+
+  .stat-card-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .stat-card-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.2px;
+  }
+
+  .stat-card-value {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .district-cards-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+    gap: 0.7rem;
+    padding: 0;
+  }
+
+  .stat-card {
+    min-height: 100px;
+    padding: 0.65rem;
+    grid-column: auto !important;
+  }
+
+  .stat-card-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stat-card-title {
+    font-size: 0.58rem;
+  }
+
+  .stat-card-value {
+    font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .district-cards-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+    gap: 0.6rem;
+    padding: 0;
+  }
+
+  .stat-card {
+    min-height: 90px;
+    padding: 0.6rem;
+    border-radius: 10px;
+
+    &::before {
+      height: 3px;
+    }
+  }
+
+  .stat-card-header {
+    margin-bottom: 0.3rem;
+    gap: 0.4rem;
+  }
+
+  .stat-card-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stat-card-title {
+    font-size: 0.55rem;
+  }
+
+  .stat-card-value {
+    font-size: 0.58rem;
   }
 }

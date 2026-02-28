@@ -153,6 +153,24 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
+    // Resources panel - handle NITI for States and NDAP
+    if (sourceLabel === 'resources') {
+      if (title.includes('niti')) {
+        window.open('https://www.nitiforstates.gov.in/', '_blank');
+        this.hoveredDropdown = null;
+        this.mobileDropdownOpen = null;
+        this.isMobileMenuOpen = false;
+        return;
+      }
+      if (title.includes('ndap')) {
+        window.open('https://ndap.niti.gov.in/', '_blank');
+        this.hoveredDropdown = null;
+        this.mobileDropdownOpen = null;
+        this.isMobileMenuOpen = false;
+        return;
+      }
+    }
+
     if (title.includes('best practice') || title.includes('best practices')) {
       this.router.navigateByUrl('/best-practices');
     } else if (title.includes('policy')) {

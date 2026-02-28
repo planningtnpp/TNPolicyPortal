@@ -34,26 +34,26 @@
 
 .logo {
  width: 25vw !important;
- height: 48px;
+ height: 43px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
   transition: transform 0.3s ease;
   flex-shrink: 0;
 
   @media (min-width: 1400px) {
-    height: 53px;
+    height: 48px;
   }
 
   @media (min-width: 1600px) {
-    height: 60px;
+    height: 54px;
   }
 
   @media (min-width: 1800px) {
-    height: 64px;
+    height: 58px;
   }
 
   @media (min-width: 2000px) {
-    height: 72px;
+    height: 65px;
   }
 
   @media (min-width: 2200px) {
@@ -168,30 +168,30 @@
   gap: 8px;
   margin: 0;
   padding: 0;
-  font-size: 16px;
+  font-size: 14px;
   align-items: center;
   overflow: visible;
   flex-shrink: 1;
   flex-wrap: nowrap;
 
   @media (min-width: 1400px) {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   @media (min-width: 1600px) {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   @media (min-width: 1800px) {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   @media (min-width: 2000px) {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   @media (min-width: 2200px) {
-    font-size: 32px;
+    font-size: 26px;
   }
 
   @media (max-width: 1024px) {
@@ -554,9 +554,9 @@
   border-radius: 14px;
   padding: 15px;
   height: 280px;
-  width: 300px;
-  min-width: 300px;
-  max-width: 300px;
+  width: 100%;
+  min-width: auto;
+  max-width: 100%;
   position: relative;
   border: 1px solid rgba(255,165,0,0.06);
   box-shadow: 0 4px 15px var(--card-shadow);
@@ -715,6 +715,23 @@
   opacity: 0.75;
   transition: all 0.3s ease;
   z-index: 3;
+}
+
+.card-icon-small {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+  z-index: 3;
+}
+
+.panel-card:hover .card-icon-small {
+  opacity: 1;
+  transform: scale(1.1);
 }
 
 .panel-card:hover .card-icon {

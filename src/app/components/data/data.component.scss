@@ -1,7 +1,6 @@
 .data-hero {
   padding: 48px 28px;
-  padding-top: 120px;
-  min-height: calc(100vh - 100px);
+  height: 65vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 20%, #f093fb 40%, #4facfe 60%, #00f2fe 80%, #667eea 100%);
   background-size: 400% 400%;
   animation: dataGradientShift 15s ease infinite;
@@ -9,6 +8,60 @@
   position: relative;
   overflow: hidden;
   z-index: 0;
+}
+
+@media (max-width: 480px) {
+  .data-hero {
+    height: 60vh;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  .data-hero {
+    height: 62vh;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+  .data-hero {
+    height: 63vh;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .data-hero {
+    height: 64vh;
+  }
+}
+
+@media (min-width: 1400px) {
+  .data-hero {
+    height: 65vh;
+  }
+}
+
+@media (min-width: 1600px) {
+  .data-hero {
+    height: 65vh;
+  }
+}
+
+@media (min-width: 1800px) {
+  .data-hero {
+    height: 65vh;
+  }
+}
+
+@media (min-width: 2000px) {
+  .data-hero {
+    height: 65vh;
+  }
+}
+
+@media (min-width: 2200px) {
+  .data-hero {
+    height: 65vh;
+  }
 }
 
 @keyframes dataGradientShift {
@@ -27,11 +80,135 @@
 }
 
 .hero-inner {
-  max-width: 1200px;
   margin: 0 auto;
   padding: 24px 16px;
   position: relative;
   z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hero-title {
+  font-size: 50px;
+  font-weight: 800;
+  margin: 0 0 16px 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 32px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  .hero-title {
+    font-size: 40px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+  .hero-title {
+    font-size: 45px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .hero-title {
+    font-size: 50px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .hero-title {
+    font-size: 58px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-title {
+    font-size: 64px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero-title {
+    font-size: 70px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .hero-title {
+    font-size: 75px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .hero-title {
+    font-size: 80px;
+  }
+}
+
+.hero-sub {
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  opacity: 0.95;
+}
+
+@media (max-width: 480px) {
+  .hero-sub {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  .hero-sub {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+  .hero-sub {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .hero-sub {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .hero-sub {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-sub {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero-sub {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .hero-sub {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .hero-sub {
+    font-size: 32px;
+  }
 }
 
 .hero-grid {
@@ -84,14 +261,70 @@
 }
 
 .btn {
-  padding: 1rem 2.5rem;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
   border-radius: 2rem;
   font-weight: 600;
-  font-size: 1.1rem;
   box-shadow: 0 2px 12px rgba(0,0,0,0.08);
   transition: background 0.3s, color 0.3s, box-shadow 0.3s;
   display: flex;
   align-items: center;
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  .btn {
+    padding: 0.6rem 1.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+  .btn {
+    padding: 0.65rem 1.6rem;
+    font-size: 0.98rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .btn {
+    padding: 0.7rem 1.8rem;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .btn {
+    padding: 0.7rem 2rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .btn {
+    padding: 0.75rem 2.2rem;
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 1800px) {
+  .btn {
+    padding: 0.8rem 2.4rem;
+    font-size: 1.15rem;
+  }
+}
+
+@media (min-width: 2000px) {
+  .btn {
+    padding: 0.85rem 2.7rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 2200px) {
+  .btn {
+    padding: 0.9rem 3rem;
+    font-size: 1.35rem;
+  }
 }
 .btn-arrow {
   margin-left: 0.75rem;

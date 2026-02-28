@@ -27,6 +27,6 @@ export const routes: Routes = [
 	{ path: 'admin', component: AdminConsoleComponent, canActivate: [AuthGuard] },
 	{ path: 'policies', component: PoliciesComponent },
 	{ path: 'dashboard', component: DashboardComponent },
-	{ path: 'bookYourVisit', component: DynamicgoogleformComponent }
+	{ path: 'bookYourVisit', component: CustomgoogleformComponent }
 
 ];

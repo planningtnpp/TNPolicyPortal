@@ -99,9 +99,11 @@ export class DynamicgoogleformComponent implements OnInit {
       this.submitMessage = result.message;
 
       if (result.success) {
+        // Register the requestor with the API
+        await this.registerRequestor();
         this.resetForm();
         setTimeout(() => {
-          this.startRedirectCountdown();
+          // this.startRedirectCountdown();
         }, 3000);
       }
     } catch (error) {
@@ -509,4 +511,27 @@ export class DynamicgoogleformComponent implements OnInit {
       }
     }, 1000);
   }
-}
+
+  private async registerRequestor(): Promise<void> {
+    const payload = {
+      name: this.formData.name,
+      phNumber: this.formData.phone,
+      email: this.formData.email,
+      typeOfVisitor: this.formData.visitorType,
+      institution: this.formData.institution || this.formData.visitorType,
+      noOfVisitor: this.formData.numberOfVisitors ,
+      entity: this.formData.entity,
+      nodalPerson: this.formData.nodalPerson,
+      dateOfVisit: this.formData.preferredDateOfVisit,
+      time: this.formData.timeOfVisit,
+      comment: this.formData.additionalInfo ,
+      registrationId: 0
+    };
+
+    try {
+      const response = await this.googleFormService.registerRequestor(payload);
+      console.log('Requestor registered successfully:', response);
+    } catch (error) {
+      console.error('Error registering requestor:', error);
+    }
+  }}

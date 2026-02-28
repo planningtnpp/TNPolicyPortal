@@ -28,17 +28,17 @@
               *ngFor="let p of item.panelItems"
               (click)="onPanelCardClick(p, item.label); $event.stopPropagation()"
               role="button"
-              [style.backgroundImage]="item.label === 'Sectors' ? 'url(' + p.icon + ')' : 'none'"
-              [class.sectors-card]="item.label === 'Sectors'"
+              [style.backgroundImage]="(item.label === 'Sectors' || item.label === 'Resources') ? 'url(' + p.icon + ')' : 'none'"
+              [class.sectors-card]="item.label === 'Sectors' || item.label === 'Resources'"
             >
               <div class="card-content">
                 <div class="card-header">
                   <h3 class="navbar-title">{{ p.title }}</h3>
                   <span class="arrow-right">➜</span>
                 </div>
-                <p class="card-description" *ngIf="item.label !== 'Sectors'">{{ p.description }}</p>
+                <p class="card-description" *ngIf="item.label !== 'Sectors' && item.label !== 'Resources'">{{ p.description }}</p>
               </div>
-              <img *ngIf="item.label !== 'Sectors'" [src]="p.icon" [alt]="p.title" class="card-icon" />
+              <img *ngIf="item.label !== 'Sectors' && item.label !== 'Resources'" [src]="p.icon" [alt]="p.title" class="card-icon" />
             </div>
           </div>
         </div>

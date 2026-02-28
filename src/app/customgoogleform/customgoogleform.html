@@ -1,5 +1,5 @@
 <div class="form-page">
-  <div class="form-container">
+  <div class="form-wrapper">
     <div class="form-visual">
       <div class="visual-overlay">
         <h2 class="visual-title">Registration Form</h2>
@@ -7,229 +7,187 @@
       </div>
     </div>
 
-    <div class="form-main">
-      <h2>Book Your Visit</h2>
-      <p class="form-subtitle">Share a few details so we can make your visit smooth and memorable.</p>
+    <div class="form-container">
+      <div class="form-main">
+        <h2>Book Your Visit</h2>
+        <p class="form-subtitle">Share a few details so we can make your visit smooth and memorable.</p>
 
-      <div class="visit-info">
-        Visiting Hours: Monday to Saturday, 10:00 AM to 5:00 PM (Closed on Sundays &amp; Government Holidays). Bookings must be made at least 3 days in advance.
-      </div>
+        <div class="visit-info">
+          Visiting Hours: Monday to Saturday, 10:00 AM to 5:00 PM (Closed on Sundays &amp; Government Holidays).
+        </div>
 
-      <form class="custom-form" (ngSubmit)="submitForm()">
+        <form class="custom-form" (ngSubmit)="submitForm()">
 
       <div class="step-content">
-        <div class="form-group">
-          <label for="name">Name *</label>
-          <input
-            type="text"
-            id="name"
-            [(ngModel)]="formData.name"
-            name="name"
-            placeholder="Enter your name"
-            required
-            [disabled]="isSubmitting"
-          />
-          <div class="field-error" *ngIf="fieldErrors.name">
-            {{ fieldErrors.name }}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input
+              type="text"
+              id="name"
+              [(ngModel)]="formData.name"
+              name="name"
+              placeholder="Enter your Full Name"
+              required
+              [disabled]="isSubmitting"
+            />
+            <div class="field-error" *ngIf="fieldErrors.name">
+              {{ fieldErrors.name }}
+            </div>
           </div>
-        </div>
 
-        <div class="form-group two-column">
-          <label for="phone">Phone Number *</label>
-          <input
-            type="tel"
-            id="phone"
-            [(ngModel)]="formData.phone"
-            #phoneModel="ngModel"
-            name="phone"
-            placeholder="Enter 10-digit Indian mobile number"
-            inputmode="tel"
-            maxlength="15"
-            required
-            [disabled]="isSubmitting"
-          />
-          <div class="field-error" *ngIf="fieldErrors.phone">
-            {{ fieldErrors.phone }}
-          </div>
-          <div class="field-error" *ngIf="phoneModel.dirty && isPhoneLengthInvalid(formData.phone)">
-            Phone number must be exactly 10 digits
-          </div>
-        </div>
-
-        <div class="form-group two-column">
-          <label for="email">Email Address *</label>
-          <input
-            type="email"
-            id="email"
-            [(ngModel)]="formData.email"
-            #emailModel="ngModel"
-            name="email"
-            placeholder="Enter your email address"
-            required
-            [disabled]="isSubmitting"
-          />
-          <div class="field-error" *ngIf="fieldErrors.email">
-            {{ fieldErrors.email }}
-          </div>
-          <div class="field-error" *ngIf="emailModel.dirty && isEmailInvalid(formData.email)">
-            Please enter a valid email address
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="institution">Institution</label>
-          <input
-            type="text"
-            id="institution"
-            [(ngModel)]="formData.institution"
-            name="institution"
-            placeholder="Your answer"
-            [disabled]="isSubmitting"
-          />
-        </div>
-
-        <div class="form-group two-column">
-          <label>Type of Visitors *</label>
-          <div class="radio-group">
-            <label class="radio-label">
-              <input
-                type="radio"
-                [(ngModel)]="formData.visitorType"
-                (ngModelChange)="onVisitorTypeChange($event)"
-                name="visitorType"
-                value="Individual"
+          <div class="form-group">
+            <label for="phone">Mobile Number *</label>
+            <div class="phone-input-wrapper">
+              <select
+                id="country"
+                [(ngModel)]="formData.country"
+                (ngModelChange)="onCountryChange($event)"
+                name="country"
+                required
                 [disabled]="isSubmitting"
-              />
-              <span>Individual</span>
-            </label>
-            <label class="radio-label">
+                class="country-code-select"
+              >
+                <option *ngFor="let country of countries" [value]="country.name">
+                  {{ country.dialCode }}
+                </option>
+              </select>
               <input
-                type="radio"
-                [(ngModel)]="formData.visitorType"
-                (ngModelChange)="onVisitorTypeChange($event)"
-                name="visitorType"
-                value="Institution"
+                type="tel"
+                id="phone"
+                [(ngModel)]="formData.phone"
+                name="phone"
+                placeholder="Phone number"
+                inputmode="numeric"
+                required
                 [disabled]="isSubmitting"
+                class="phone-number-input"
+                (keypress)="onPhoneKeyPress($event)"
+                (input)="onPhoneInput($event)"
               />
-              <span>Institution</span>
-            </label>
-          </div>
-          <div class="field-error" *ngIf="fieldErrors.visitorType">
-            {{ fieldErrors.visitorType }}
-          </div>
-        </div>
-
-        <div class="form-group two-column">
-          <label for="numberOfVisitors">No. of Visitors *</label>
-          <input
-            type="number"
-            id="numberOfVisitors"
-            [(ngModel)]="formData.numberOfVisitors"
-            name="numberOfVisitors"
-            min="1"
-            inputmode="numeric"
-            required
-            [disabled]="isSubmitting || formData.visitorType === 'Individual'"
-          />
-          <div class="field-error" *ngIf="fieldErrors.numberOfVisitors">
-            {{ fieldErrors.numberOfVisitors }}
+            </div>
+            <div class="field-error" *ngIf="fieldErrors.country">
+              {{ fieldErrors.country }}
+            </div>
+            <div class="field-error" *ngIf="fieldErrors.phone">
+              {{ fieldErrors.phone }}
+            </div>
           </div>
         </div>
 
-        <div class="form-group two-column">
-          <label>Entity *</label>
-          <div class="radio-group">
-            <label class="radio-label">
-              <input
-                type="radio"
-                [(ngModel)]="formData.entity"
-                name="entity"
-                value="Government"
-                [disabled]="isSubmitting"
-              />
-              <span>Government</span>
-            </label>
-            <label class="radio-label">
-              <input
-                type="radio"
-                [(ngModel)]="formData.entity"
-                name="entity"
-                value="Private"
-                [disabled]="isSubmitting"
-              />
-              <span>Private</span>
-            </label>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="formData.email"
+              #emailModel="ngModel"
+              name="email"
+              placeholder="Enter your email address"
+              required
+              [disabled]="isSubmitting"
+            />
+            <div class="field-error" *ngIf="fieldErrors.email">
+              {{ fieldErrors.email }}
+            </div>
+            <div class="field-error" *ngIf="emailModel.dirty && isEmailInvalid(formData.email)">
+              Please enter a valid email address
+            </div>
           </div>
-          <div class="field-error" *ngIf="fieldErrors.entity">
-            {{ fieldErrors.entity }}
-          </div>
-        </div>
-        <div class="form-group two-column">
-          <label for="nodalPerson">Nodal Person</label>
-          <input
-            type="text"
-            id="nodalPerson"
-            [(ngModel)]="formData.nodalPerson"
-            name="nodalPerson"
-            placeholder="Your answer"
-            [disabled]="isSubmitting"
-          />
-        </div>
 
-        <div class="form-group two-column">
-          <label for="preferredDateOfVisit">Preferred Date Of Visit</label>
-          <p-datepicker
-            [(ngModel)]="preferredDateControl"
-            name="preferredDateOfVisit"
-            id="preferredDateOfVisit"
-            [minDate]="minVisitDate"
-            [disabledDays]="[0]"
-            [disabledDates]="holidayDates"
-            dateFormat="yy-mm-dd"
-            [showIcon]="true"
-            [readonlyInput]="true"
-            styleClass="full-width"
-            [disabled]="isSubmitting"
-          ></p-datepicker>
-          <div class="field-error" *ngIf="fieldErrors.preferredDateOfVisit">
-            {{ fieldErrors.preferredDateOfVisit }}
+          <div class="form-group">
+            <label for="occupation">Occupation</label>
+            <select
+              id="occupation"
+              [(ngModel)]="formData.occupation"
+              name="occupation"
+              [disabled]="isSubmitting"
+            >
+              <option value="">Select an occupation</option>
+              <option value="Student">Student</option>
+              <option value="Research Scholar">Research Scholar</option>
+              <option value="Government Official">Government Official</option>
+              <option value="Professor / Academia">Professor / Academia</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
         </div>
 
-        <div class="form-group two-column">
-          <label for="timeOfVisit">Preferred Time *</label>
-          <select
-            id="timeOfVisit"
-            [(ngModel)]="formData.timeOfVisit"
-            name="timeOfVisit"
-            [disabled]="isSubmitting"
-          >
-            <option value="">Select a time</option>
-            <option value="10:00">10:00 AM</option>
-            <option value="11:00">11:00 AM</option>
-            <option value="12:00">12:00 PM</option>
-            <option value="13:00">1:00 PM</option>
-            <option value="14:00">2:00 PM</option>
-            <option value="15:00">3:00 PM</option>
-            <option value="16:00">4:00 PM</option>
-            <option value="17:00">5:00 PM</option>
-          </select>
-          <div class="field-error" *ngIf="fieldErrors.timeOfVisit">
-            {{ fieldErrors.timeOfVisit }}
+        <div class="form-row">
+          <div class="form-group">
+            <label for="institution">Institution</label>
+            <input
+              type="text"
+              id="institution"
+              [(ngModel)]="formData.institution"
+              name="institution"
+              placeholder="Your answer"
+              [disabled]="isSubmitting"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="numberOfVisitors">No. of Visitors *</label>
+            <input
+              type="number"
+              id="numberOfVisitors"
+              [(ngModel)]="formData.numberOfVisitors"
+              name="numberOfVisitors"
+              min="1"
+              inputmode="numeric"
+              required
+              [disabled]="isSubmitting"
+            />
+            <div class="field-error" *ngIf="fieldErrors.numberOfVisitors">
+              {{ fieldErrors.numberOfVisitors }}
+            </div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="additionalInfo">Anything else you'd like us to know?</label>
-          <textarea
-            id="additionalInfo"
-            [(ngModel)]="formData.additionalInfo"
-            name="additionalInfo"
-            rows="3"
-            placeholder="Your answer"
-            [disabled]="isSubmitting"
-          ></textarea>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="preferredDateOfVisit">Preferred Date Of Visit *</label>
+            <p-datepicker
+              [(ngModel)]="preferredDateControl"
+              name="preferredDateOfVisit"
+              id="preferredDateOfVisit"
+              [minDate]="minVisitDate"
+              [disabledDates]="holidayDates"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              [readonlyInput]="true"
+              styleClass="full-width"
+              [disabled]="isSubmitting"
+              placeholder="Select a date"
+            ></p-datepicker>
+            <div class="field-error" *ngIf="fieldErrors.preferredDateOfVisit">
+              {{ fieldErrors.preferredDateOfVisit }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="timeOfVisit">Preferred Time *</label>
+            <p-select
+              id="timeOfVisit"
+              [(ngModel)]="formData.timeOfVisit"
+              name="timeOfVisit"
+              [options]="timeSlots"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select a time"
+              [disabled]="isSubmitting"
+              [styleClass]="'w-full'"
+              [filter]="false"
+              panelStyleClass="time-select-panel"
+            >
+            </p-select>
+            <div class="field-error" *ngIf="fieldErrors.timeOfVisit">
+              {{ fieldErrors.timeOfVisit }}
+            </div>
+          </div>
         </div>
+
       </div>
       <div *ngIf="submitMessage" class="submit-message" [class.success]="submitSuccess" [class.error]="!submitSuccess">
         {{ submitMessage }}
@@ -244,6 +202,7 @@
         </button>
       </div>
     </form>
+      </div>
     </div>
   </div>
 </div>

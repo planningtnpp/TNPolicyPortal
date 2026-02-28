@@ -1,37 +1,43 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { GoogleFormService } from '../services/google-form.service';
 import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
+
+interface Country {
+  name: string;
+  dialCode: string;
+  code: string;
+}
 
 @Component({
   selector: 'app-customgoogleform',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePickerModule],
+  imports: [CommonModule, FormsModule, DatePickerModule, HttpClientModule, SelectModule],
   templateUrl: './customgoogleform.html',
   styleUrl: './customgoogleform.scss'
 })
 export class CustomgoogleformComponent implements OnInit {
   private readonly initialFieldErrors = {
     name: '',
+    country: '',
     phone: '',
     email: '',
-    visitorType: '',
     numberOfVisitors: '',
-    entity: '',
     preferredDateOfVisit: '',
     timeOfVisit: ''
   } as const;
 
   formData = {
     name: '',
+    country: '',
     phone: '',
     email: '',
-    visitorType: '',
+    occupation: '',
     institution: '',
     numberOfVisitors: '',
-    entity: '',
-    nodalPerson: '',
     preferredDateOfVisit: '',
     timeOfVisit: '',
     additionalInfo: ''
@@ -42,11 +48,10 @@ export class CustomgoogleformComponent implements OnInit {
 
   fieldErrors: {
     name: string;
+    country: string;
     phone: string;
     email: string;
-    visitorType: string;
     numberOfVisitors: string;
-    entity: string;
     preferredDateOfVisit: string;
     timeOfVisit: string;
   } = { ...this.initialFieldErrors };
@@ -55,13 +60,72 @@ export class CustomgoogleformComponent implements OnInit {
   minVisitDate: Date = new Date();
   private readonly governmentHolidays: string[] = [];
   holidayDates: Date[] = [];
+  countries: Country[] = [];
+  selectedCountry: Country | null = null;
+  selectedDialCode: string = '';
+  timeSlots = [
+    { label: '10:00 AM', value: '10:00' },
+    { label: '11:00 AM', value: '11:00' },
+    { label: '12:00 PM', value: '12:00' },
+    { label: '1:00 PM', value: '13:00' },
+    { label: '2:00 PM', value: '14:00' },
+    { label: '3:00 PM', value: '15:00' },
+    { label: '4:00 PM', value: '16:00' },
+    { label: '5:00 PM', value: '5:00 PM' }
+  ];
 
-  constructor(private googleFormService: GoogleFormService) {}
+  constructor(
+    private googleFormService: GoogleFormService,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
     console.log('Custom Google Form Component Loaded');
     this.minVisitDate = this.computeMinVisitDate();
     this.holidayDates = this.governmentHolidays.map(d => new Date(d));
+    this.loadCountries();
+  }
+
+  private loadCountries(): void {
+    this.http.get<Country[]>('/assets/countries.json').subscribe({
+      next: (data) => {
+        this.countries = data;
+        // Set India as default
+        const defaultCountry = this.countries.find(c => c.code === 'IN');
+        if (defaultCountry) {
+          this.selectedCountry = defaultCountry;
+          this.selectedDialCode = defaultCountry.dialCode;
+          this.formData.country = defaultCountry.name;
+        }
+      },
+      error: (err) => {
+        console.error('Error loading countries:', err);
+      }
+    });
+  }
+
+  onCountryChange(countryName: string): void {
+    const country = this.countries.find(c => c.name === countryName);
+    if (country) {
+      this.selectedCountry = country;
+      this.selectedDialCode = country.dialCode;
+      this.formData.country = country.name;
+    }
+  }
+
+  onPhoneInput(event: any): void {
+    // Remove any non-numeric characters
+    const value = event.target.value.replace(/[^0-9]/g, '');
+    this.formData.phone = value;
+    event.target.value = value;
+  }
+
+  onPhoneKeyPress(event: any): void {
+    // Allow only numeric keys
+    const key = event.key;
+    if (key && !key.match(/[0-9]/)) {
+      event.preventDefault();
+    }
   }
 
   async submitForm(): Promise<void> {
@@ -77,9 +141,14 @@ export class CustomgoogleformComponent implements OnInit {
       const result = await this.googleFormService.submitBookingForm(this.formData);
       this.submitSuccess = result.success;
       this.submitMessage = result.message;
-      
+
       if (result.success) {
+        // Register the requestor with the API
+        await this.registerRequestor();
         this.resetForm();
+        setTimeout(() => {
+          // this.startRedirectCountdown();
+        }, 3000);
       }
     } catch (error) {
       this.submitSuccess = false;
@@ -98,16 +167,6 @@ export class CustomgoogleformComponent implements OnInit {
     this.preferredDateControl = null;
   }
 
-  onVisitorTypeChange(type: string): void {
-    this.formData.visitorType = type;
-
-    if (type === 'Individual') {
-      this.formData.numberOfVisitors = '1';
-    } else if (!this.formData.numberOfVisitors || this.formData.numberOfVisitors === '1') {
-      this.formData.numberOfVisitors = '';
-    }
-  }
-
   private validateRequiredFields(): boolean {
     this.clearFieldErrors();
     this.submitMessage = '';
@@ -119,24 +178,14 @@ export class CustomgoogleformComponent implements OnInit {
       isValid = false;
     }
 
+    if (!this.formData.country) {
+      this.fieldErrors.country = 'Please select a country';
+      isValid = false;
+    }
+
     if (!this.formData.phone.trim()) {
       this.fieldErrors.phone = 'Please enter your phone number';
       isValid = false;
-    } else {
-      const rawPhone = this.formData.phone.trim();
-      const digitsOnly = rawPhone.replace(/\D/g, '');
-
-      if (digitsOnly.length !== 10) {
-        this.fieldErrors.phone = 'Phone number must be exactly 10 digits';
-        isValid = false;
-      } else {
-        // Indian mobile numbers: exactly 10 digits starting with 6-9
-        const phoneRegex = /^[6-9]\d{9}$/;
-        if (!phoneRegex.test(digitsOnly)) {
-          this.fieldErrors.phone = 'Please enter a valid 10-digit Indian phone number';
-          isValid = false;
-        }
-      }
     }
 
     if (!this.formData.email.trim()) {
@@ -150,12 +199,7 @@ export class CustomgoogleformComponent implements OnInit {
       }
     }
 
-    if (!this.formData.visitorType) {
-      this.fieldErrors.visitorType = 'Please select type of visitor';
-      isValid = false;
-    }
-
-    const numberOfVisitorsValue = this.formData.numberOfVisitors.trim();
+    const numberOfVisitorsValue = (this.formData.numberOfVisitors || '').toString().trim();
     if (!numberOfVisitorsValue) {
       this.fieldErrors.numberOfVisitors = 'Please enter number of visitors';
       isValid = false;
@@ -173,11 +217,6 @@ export class CustomgoogleformComponent implements OnInit {
       }
     }
 
-    if (!this.formData.entity) {
-      this.fieldErrors.entity = 'Please select entity type';
-      isValid = false;
-    }
-
     if (!this.preferredDateControl) {
       this.fieldErrors.preferredDateOfVisit = 'Please select a preferred date of visit';
       isValid = false;
@@ -187,11 +226,9 @@ export class CustomgoogleformComponent implements OnInit {
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const minDate = new Date(today);
-      minDate.setDate(minDate.getDate() + 3);
 
-      if (date < minDate) {
-        this.fieldErrors.preferredDateOfVisit = 'Bookings must be at least 3 days in advance';
+      if (date < today) {
+        this.fieldErrors.preferredDateOfVisit = 'Please select today or a future date';
         isValid = false;
       }
 
@@ -233,11 +270,6 @@ export class CustomgoogleformComponent implements OnInit {
     return isValid;
   }
 
-  isPhoneLengthInvalid(phone: string): boolean {
-    const digitsOnly = (phone || '').replace(/\D/g, '');
-    return digitsOnly.length > 0 && digitsOnly.length !== 10;
-  }
-
   private clearFieldErrors(): void {
     this.fieldErrors = { ...this.initialFieldErrors };
   }
@@ -255,35 +287,43 @@ export class CustomgoogleformComponent implements OnInit {
   private computeMinVisitDate(): Date {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
-    const date = new Date(today);
-    date.setDate(date.getDate() + 3);
-
-    while (true) {
-      const iso = date.toISOString().slice(0, 10);
-      const day = date.getDay();
-
-      if (day !== 0 && !this.governmentHolidays.includes(iso)) {
-        return date;
-      }
-
-      date.setDate(date.getDate() + 1);
-    }
+    return today;
   }
 
   private resetForm(): void {
     this.formData = {
       name: '',
+      country: '',
       phone: '',
       email: '',
-      visitorType: '',
+      occupation: '',
       institution: '',
       numberOfVisitors: '',
-      entity: '',
-      nodalPerson: '',
       preferredDateOfVisit: '',
       timeOfVisit: '',
       additionalInfo: ''
     };
+  }
+
+  private async registerRequestor(): Promise<void> {
+    try {
+      const requestorData = {
+        name: this.formData.name,
+        email: this.formData.email,
+        phone: this.formData.phone,
+        country: this.formData.country,
+        numberOfVisitors: this.formData.numberOfVisitors,
+        preferredDateOfVisit: this.formData.preferredDateOfVisit,
+        timeOfVisit: this.formData.timeOfVisit,
+        registrationId: `TNPAGE-${Math.floor(Math.random() * 9000) + 1000}`
+      };
+      
+      // Call the service to register the requestor
+      await this.googleFormService.registerRequestor(requestorData);
+      console.log('Requestor registered successfully');
+    } catch (error) {
+      console.error('Error registering requestor:', error);
+      // Don't throw error here, as form submission was already successful
+    }
   }
 }

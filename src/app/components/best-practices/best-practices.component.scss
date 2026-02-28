@@ -7,9 +7,8 @@
 .best-practices-hero {
   /* Ensure hero content is visible even if the image is missing
      and avoid being hidden under a fixed navbar. */
-  padding: 48px 28px;
-  padding-top: 120px; /* leave space for the fixed header */
-  min-height: calc(100vh - 100px);
+  padding: 20px 28px;
+  height: 65vh;
 
   /* Animated gradient background with vibrant colors */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 20%, #f093fb 40%, #4facfe 60%, #00f2fe 80%, #667eea 100%);
@@ -18,6 +17,41 @@
   color: white;
 
   position: relative;
+}
+
+/* Responsive min-height for hero section */
+@media (min-width: 1400px) {
+  .best-practices-hero {
+      height: 65vh;
+
+  }
+}
+
+@media (min-width: 1600px) {
+  .best-practices-hero {
+        height: 65vh;
+
+  }
+}
+
+@media (min-width: 1800px) {
+  .best-practices-hero {
+          height: 65vh;
+
+  }
+}
+
+@media (min-width: 2000px) {
+  .best-practices-hero {
+            height: 65vh;
+  }
+}
+
+@media (min-width: 2200px) {
+  .best-practices-hero {
+               height: 65vh;
+
+  }
 }
 
 /* Standard phones */
@@ -63,9 +97,10 @@
 }
 
 .hero-inner {
-  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 .hero-grid {
@@ -85,17 +120,79 @@
 }
 
 .hero-title {
-  font-size: 64px;
+  font-size: 50px;
   margin: 0 0 12px 0;
   font-weight: 800;
   color: #fff;
   text-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
 
+/* Responsive font size for hero-title */
+@media (min-width: 1400px) {
+  .hero-title {
+    font-size: 56px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-title {
+    font-size: 64px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero-title {
+    font-size: 70px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .hero-title {
+    font-size: 74px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .hero-title {
+    font-size: 80px;
+  }
+}
+
 .hero-sub {
-  font-size: 18px;
+  font-size: 16px;
   margin: 0 0 22px 0;
   color: rgba(255,255,255,0.92);
+}
+
+/* Responsive font size for hero-sub */
+@media (min-width: 1400px) {
+  .hero-sub {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-sub {
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero-sub {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 2000px) {
+  .hero-sub {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .hero-sub {
+    font-size: 32px;
+  }
 }
 
 .hero-actions {
@@ -107,7 +204,7 @@
 
 
 .btn {
-  padding: 1rem 2.5rem;
+  padding: 0.5rem 2rem;
   border-radius: 2rem;
   font-weight: 600;
   font-size: 1.1rem;
@@ -115,6 +212,47 @@
   transition: background 0.3s, color 0.3s, box-shadow 0.3s;
   display: flex;
   align-items: center;
+
+  @media (max-width: 480px) {
+    padding: 0.4rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 481px) and (max-width: 768px) {
+    padding: 0.45rem 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 769px) and (max-width: 1024px) {
+    padding: 0.5rem 1.8rem;
+    font-size: 1rem;
+  }
+
+  @media (min-width: 1400px) {
+    padding: 0.6rem 2.2rem;
+    font-size: 1.15rem;
+  }
+
+  @media (min-width: 1600px) {
+    padding: 0.7rem 2.4rem;
+    font-size: 1.2rem;
+  }
+
+  @media (min-width: 1800px) {
+    padding: 0.75rem 2.6rem;
+    font-size: 1.25rem;
+  }
+
+  @media (min-width: 2000px) {
+    padding: 0.8rem 2.8rem;
+    font-size: 1.3rem;
+  }
+
+  @media (min-width: 2200px) {
+    padding: 0.9rem 3rem;
+    font-size: 1.35rem;
+  }
+
   .btn-arrow {
     margin-left: 0.75rem;
     transition: transform 0.3s;
@@ -149,7 +287,7 @@
   background: transparent;
   border: 2px solid rgba(255,255,255,0.12);
   color: rgba(255,255,255,0.96);
-  padding: 12px 20px;
+  padding: 6px 20px;
   border-radius: 28px;
 }
 
@@ -213,7 +351,6 @@
 }
 
 .featured-container {
-  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -383,7 +520,6 @@
 }
 
 .browse-container {
-  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -694,7 +830,6 @@
   border-top: 2px solid #e0e0e0;
   
   .featured-container {
-    max-width: 1200px;
     margin: 0 auto;
 
     .practices-with-filters {
@@ -704,6 +839,7 @@
     }
   }
 }
+
 
 @media (max-width: 1024px) {
   .hero-grid {

@@ -1,9 +1,9 @@
 
 .footer {
-  height:250px;
+  height:100px;
   color: white;
   border: none;
-  background: rgba(118, 180, 189, 0.5294117647);
+  background: #a8d1e6;
   padding: 0;
   margin-top: 0;
   font-family: var(--tn-font-primary);
@@ -15,8 +15,38 @@
   overflow: hidden;
   position: relative;
 
-  @media (max-width: 900px) {
-    height: 150px;
+  @media (min-width: 2200px) {
+    height: 280px;
+  }
+    @media (min-width: 2200px) and (max-width: 2399px) {
+    height: 350px;
+  }
+
+  @media (min-width: 2000px) and (max-width: 2199px) {
+    height: 330px;
+  }
+
+  @media (min-width: 1800px) and (max-width: 1999px) {
+    height: 290px;
+  }
+
+  @media (min-width: 1600px) and (max-width: 1799px) {
+    height: 270px;
+  }
+
+  @media (min-width: 1400px) and (max-width: 1599px) {
+    height: 245px;
+  }
+  
+  @media (min-width: 1200px) and (max-width: 1399px) {
+    height: 235px;
+  }
+
+  @media (min-width: 1000px) and (max-width: 199px) {
+    height: 225px;
+  }
+   @media (min-width: 800px) and (max-width: 999px) {
+    height: 200px;
   }
 
   .footer-bg {
@@ -31,7 +61,6 @@
     background-position: center bottom;
     background-size: contain;
     background-repeat: no-repeat;
-    opacity: 0.85;
     pointer-events: none;
     z-index: 0;
     display: flex;
